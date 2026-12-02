@@ -1,6 +1,6 @@
 # IoT Cihaz Tanıma ve Bilinmeyen Cihaz Tespiti
 
-Ağ trafiğinin istatistiksel parmak izlerinden IoT cihazlarını sınıflandıran ve düşük güvenli tahminleri bilinmeyen cihaz adayı olarak işaretleyen bitirme projesi.
+Ağ trafiğinin istatistiksel parmak izlerinden IoT cihazlarını sınıflandıran ve düşük güvenli tahminleri bilinmeyen cihaz adayı olarak işaretleyen sistem.
 
 GitHub: https://github.com/emincancebeci/iot-device-fingerprinting
 
@@ -19,6 +19,16 @@ Bu çalışma kopyasında Python 3.14.2 ile `.venv` oluşturuldu; Scapy 2.8.0 ku
 ```
 
 Örnek boyutunu değiştirmek için `--limit 100` eklenebilir. Program dosyayı paket paket okur; bütünüyle belleğe yüklemez. Gönderilen/alınan sayıları yalnızca okunan örneğe aittir; farklı MAC sayısı fiziksel cihaz sayısı değildir.
+
+Dosyanın tamamını tarayıp MAC başına sayıları ve ilk/son görülme zamanlarını CSV'ye kaydetmek için:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\inspect-pcap.py data\raw\16-09-23\16-09-23.pcap --all --csv reports\16-09-23-devices.csv
+```
+
+`--all` ve `--limit` birlikte kullanılamaz. Zamanlar UTC olarak yazılır; paketler sırasızsa da en küçük/en büyük zaman alınır. Gönderilen/alınan sayılar ayrı tutulur; aynı paket kaynak ve hedefin iki ayrı satırına katkıda bulunabilir. CSV tüm görülen MAC adreslerini içerir; her satır hedef IoT sınıfı değildir.
+
+İlk tam tarama: 947.072 paket, 61 MAC, resmî listeyle eşleşen 22 MAC. Ethernet II ve IEEE 802.3 başlıkları birlikte sayılır. [CSV envanteri](reports/16-09-23-devices.csv) ve [sonuç notları](reports/README.md) depoda bulunur.
 
 Cihaz listesi varsayılan olarak `data/metadata/List_Of_Devices.txt` konumundan okunur; indirme yardımcısının `-IncludeDeviceList` seçeneği bu dosyayı getirir. Başka liste için `--device-list DOSYA_YOLU` kullanılabilir. Broadcast/multicast adresleri ayrı gösterilir; listede bulunmayan tekil adresler `Unlisted` olur. `Unlisted`, modelin bilinmeyen cihaz kararı değildir. Eşleşenler arasında gateway ve IoT dışındaki cihazlar da olabilir.
 
@@ -87,7 +97,6 @@ PCAP'ler, türetilmiş veri, modeller, yerel ortamlar ve gizli ayarlar Git dış
 
 ## Belgeler
 
-- [25 günlük çalışma planı](docs/plan-25-days.md)
 - [Mimari kararlar](docs/architecture.md)
 - [Deney protokolü](docs/experiment-protocol.md)
 - [Veri kaynağı ve indirme](docs/dataset.md)

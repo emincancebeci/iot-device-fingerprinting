@@ -1,11 +1,13 @@
 import argparse
+import csv
 import re
 from collections import Counter
+from datetime import UTC, datetime
 from itertools import islice
 from pathlib import Path
 
 from scapy.error import Scapy_Exception
-from scapy.layers.l2 import Ether
+from scapy.layers.l2 import Dot3, Ether
 from scapy.utils import PcapReader
 
 
@@ -38,9 +40,12 @@ def address_name(address, labels):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Inspect MAC traffic in a PCAP/PCAPNG sample.")
+    parser = argparse.ArgumentParser(description="Inspect MAC traffic in PCAP/PCAPNG files.")
     parser.add_argument("pcap", type=Path)
-    parser.add_argument("--limit", type=int, default=1000)
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--limit", type=int, default=1000)
+    scope.add_argument("--all", action="store_true", help="Read the entire capture")
+    parser.add_argument("--csv", type=Path, help="Save address counts and UTC times")
     parser.add_argument("--device-list", type=Path, default=(
         Path(__file__).resolve().parents[1] / "data/metadata/List_Of_Devices.txt"
     ))
@@ -49,36 +54,57 @@ def main():
         parser.error("--limit must be at least 1")
     if not args.pcap.is_file():
         parser.error(f"File not found: {args.pcap}")
+    if args.csv and args.csv.resolve() in {args.pcap.resolve(), args.device_list.resolve()}:
+        parser.error("CSV output must not overwrite the capture or device list")
 
     sent = Counter()
     received = Counter()
+    first_seen = {}
+    last_seen = {}
     packets = 0
     without_ethernet = 0
     try:
         labels = load_labels(args.device_list)
         with PcapReader(str(args.pcap)) as reader:
             reader_name = type(reader).__name__
-            for packet in islice(reader, args.limit):
+            for packet in islice(reader, None if args.all else args.limit):
                 packets += 1
-                if Ether not in packet:
+                ethernet = packet.getlayer(Ether) or packet.getlayer(Dot3)
+                if ethernet is None:
                     without_ethernet += 1
                     continue
-                ethernet = packet[Ether]
                 sent[ethernet.src] += 1
                 received[ethernet.dst] += 1
+                for address in {ethernet.src, ethernet.dst}:
+                    first_seen[address] = min(first_seen.get(address, packet.time), packet.time)
+                    last_seen[address] = max(last_seen.get(address, packet.time), packet.time)
     except (OSError, ValueError, Scapy_Exception) as error:
         parser.error(f"Cannot read capture or device list: {error}")
 
     addresses = sorted(set(sent) | set(received))
     print(f"Reader: {reader_name}")
-    print(f"Packets read: {packets} (limit: {args.limit})")
+    print(f"Packets read: {packets} (limit: {'all' if args.all else args.limit})")
     print(f"Without Ethernet: {without_ethernet}")
     print(f"Unique MAC addresses: {len(addresses)}")
     print(f"Matched device MACs: {sum(address in labels for address in addresses)}")
-    print(f"{'Device / address type':<40} {'MAC address':<20} {'Sent':>10} {'Received':>10}")
+    print(f"{'Device / address type':<40} {'MAC address':<20} {'Sent':>10} {'Received':>10} {'First seen (UTC)':<32} Last seen (UTC)")
+    rows = []
     for address in addresses:
         name = address_name(address, labels)
-        print(f"{name:<40} {address:<20} {sent[address]:>10} {received[address]:>10}")
+        first = datetime.fromtimestamp(float(first_seen[address]), UTC).isoformat(timespec="microseconds")
+        last = datetime.fromtimestamp(float(last_seen[address]), UTC).isoformat(timespec="microseconds")
+        rows.append([name, address, sent[address], received[address], first, last])
+        print(f"{name:<40} {address:<20} {sent[address]:>10} {received[address]:>10} {first} {last}")
+    if args.csv:
+        try:
+            args.csv.parent.mkdir(parents=True, exist_ok=True)
+            with args.csv.open("w", newline="", encoding="utf-8") as output:
+                writer = csv.writer(output)
+                writer.writerow(["device_or_address_type", "mac", "sent", "received", "first_seen_utc", "last_seen_utc"])
+                writer.writerows(rows)
+        except OSError as error:
+            parser.error(f"Cannot write CSV: {error}")
+        print(f"CSV saved: {args.csv}")
 
 
 if __name__ == "__main__":

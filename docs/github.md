@@ -6,7 +6,7 @@ Depo: https://github.com/emincancebeci/iot-device-fingerprinting
 
 Depo adı: `iot-device-fingerprinting`.
 
-Önerilen açıklama: `IoT device identification and unknown-device detection from network traffic fingerprints — graduation project.`
+Açıklama: `IoT device identification and unknown-device detection from network traffic fingerprints.`
 
 ## Depoyu oluşturma
 
@@ -24,7 +24,7 @@ Yerel depo başlangıcından sonra, gerçek kullanıcı adıyla düzenleyerek pr
 ```powershell
 git status
 git add .
-git commit -m "chore: initialize graduation project structure"
+git commit -m "chore: initialize project structure"
 git remote add origin https://github.com/emincancebeci/iot-device-fingerprinting.git
 git push -u origin main
 ```
