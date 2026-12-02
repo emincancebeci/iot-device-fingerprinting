@@ -8,6 +8,27 @@ GitHub: https://github.com/emincancebeci/iot-device-fingerprinting
 
 Proje başlangıç aşamasındadır. Dizin yapısı, veri edinme yardımcı aracı ve çalışma belgeleri hazırlanmış; GitHub'a gönderilmiştir. İlk günlük arşiv ve cihaz listesi indirilmiş, PCAPNG biçimindeki dosyada 947.072 paket kaydı doğrulanmıştır. Cihaz/özellik çıkarımı, model eğitimi, API ve web paneli henüz uygulanmamıştır.
 
+İlk küçük Python okuyucusu hazır: [inspect-pcap.py](scripts/inspect-pcap.py), varsayılan olarak ilk 1.000 paketin kaynak/hedef MAC sayılarını gösterir. Cihaz etiketi eşleştirmesi yapmaz.
+
+## İlk okuyucuyu çalıştırma
+
+Bu çalışma kopyasında Python 3.14.2 ile `.venv` oluşturuldu; Scapy 2.8.0 kuruldu. Windows'ta proje kökünden:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\inspect-pcap.py data\raw\16-09-23\16-09-23.pcap
+```
+
+Örnek boyutunu değiştirmek için `--limit 100` eklenebilir. Program dosyayı paket paket okur; bütünüyle belleğe yüklemez. Gönderilen/alınan sayıları yalnızca okunan örneğe aittir; farklı MAC sayısı fiziksel cihaz sayısı değildir.
+
+Yeni bir çalışma kopyasında önce Python sanal ortamı oluşturup bağımlılıkları yükle:
+
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Scapy, Windows'ta libpcap sağlayıcısı bulunmadığına ilişkin uyarı verebilir. Bu ortamda dosyadan okuma buna rağmen doğrulandı; bu adım canlı yakalama kullanmaz. Okuyucu seçimi için [Scapy belgeleri](https://scapy.readthedocs.io/en/stable/api/scapy.utils.html) esas alındı. Sonraki ML bağımlılıklarının Python sürümüyle uyumluluğu henüz sınanmadı.
+
 ## Hedeflenen akış
 
 PCAP yükleme → cihaz bazında zaman pencereleri → özellik çıkarma → Random Forest / XGBoost → güven eşiği → PostgreSQL kayıtları → web paneli.
