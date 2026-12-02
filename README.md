@@ -30,6 +30,8 @@ Dosyanın tamamını tarayıp MAC başına sayıları ve ilk/son görülme zaman
 
 İlk tam tarama: 947.072 paket, 61 MAC, resmî listeyle eşleşen 22 MAC. Ethernet II ve IEEE 802.3 başlıkları birlikte sayılır. [CSV envanteri](reports/16-09-23-devices.csv) ve [sonuç notları](reports/README.md) depoda bulunur.
 
+CSV ayrıca aktif pencere sayısını ve en az 5/10/20 paket içeren pencere sayılarını verir. Pencereler varsayılan olarak 60 saniyedir ve Unix zamanına hizalanır: başlangıç dahil, bitiş hariç. `--window-seconds 120` ile genişlik değiştirilebilir. Aynı MAC için bir paket tek pencerede bir kez sayılır; kaynak ve hedef aynıysa çift sayılmaz. `capture_span_windows`, kaydın ilk ve son görülen zamanları arasındaki toplam pencere sayısıdır. Bu sayılar veri yoğunluğu incelemesidir; eşikler henüz modelin minimum paket kuralı olarak seçilmemiştir.
+
 Cihaz listesi varsayılan olarak `data/metadata/List_Of_Devices.txt` konumundan okunur; indirme yardımcısının `-IncludeDeviceList` seçeneği bu dosyayı getirir. Başka liste için `--device-list DOSYA_YOLU` kullanılabilir. Broadcast/multicast adresleri ayrı gösterilir; listede bulunmayan tekil adresler `Unlisted` olur. `Unlisted`, modelin bilinmeyen cihaz kararı değildir. Eşleşenler arasında gateway ve IoT dışındaki cihazlar da olabilir.
 
 İlk 1.000 paket üzerinde doğrulanan sonuç: 36 MAC adresi, listede eşleşen 14 MAC, 21 multicast ve 1 broadcast adresi. İsim eşlemesi, aynı cihazın ikinci MAC adresini taşıyan isimsiz devam satırlarını da destekler.

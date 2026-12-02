@@ -1,7 +1,7 @@
 import argparse
 import csv
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import UTC, datetime
 from itertools import islice
 from pathlib import Path
@@ -46,12 +46,15 @@ def main():
     scope.add_argument("--limit", type=int, default=1000)
     scope.add_argument("--all", action="store_true", help="Read the entire capture")
     parser.add_argument("--csv", type=Path, help="Save address counts and UTC times")
+    parser.add_argument("--window-seconds", type=int, default=60)
     parser.add_argument("--device-list", type=Path, default=(
         Path(__file__).resolve().parents[1] / "data/metadata/List_Of_Devices.txt"
     ))
     args = parser.parse_args()
     if args.limit < 1:
         parser.error("--limit must be at least 1")
+    if args.window_seconds < 1:
+        parser.error("--window-seconds must be at least 1")
     if not args.pcap.is_file():
         parser.error(f"File not found: {args.pcap}")
     if args.csv and args.csv.resolve() in {args.pcap.resolve(), args.device_list.resolve()}:
@@ -61,6 +64,7 @@ def main():
     received = Counter()
     first_seen = {}
     last_seen = {}
+    windows = defaultdict(Counter)
     packets = 0
     without_ethernet = 0
     try:
@@ -78,6 +82,7 @@ def main():
                 for address in {ethernet.src, ethernet.dst}:
                     first_seen[address] = min(first_seen.get(address, packet.time), packet.time)
                     last_seen[address] = max(last_seen.get(address, packet.time), packet.time)
+                    windows[address][int(packet.time // args.window_seconds)] += 1
     except (OSError, ValueError, Scapy_Exception) as error:
         parser.error(f"Cannot read capture or device list: {error}")
 
@@ -87,20 +92,32 @@ def main():
     print(f"Without Ethernet: {without_ethernet}")
     print(f"Unique MAC addresses: {len(addresses)}")
     print(f"Matched device MACs: {sum(address in labels for address in addresses)}")
-    print(f"{'Device / address type':<40} {'MAC address':<20} {'Sent':>10} {'Received':>10} {'First seen (UTC)':<32} Last seen (UTC)")
+    span = 0
+    if windows:
+        span = max(max(counts) for counts in windows.values()) - min(min(counts) for counts in windows.values()) + 1
+    print(f"Window seconds: {args.window_seconds}; capture span windows: {span}")
+    print(f"{'Device / address type':<40} {'MAC address':<20} {'Sent':>10} {'Received':>10} {'Active':>8} {'>=10':>8} {'First seen (UTC)':<32} Last seen (UTC)")
     rows = []
     for address in addresses:
         name = address_name(address, labels)
         first = datetime.fromtimestamp(float(first_seen[address]), UTC).isoformat(timespec="microseconds")
         last = datetime.fromtimestamp(float(last_seen[address]), UTC).isoformat(timespec="microseconds")
-        rows.append([name, address, sent[address], received[address], first, last])
-        print(f"{name:<40} {address:<20} {sent[address]:>10} {received[address]:>10} {first} {last}")
+        counts = windows[address].values()
+        active = len(windows[address])
+        qualified = [sum(count >= threshold for count in counts) for threshold in (5, 10, 20)]
+        rows.append([name, address, sent[address], received[address], first, last,
+                     args.window_seconds, span, active, *qualified])
+        print(f"{name:<40} {address:<20} {sent[address]:>10} {received[address]:>10} {active:>8} {qualified[1]:>8} {first} {last}")
     if args.csv:
         try:
             args.csv.parent.mkdir(parents=True, exist_ok=True)
             with args.csv.open("w", newline="", encoding="utf-8") as output:
                 writer = csv.writer(output)
-                writer.writerow(["device_or_address_type", "mac", "sent", "received", "first_seen_utc", "last_seen_utc"])
+                writer.writerow([
+                    "device_or_address_type", "mac", "sent", "received",
+                    "first_seen_utc", "last_seen_utc", "window_seconds", "capture_span_windows",
+                    "active_windows", "windows_ge_5_packets", "windows_ge_10_packets", "windows_ge_20_packets",
+                ])
                 writer.writerows(rows)
         except OSError as error:
             parser.error(f"Cannot write CSV: {error}")
