@@ -11,11 +11,16 @@
 
 ## Birlikte tamamlanacaklar
 
-- [ ] GitHub'da oturum aç; depo adı ve görünürlüğünü belirle.
-- [ ] Yerel depoyu uzak depoya bağla ve ilk dosyaları gönder.
-- [ ] Ana günlük arşivi ve resmî cihaz listesini indir.
-- [ ] Arşivin içeriğini listele, ayrı bir alt klasöre aç ve PCAP dosyasını Wireshark'ta incele.
-- [ ] Python, Node.js, Docker ve Wireshark kullanılabilirliğini sonraki geliştirme adımı için kontrol et.
+- [x] GitHub'da oturum aç; depo adı ve görünürlüğünü belirle.
+- [x] Yerel depoyu uzak depoya bağla ve ilk dosyaları gönder: [GitHub deposu](https://github.com/emincancebeci/iot-device-fingerprinting).
+- [x] Ana günlük arşivi ve resmî cihaz listesini indir.
+- [x] Arşiv yollarını kontrol et, ayrı bir alt klasöre aç ve dosya bloklarının okunabildiğini programatik olarak doğrula.
+- [x] İlk biçim/paket sayısı/zaman incelemesini kaydet: [inceleme özeti](../data/metadata/initial-pcap-inspection.json).
+- [x] Node.js, Docker, Wireshark ve Python başlatıcısı için ilk kullanılabilirlik kontrolünü yap.
+- [ ] Python yorumlayıcısını seçip proje sanal ortamını yapılandır.
+- [ ] İsteğe bağlı görsel inceleme için Wireshark'ı kur veya mevcut kurulum konumunu belirle.
+
+İlk ortam kontrolü: Node.js `v26.13.1`, npm `11.20.0`; `py` başlatıcısı mevcut. Docker PATH'te, Wireshark/tshark ise PATH ve standart `C:/Program Files/Wireshark` konumunda bulunamadı. Bu sonuç diğer kurulum konumlarında bulunmadıklarını kanıtlamaz. Python sürümü ve proje yorumlayıcısı henüz seçilmedi.
 
 ## Bugünün bitiş ölçütü
 

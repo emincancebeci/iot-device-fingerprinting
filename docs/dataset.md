@@ -17,7 +17,22 @@ Arşiv için hedef: [data/raw/](../data/raw/).
 
 Cihaz listesi için hedef: [data/metadata/](../data/metadata/).
 
-Başlık yanıtları 2 Aralık 2026 tarihinde HTTP 200 olarak doğrulandı. Arşiv henüz bu projede indirilmedi veya içeriği ayrıştırılmadı. İç PCAP dosyasının adı, gerçek tarih aralığı ve cihaz kapsaması indirdikten sonra doğrulanacak.
+Başlık yanıtları 2 Aralık 2026 tarihinde HTTP 200 olarak doğrulandı. Aynı gün arşiv indirildi, beklenen bayt sayısı denetlendi ve arşiv yolları kontrol edilerek açıldı. Resmî cihaz listesi de indirildi.
+
+## İlk dosya incelemesi
+
+Yerel dosya: [data/raw/16-09-23/16-09-23.pcap](../data/raw/16-09-23/16-09-23.pcap). Ham dosya Git dışında olduğundan bu bağlantı yalnızca veriyi indirmiş yerel kopyalarda açılır.
+
+- Açılmış dosya boyutu: **369.972.064 bayt**.
+- Gerçek dosya biçimi: **PCAPNG**; `.pcap` uzantısı biçimi belirlemek için yeterli değil.
+- Paket sayısı: **947.072** Enhanced Packet Block.
+- Bir section, bir Ethernet arayüzü; zaman çözünürlüğü bir mikrosaniye.
+- En erken Unix zaman damgasının UTC karşılığı: **2016-09-22 14:00:02**.
+- En geç Unix zaman damgasının UTC karşılığı: **2016-09-23 13:59:59**.
+
+Dosya adındaki gün UTC takvim günüyle aynı değil. Deney ayrımı dosya/oturum grupları ve doğrulanmış zamanlar üzerinden tasarlanacak; adın doğrudan UTC günü olduğu varsayılmayacak.
+
+Geçici .NET tabanlı blok taramasında bütün blok uzunlukları, bitiş uzunlukları, paket uzunlukları ve zaman çözünürlüğü kontrol edildi. Bu, uygulamanın paket/özellik çıkarıcısı değildir; paket içerikleri ve cihaz etiketleri henüz yorumlanmadı. İlk inceleme özeti: [initial-pcap-inspection.json](../data/metadata/initial-pcap-inspection.json). Biçim alanları için [IETF PCAPNG taslağı](https://www.ietf.org/archive/id/draft-ietf-opsawg-pcapng-06.html) esas alındı.
 
 ## Yardımcı komut
 

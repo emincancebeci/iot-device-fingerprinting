@@ -2,9 +2,11 @@
 
 Ağ trafiğinin istatistiksel parmak izlerinden IoT cihazlarını sınıflandıran ve düşük güvenli tahminleri bilinmeyen cihaz adayı olarak işaretleyen bitirme projesi.
 
+GitHub: https://github.com/emincancebeci/iot-device-fingerprinting
+
 ## Durum
 
-Proje başlangıç aşamasındadır. Dizin yapısı, veri edinme yardımcı aracı ve çalışma belgeleri hazırlanmıştır. PCAP ayrıştırma, model eğitimi, API ve web paneli henüz uygulanmamıştır.
+Proje başlangıç aşamasındadır. Dizin yapısı, veri edinme yardımcı aracı ve çalışma belgeleri hazırlanmış; GitHub'a gönderilmiştir. İlk günlük arşiv ve cihaz listesi indirilmiş, PCAPNG biçimindeki dosyada 947.072 paket kaydı doğrulanmıştır. Cihaz/özellik çıkarımı, model eğitimi, API ve web paneli henüz uygulanmamıştır.
 
 ## Hedeflenen akış
 
@@ -43,7 +45,7 @@ PCAP yükleme → cihaz bazında zaman pencereleri → özellik çıkarma → Ra
 .\scripts\download-unsw.ps1 -IncludeDeviceList
 ```
 
-Bu komut yaklaşık 263 MB sıkıştırılmış PCAP verisi indirir. İndirme otomatik olarak başlatılmamıştır. Arşiv açıldıktan sonraki boyut ayrıca disk alanı gerektirir.
+Bu komut yaklaşık 263 MB sıkıştırılmış PCAP verisi indirir. Bu çalışma kopyasında ilk indirme tamamlanmıştır; aynı boyuttaki mevcut arşiv tekrar indirilmez. Arşiv açıldıktan sonraki boyut ayrıca disk alanı gerektirir.
 
 ## Bilimsel kurallar
 

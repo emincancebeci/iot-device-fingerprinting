@@ -1,6 +1,10 @@
 # GitHub başlangıcı
 
-Önerilen depo adı: `iot-device-fingerprinting`.
+Depo: https://github.com/emincancebeci/iot-device-fingerprinting
+
+2 Aralık 2026: public depo oluşturuldu; ilk proje iskeleti `main` dalına gönderildi. Yerel `main`, `origin/main` dalını takip ediyor.
+
+Depo adı: `iot-device-fingerprinting`.
 
 Önerilen açıklama: `IoT device identification and unknown-device detection from network traffic fingerprints — graduation project.`
 
@@ -21,11 +25,11 @@ Yerel depo başlangıcından sonra, gerçek kullanıcı adıyla düzenleyerek pr
 git status
 git add .
 git commit -m "chore: initialize graduation project structure"
-git remote add origin https://github.com/YOUR_USERNAME/iot-device-fingerprinting.git
+git remote add origin https://github.com/emincancebeci/iot-device-fingerprinting.git
 git push -u origin main
 ```
 
-`YOUR_USERNAME` gerçek adres değildir; GitHub'daki boş deponun HTTPS adresi kullanılmalı. Kullanıcı kimliği eksikliği nedeniyle commit başarısız olursa kişisel tercihlerinle yalnızca bu depoya ait Git adı/e-postası ayarlanır; global yapılandırma kendiliğinden değiştirilmez.
+İlk gönderim tamamlandı; `remote add` yeniden çalıştırılmaz. Sonraki değişikliklerde `git add`, `git commit` ve `git push` kullanılır. Kullanıcı kimliği eksikliği nedeniyle commit başarısız olursa kişisel tercihlerinle yalnızca bu depoya ait Git adı/e-postası ayarlanır; global yapılandırma kendiliğinden değiştirilmez.
 
 Göndermeden önce `git status` ve `git diff --cached` ile içerik gözden geçirilir. PCAP, şifre, telefon/e-posta içeren proje formu ve yerel ortam dosyaları paylaşılmaz.
 
