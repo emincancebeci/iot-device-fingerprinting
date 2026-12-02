@@ -8,7 +8,7 @@ GitHub: https://github.com/emincancebeci/iot-device-fingerprinting
 
 Proje başlangıç aşamasındadır. Dizin yapısı, veri edinme yardımcı aracı ve çalışma belgeleri hazırlanmış; GitHub'a gönderilmiştir. İlk günlük arşiv ve cihaz listesi indirilmiş, PCAPNG biçimindeki dosyada 947.072 paket kaydı doğrulanmıştır. Cihaz/özellik çıkarımı, model eğitimi, API ve web paneli henüz uygulanmamıştır.
 
-İlk küçük Python okuyucusu hazır: [inspect-pcap.py](scripts/inspect-pcap.py), varsayılan olarak ilk 1.000 paketin kaynak/hedef MAC sayılarını gösterir. Cihaz etiketi eşleştirmesi yapmaz.
+İlk küçük Python okuyucusu hazır: [inspect-pcap.py](scripts/inspect-pcap.py), varsayılan olarak ilk 1.000 paketin kaynak/hedef MAC sayılarını gösterir ve resmî listedeki cihaz adlarıyla eşleştirir. Bu adlar gerçek veri etiketleridir; model tahmini değildir.
 
 ## İlk okuyucuyu çalıştırma
 
@@ -19,6 +19,10 @@ Bu çalışma kopyasında Python 3.14.2 ile `.venv` oluşturuldu; Scapy 2.8.0 ku
 ```
 
 Örnek boyutunu değiştirmek için `--limit 100` eklenebilir. Program dosyayı paket paket okur; bütünüyle belleğe yüklemez. Gönderilen/alınan sayıları yalnızca okunan örneğe aittir; farklı MAC sayısı fiziksel cihaz sayısı değildir.
+
+Cihaz listesi varsayılan olarak `data/metadata/List_Of_Devices.txt` konumundan okunur; indirme yardımcısının `-IncludeDeviceList` seçeneği bu dosyayı getirir. Başka liste için `--device-list DOSYA_YOLU` kullanılabilir. Broadcast/multicast adresleri ayrı gösterilir; listede bulunmayan tekil adresler `Unlisted` olur. `Unlisted`, modelin bilinmeyen cihaz kararı değildir. Eşleşenler arasında gateway ve IoT dışındaki cihazlar da olabilir.
+
+İlk 1.000 paket üzerinde doğrulanan sonuç: 36 MAC adresi, listede eşleşen 14 MAC, 21 multicast ve 1 broadcast adresi. İsim eşlemesi, aynı cihazın ikinci MAC adresini taşıyan isimsiz devam satırlarını da destekler.
 
 Yeni bir çalışma kopyasında önce Python sanal ortamı oluşturup bağımlılıkları yükle:
 

@@ -19,6 +19,7 @@
 - [x] Node.js, Docker, Wireshark ve Python başlatıcısı için ilk kullanılabilirlik kontrolünü yap.
 - [x] Python 3.14.2 ile proje sanal ortamını yapılandır; Scapy 2.8.0 kur.
 - [x] İlk 1.000 paketi okuyan küçük CLI'ı çalıştır: 36 farklı MAC, Ethernet başlığı olmayan paket yok. MAC sayısı fiziksel cihaz sayısı değildir. Küçük PCAP ile yön sayımları, limit, kısa dosya ve geçersiz girdiler de kontrol edildi.
+- [x] Resmî listedeki 31 MAC etiketini oku; ilk 1.000 pakette 14 MAC eşleştir. Broadcast/multicast/listede olmayan adresleri ayır; çoklu MAC devam satırı, büyük harf, BOM ve hatalı liste kontrollerini yap.
 - [ ] İsteğe bağlı görsel inceleme için Wireshark'ı kur veya mevcut kurulum konumunu belirle.
 
 İlk ortam kontrolü: Node.js `v26.13.1`, npm `11.20.0`; `py` başlatıcısı mevcut. Docker PATH'te, Wireshark/tshark ise PATH ve standart `C:/Program Files/Wireshark` konumunda bulunamadı. Bu sonuç diğer kurulum konumlarında bulunmadıklarını kanıtlamaz. Proje yorumlayıcısı `.venv/Scripts/python.exe`; Python 3.14.2 ve Scapy 2.8.0 ile ilk dosya okuması doğrulandı.
@@ -29,4 +30,4 @@ GitHub bağlantısı, düzenli dosya yapısı ve yerelde okunabilir ilk PCAP haz
 
 ## Yarın
 
-Hazır Python ortamında MAC adreslerini resmî cihaz listesiyle eşleştir. Ardından daha geniş veride paket sayısı, zaman aralığı ve etiket kapsamasını çıkar. Az trafikli cihazları ve altyapı cihazlarını belirle. Etiket ve gün yeterliliği doğrulanmadan sınıf listesini sabitleme.
+Daha geniş veride paket sayısı, zaman aralığı ve etiket kapsamasını çıkar. Az trafikli cihazları ve altyapı cihazlarını belirle. Etiket ve gün yeterliliği doğrulanmadan sınıf listesini sabitleme.
