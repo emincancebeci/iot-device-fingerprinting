@@ -1,0 +1,58 @@
+# Yerel ayarlar ve kimlik bilgileri
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python / JavaScript ortamları ve derleme
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+node_modules/
+dist/
+build/
+
+# Ham ve türetilmiş veri; yalnızca küçük, gözden geçirilmiş metaveri izlenir
+data/raw/*
+!data/raw/.gitkeep
+data/interim/*
+!data/interim/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/metadata/downloads/
+data/metadata/List_Of_Devices.txt
+*.pcap
+*.pcapng
+*.cap
+*.tar.gz
+*.zip
+*.part
+
+# Modeller ve çalışma çıktıları
+models/*
+!models/README.md
+*.joblib
+*.pkl
+*.pickle
+*.parquet
+*.log
+uploads/
+.cache/
+
+# İşletim sistemi ve yerel IDE ayarları
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Kişisel bilgi içerebilen kaynak belgeler
+~$*
+Proje_Bilgi_Formu*.docx

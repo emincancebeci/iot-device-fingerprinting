@@ -1,0 +1,33 @@
+{
+  "dataset": "UNSW IoT Traffic Traces (IEEE TMC 2018)",
+  "source_page": "https://iotanalytics.unsw.edu.au/iottraces.html",
+  "verified_on": "2026-12-02",
+  "device_list_url": "https://iotanalytics.unsw.edu.au/resources/List_Of_Devices.txt",
+  "notes": "Boyutlar HTTP HEAD yanıtındaki sıkıştırılmış arşiv boyutlarıdır. Bunlar başlangıç inceleme dosyalarıdır; nihai deney ayrımı değildir. Sağlayıcı SHA256 özeti doğrulanmadı.",
+  "files": [
+    {
+      "capture_date": "2016-09-23",
+      "id": "16-09-23",
+      "filename": "16-09-23.tar.gz",
+      "url": "https://iotanalytics.unsw.edu.au/iottestbed/pcap/16-09-23.tar.gz",
+      "expected_bytes": 263370328,
+      "purpose": "İlk gün için ana indirme; PCAP okuma ve cihaz eşleme geliştirmesi"
+    },
+    {
+      "capture_date": "2016-09-24",
+      "id": "16-09-24",
+      "filename": "16-09-24.tar.gz",
+      "url": "https://iotanalytics.unsw.edu.au/iottestbed/pcap/16-09-24.tar.gz",
+      "expected_bytes": 248511798,
+      "purpose": "İkinci gün/oturum incelemesi; daha sonra indirilecek"
+    },
+    {
+      "capture_date": "2016-09-25",
+      "id": "16-09-25",
+      "filename": "16-09-25.tar.gz",
+      "url": "https://iotanalytics.unsw.edu.au/iottestbed/pcap/16-09-25.tar.gz",
+      "expected_bytes": 28960990,
+      "purpose": "Küçük ek geliştirme örneği; tüm cihazların aktif olduğu varsayılmamalı"
+    }
+  ]
+}
