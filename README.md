@@ -4,6 +4,8 @@ Ağ trafiğinin istatistiksel parmak izlerinden IoT cihazlarını sınıflandır
 
 GitHub: https://github.com/emincancebeci/iot-device-fingerprinting
 
+**Projeyi devralmak veya kaldığımız yeri görmek için:** [proje ve ilerleme dosyası](docs/PROJECT_STATUS.md). Agent çalışma kuralları: [AGENTS.md](AGENTS.md).
+
 ## İlk model sonucu
 
 Random Forest ilk kez eğitildi: 8 bilinen cihaz/model sınıfı, 10 sayısal özellik; 23 Eylül'de 11.455 eğitim ve 24 Eylül'de 11.450 doğrulama penceresi. **Doğrulama Macro-F1: %89,56; doğruluk: %89,72.** Bu bir test sonucu değildir. 25 Eylül dosyası eğitim/değerlendirme komutunda açılmadı; bilinmeyen cihaz başarısı henüz ölçülmedi.

@@ -1,0 +1,279 @@
+# IoT cihaz tanıma: proje ve ilerleme dosyası
+
+**Durum tarihi:** 5 Aralık 2026. **Son ölçümlerin kod sürümü:** `aa2aa66`.
+
+Bu belge kullanıcı ve projeyi devralacak agent'lar için hazırlanmıştır. Ölçülmüş sonuçları, mevcut uygulamayı, açık işleri ve devam noktasını bir araya getirir. Yeni çalışma başlatma talimatı değildir; kullanıcı bu oturumun sonunda ara vermektedir.
+
+Depo: https://github.com/emincancebeci/iot-device-fingerprinting
+
+## 1. Devralan kişi için kısa özet
+
+- Proje, ağ trafiğinden IoT cihaz/model sınıfı tanıma ve eğitimde görülmeyen cihazları belirleme sistemidir.
+- Mevcut ürün, dosyadan çalışan Python komutlarıdır. Web uygulaması henüz yoktur.
+- UNSW'nin 2016 günlük kayıtlarından 23, 24, 25 Eylül dosyaları indirildi ve incelendi: toplam **2.283.957 paket**.
+- 60 saniyelik cihaz pencereleri için 10 sayısal özellik çıkarıldı; **59.733 satır** ham paketlerden yeniden hesaplanarak doğrulandı.
+- 8 bilinen sınıfla Random Forest ve XGBoost eğitildi. Her ikisi de 11.455 eğitim, 11.450 doğrulama penceresi kullandı.
+- Doğrulama Macro-F1: **RF %89,56**, **XGBoost %89,60**. Nihai test sonucu değildir.
+- Test rolündeki 25 Eylül dosyası eğitim/değerlendirme komutlarında açılmadı. Dosya daha önce veri envanteri ve özellik üretimi için işlendi; veri setinin hiç görülmediği iddia edilmemelidir.
+- Bilinmeyen doğrulama ve test sınıfları ayrıldı, ancak bilinmeyen cihaz eşiği veya başarısı henüz hesaplanmadı.
+- Son kontrolde **7 test geçti**, `pip check` sorun bildirmedi.
+- **Bir sonraki iş:** zamanlama özelliklerini ayrı bir sürümde eklemek ve aynı doğrulama ayrımında RF/XGBoost başlangıç sonuçlarıyla karşılaştırmak.
+
+## 2. Projenin amacı ve anlamı
+
+Projenin tam konusu: **Ağ Trafiği Parmak İzi ile IoT Cihaz Tanıma ve Bilinmeyen Cihaz Tespit Sistemi**.
+
+Amaç, bir PCAP dosyasındaki trafiği cihazlara ve zaman pencerelerine ayırarak cihazların ağ davranışından tanınmasını sağlamaktır. Paket boyutları, zamanlama, protokol dağılımı ve hedef çeşitliliği gibi trafik özellikleri cihaz parmak izini oluşturacaktır. Cihazlara ajan kurulması gerekmeyecektir.
+
+Hedeflenen kullanıcı akışı:
+
+**PCAP yükle → analiz durumunu izle → cihazları/tahminleri gör → güven skorlarını incele → bilinmeyen cihaz uyarılarını filtrele.**
+
+İki farklı başarı gösterilmelidir:
+
+1. Eğitimdeki bilinen cihaz sınıflarının daha sonraki trafik üzerinde tanınması.
+2. Eğitimden tamamen ayrılmış cihaz sınıflarının bilinmeyen olarak fark edilmesi.
+
+“Bilinmeyen”, saldırganlığı kanıtlanmış cihaz demek değildir. “Unlisted” ise resmî MAC listesinde eşleşmeyen adrestir; modelin bilinmeyen kararıyla aynı şey değildir.
+
+Şu an hedef etiket cihaz/model adıdır. “Kamera”, “priz”, “hoparlör” gibi işlevsel kategoriler için ayrıca bir eşleme ve farklı değerlendirme gerekir. Mevcut sonuç bu geniş türlerin başarısı olarak sunulmamalıdır.
+
+## 3. Kapsam ve teslim beklentisi
+
+| Bileşen | Beklenen davranış | Mevcut durum |
+| --- | --- | --- |
+| PCAP işleme | Dosyayı cihaz/pencere düzeyinde inceleme | Çalışıyor |
+| Özellik çıkarma | Boyut, yön, zamanlama, protokol, DNS/hedef çeşitliliği | Boyut ve yön tamam; diğerleri bekliyor |
+| RF ve XGBoost | Aynı deney düzeninde karşılaştırma | İlk doğrulama karşılaştırması tamam |
+| Bilinmeyen cihaz | Güven skoru, eşik, uyarı | Sınıflar ayrıldı; yöntem/deney bekliyor |
+| FastAPI | Yükleme, analiz takibi, cihaz/tahmin/uyarı sorguları | Dizin iskeleti |
+| PostgreSQL | Cihaz, analiz, tahmin ve uyarı kayıtları | Tasarım notları var; uygulanmadı |
+| React/Vite panel | Listeler, filtreler, grafikler | Dizin iskeleti |
+| Docker Compose | Belgelenmiş tek komutla yerel kurulum | Henüz yok |
+| Rapor/sunum | Yöntem, deneyler, sınırlılıklar, demo | Teknik notlar var; nihai teslim belgeleri yok |
+| Drift | Cihaz davranışının zamanla sapmasını izleme | İsteğe bağlı; başlanmadı |
+
+Kaynak formdaki hedef: testte F1 en az %85, tek pencere model çıkarımı 1 saniyenin altında, zamansal veri ayrımı, token korumalı API ve Compose ile taşınabilirlik. Doğrulamada %85'in aşılması nihai test hedefinin gerçekleştiği anlamına gelmez.
+
+Canlı trafik yakalama, otomatik engelleme, firewall entegrasyonu, şifreli içerik çözme, fiziksel cihazlarla veri toplama, çoklu kullanıcı/rol ve bulut dağıtımı kapsam dışındadır.
+
+Sohbette yaklaşık ilk planın 10. gün çıktısına ulaşıldığı ifade edildi. Bu bir kapsam benzetmesidir; 10 tam kişi-gün, kesin bitiş yüzdesi veya teslim tarihine kadar boş zaman garantisi değildir. Ayrı 25 günlük plan belgesi kullanıcının isteğiyle kaldırılmıştır; geri eklenmemelidir.
+
+## 4. Veri kaynağı ve inceleme
+
+Kaynak: [UNSW IoT Traffic Traces — IEEE TMC 2018](https://iotanalytics.unsw.edu.au/iottraces.html). Bu sürüm, daha yeni **UNSW-IoTraffic 2025** ile karıştırılmamalıdır. Cihaz isimleri resmî [MAC listesine](https://iotanalytics.unsw.edu.au/resources/List_Of_Devices.txt) dayanır.
+
+| Dosya kimliği | Paket | Görülen MAC | Listede eşleşen MAC | 60 saniyelik zaman aralığı |
+| --- | ---: | ---: | ---: | ---: |
+| 16-09-23 | 947072 | 61 | 22 | 1440 pencere |
+| 16-09-24 | 799235 | 49 | 18 | 1440 pencere |
+| 16-09-25 | 537650 | 50 | 18 | 1440 pencere |
+
+Dosya adındaki gün UTC takvim günü değildir: kayıtlar önceki gün yaklaşık 14:00 UTC'de başlayıp adı verilen gün yaklaşık 13:59:59 UTC'de biter. Üç kaydın doğrulanmış zaman aralıkları ardışıktır ve çakışmaz. 25 Eylül arşivinin küçük olması kısa süreli kayıt olduğu anlamına gelmedi; onun da günlük aralığı aynı.
+
+Dosya uzantıları `.pcap`, gerçek biçimleri **PCAPNG**. Trafikte Ethernet II ve IEEE 802.3 bulunur; okuyucu hem `Ether` hem `Dot3` katmanlarını işler. İlk taramada dışarıda kalan 516 IEEE 802.3 paketinin nedeni bulunmuş ve giderilmiştir. Güncel sayımlar bütün paketleri içerir.
+
+Görülen MAC sayısı fiziksel cihaz veya hedef IoT sınıfı sayısı değildir. Gateway, telefon, bilgisayar, broadcast ve multicast adresleri vardır. Listede bir fiziksel cihazın birden fazla MAC'i olabilir; Insteon Camera'nın isimsiz devam satırı bu nedenle desteklenir.
+
+Aktif pencere incelemesi üç günde de yoğun olan 8 aday sınıfı doğruladı. Tartı, duman alarmı ve tansiyon ölçer seyrek oldukları için ilk eğitime alınmadı. Akıllı priz gibi cihazlarda minimum paket eşiği veri miktarını önemli ölçüde değiştirir; 5/10/20 karşılaştırması bu karar öncesinde yapıldı.
+
+Kanıtlar: [veri rehberi](dataset.md), [cihaz/gün karşılaştırması](../reports/device-window-comparison.csv), [ayrıntılı inceleme](../reports/README.md).
+
+## 5. Özellik tablosu ve hesaplama kuralları
+
+Yerel tablolar `data/processed/16-09-23-features.csv`, `16-09-24-features.csv`, `16-09-25-features.csv` konumundadır. Sırasıyla **20.652 / 19.545 / 19.536** satır içerir. Şema: `window-features-v3-size`.
+
+| Sayısal özellik | Tanım |
+| --- | --- |
+| packet_count | Cihazın kaynak veya hedefte olduğu benzersiz paket sayısı |
+| captured_bytes | Bu paketlerin dosyada yakalanan çerçeve bayt toplamı |
+| mean_packet_bytes | captured_bytes / packet_count |
+| sent_packets | Cihaz MAC'i kaynak olan paketlerin sayısı |
+| received_packets | Cihaz MAC'i hedef olan paketlerin sayısı |
+| sent_bytes | Kaynak yönündeki yakalanan bayt toplamı |
+| received_bytes | Hedef yönündeki yakalanan bayt toplamı |
+| min_packet_bytes | Minimum yakalanan çerçeve uzunluğu |
+| max_packet_bytes | Maksimum yakalanan çerçeve uzunluğu |
+| std_packet_bytes | Boyutların popülasyon standart sapması, ddof=0 |
+
+- Baytlar yalnızca payload veya wire length değildir; dosyada gerçekten yakalanan Ethernet çerçevesinin uzunluğudur.
+- Pencereler Unix zamanına hizalı, başlangıç dahil ve bitiş hariçtir. 60. saniye sonraki pencereye girer.
+- Kaynak/hedef aynı MAC ise benzersiz toplam tek sayılır; gönderim ve alım sütunlarının ikisi de artar. Yön toplamları bu özel durumda benzersiz toplamla aynı olmak zorunda değildir.
+- Tek paketli veya eşit boyutlu pencerelerde standart sapma 0'dır. Üretici tamsayı kare toplamları kullanır; doğrulayıcı bağımsız histogram hesabı yapar.
+- Boş pencereler üretilmez. Özellik dışa aktarımı tüm dosyayı okumak için `--all` gerektirir.
+- Özellik dosyaları resmî etiketli bütün MAC'leri içerir; yalnızca 8 sınıfı seçme ve paket filtresi eğitim yükleyicisinde uygulanır.
+- `capture_id`, `mac`, `device_label`, `window_start_utc`, `window_seconds` metaveridir; model girdisine eklenmez.
+- Mutlak zaman, ham adres, cihaz adı veya dosya adı modelin tanımayı ezberlemesi için kullanılmaz.
+
+Doğrulama kaydı ve dosya SHA256 değerleri: [window-feature-validation.json](../reports/window-feature-validation.json).
+
+## 6. Sabit deney düzeni
+
+[RF ayarları](../configs/baseline.json), [XGBoost ayarları](../configs/xgboost-baseline.json), [deney protokolü](experiment-protocol.md).
+
+| Rol | Kayıt | Model çalıştırmasındaki kullanım |
+| --- | --- | --- |
+| Eğitim | 16-09-23 | 11455 pencere; ağırlıklar ve sınıf kodlayıcısı yalnızca buradan |
+| Doğrulama | 16-09-24 | 11450 pencere; hata analizi ve geliştirme karşılaştırması |
+| Nihai test | 16-09-25 | Model/eşik dondurulana kadar değerlendirme için kapalı |
+
+Her iki modelde 60 saniye, minimum 5 paket ve dosyanın ilk/son penceresini çıkarma kuralları aynıdır. Bunlar ilk sonuçlardan önce seçildi. Sınıf başına örnek sayıları raporlarda bulunur.
+
+**Bilinen sınıflar:** Samsung SmartCam, Withings Smart Baby Monitor, Dropcam, Amazon Echo, Netatmo Welcome, Smart Things, Belkin Wemo switch, Belkin wemo motion sensor.
+
+**Bilinmeyen doğrulama için ayrılanlar:** HP Printer, TP-Link Smart plug.
+
+**Bilinmeyen test için ayrılanlar:** Netatmo weather station, Triby Speaker.
+
+Bu dört sınıfın tüm kayıtları mevcut model eğitiminden dışarıdadır. Henüz hiçbirine güven eşiği uygulanıp bilinmeyen tespit başarısı raporlanmadı. Sonraki adımda yalnızca bilinmeyen doğrulama sınıflarıyla eşik geliştirilmelidir; bilinmeyen test sınıflarıyla eşik seçilmemelidir.
+
+RF 200 ağaç, yaprakta minimum 2 örnek, `balanced_subsample`, tohum 42 kullanır. XGBoost 200 boosting turu, derinlik 6, öğrenme oranı 0,1, CPU histogram yöntemi ve tohum 42 kullanır; dengeli örnek ağırlıkları eğitim etiketlerinden hesaplanır. 200 RF ağacı ve 200 boosting turu eşit kapasite değildir. Bu, iki model ailesinin tek başlangıç ayarlarıyla karşılaştırmasıdır; optimize edilmiş en iyi modellerin yarışı değildir.
+
+XGBoost kodlayıcısı eğitim etiketlerini sayılara çevirir. Tahminler aynı kodlayıcıyla adlara döndürülür. `predict_proba` sütunlarını ileride yorumlarken de model sınıf sırası ve bu kodlayıcı dikkate alınmalıdır; yapılandırmanın sınıf sırası otomatik olarak olasılık sütunu sırası kabul edilmemelidir.
+
+## 7. Ölçülmüş sonuçlar
+
+| Doğrulama ölçütü | Random Forest | XGBoost |
+| --- | ---: | ---: |
+| Macro-F1 | %89,56 | %89,60 |
+| Doğruluk | %89,72 | %89,58 |
+| Weighted-F1 | %89,62 | %89,66 |
+| Eğitim süresi, tek ölçüm | 1,06 sn | 0,99 sn |
+| Tek pencere çıkarımı, tek ön ölçüm | 7,41 ms | 0,59 ms |
+
+En sık eğitim sınıfını sürekli seçen referansın doğrulama Macro-F1 skoru %2,79. Süreler bu bilgisayardaki ön ölçümlerdir; dosya okuma/özellik çıkarma dahil değildir ve tekrarlı performans karşılaştırması sayılmaz.
+
+| Sınıf F1 | Random Forest | XGBoost |
+| --- | ---: | ---: |
+| Samsung SmartCam | %99,76 | %99,83 |
+| Withings Smart Baby Monitor | %99,54 | %99,54 |
+| Dropcam | %98,24 | %97,67 |
+| Amazon Echo | %88,46 | %88,06 |
+| Netatmo Welcome | %91,92 | %98,99 |
+| Smart Things | %99,16 | %99,34 |
+| Belkin Wemo switch | %72,58 | %73,02 |
+| Belkin wemo motion sensor | %66,82 | %60,33 |
+
+XGBoost'un Macro-F1 farkı yalnızca **0,0366 yüzde puanı**. Belirgin veya istatistiksel üstünlük iddiası yapılmadı. Özellikle Belkin çiftinde karışıklık sürüyor. RF'de 542 motion sensor penceresi switch, 275 switch penceresi motion sensor oldu; XGBoost'ta bu sayılar 589 ve 241. Amazon Echo da diğer sınıflarla karışabiliyor.
+
+Ham raporlar: [RF](../reports/rf-baseline-v1.json), [XGBoost](../reports/xgb-baseline-v1.json), [karşılaştırma CSV](../reports/baseline-model-comparison.csv). Raporlar parametreleri, dosya özetlerini, sürümleri, sınıf desteklerini, karışıklık matrislerini ve model özetlerini içerir.
+
+## 8. Nelerde iyi ilerliyoruz?
+
+1. **Çalışan uçtan uca ML başlangıcı var:** gerçek PCAP → cihaz/pencere → özellik → eğitim → doğrulama → kaydedilmiş model.
+2. **Veri işleme kontrol edildi:** yaklaşık 2,28 milyon paket, IEEE 802.3 ayrımı ve pencere sınırları incelendi; bütün özellik satırları ham başlıklardan yeniden hesaplandı.
+3. **Karşılaştırma koşulları sabit:** aynı eğitim/doğrulama satırları ve özelliklerle iki model ölçüldü; yeni model ilk RF dosyalarını değiştirmedi.
+4. **Tekrarlanabilirlik temeli var:** parametreler, sürümler, SHA256 değerleri, sınıf eşlemeleri ve testler kayıtlı.
+5. **Sonuçlar sınıf bazında inceleniyor:** yalnızca toplam skora bakılmıyor; zayıf Belkin sınıfları açıkça görünüyor.
+6. **Test disiplini korunuyor:** eğitim komutları test rolünü reddediyor; ilk model çalıştırmaları test dosyasını açmayı engelleyen ek kontrol altında yapıldı.
+
+## 9. Sınırlar ve henüz başaramadıklarımız
+
+- Bir ağdan yalnızca üç ardışık kayıt kullanılıyor. Çoğu cihaz/model sınıfında tek fiziksel örnek var; başka örneklere/ağlara genelleme kanıtlanmadı.
+- Pencereler zamansal olarak ilişkili. Binlerce pencere binlerce bağımsız fiziksel deney demek değildir.
+- Doğrulama günü geliştirme için tekrar kullanıldıkça ona uyum riski artar. Bütün denemeler kaydedilmeli; nihai test model/eşik seçiminde kullanılmamalı.
+- Zamanlama, protokol, DNS ve hedef çeşitliliği özellikleri henüz yok. 10 özellik ağırlıklı olarak boyut/hacim/yön bilgisidir.
+- Bilinmeyen cihaz eşiği, olasılık kalibrasyonu ve gerçek yanlış alarm oranı henüz ölçülmedi. Düşük güven tek başına güvenilir açık küme tanıma garantisi değildir.
+- API, veri tabanı, arka plan analiz işçisi, panel, token koruması ve Docker Compose henüz çalışır halde değildir.
+- Son rapor, sunum ve demo videosu hazırlanmadı. Mevcut belge, bitirme raporunun yerine geçmez.
+- Yedi test ve ham veri doğrulamaları önemli kontrollerdir; her olası dosya/kenar durumunun hatasız olduğunun garantisi değildir.
+
+## 10. Kod haritası
+
+| Dosya/klasör | İşlev |
+| --- | --- |
+| [inspect-pcap.py](../scripts/inspect-pcap.py) | Etiket okuma, Ether/Dot3, cihaz envanteri ve pencere özellikleri |
+| [validate-features.py](../scripts/validate-features.py) | Ham başlıklardan bağımsız özellik kontrolü |
+| [download-unsw.ps1](../scripts/download-unsw.ps1) | Veri indirme, boyut ve yerel SHA256 kaydı |
+| [compare-captures.py](../scripts/compare-captures.py) | Günler arası cihaz/pencere yoğunluğu |
+| [training_data.py](../scripts/training_data.py) | Sabit 10 özellik, SHA256 kontrolü, sınıf/filtre/zaman ayrımı |
+| [train-baseline.py](../scripts/train-baseline.py) | Eğitim, doğrulama, referans, model ve rapor kaydı |
+| [model_helpers.py](../scripts/model_helpers.py) | RF/XGBoost üretimi, sınıf kodlama ve adlara dönüş |
+| [compare-models.py](../scripts/compare-models.py) | Aynı deney koşullarını doğrulayarak rapor karşılaştırma |
+| [configs/](../configs/) | Dondurulmuş başlangıç deneyleri |
+| [reports/](../reports/) | Küçük envanterler, metrikler, doğrulama kayıtları |
+| [tests/](../tests/) | 7 otomatik test |
+| [backend/](../backend/), [frontend/](../frontend/) | Gelecek API/panel için dizin iskeleti |
+| [ml/](../ml/) | Gelecekte ortak paket; şu an gerçek eğitim kodu scripts altında |
+
+Planlanan uygulama mimarisi [architecture.md](architecture.md) içindedir; oradaki işçi/API/veritabanı anlatımı uygulanmış özellik sanılmamalıdır.
+
+## 11. Ortam ve yerel dosyalar
+
+Windows/PowerShell; proje klasörü `C:/Users/Emincan/Desktop/iot_proje`. Python ortamı `.venv/Scripts/python.exe`, Python 3.14.2.
+
+Sabit paketler [requirements.txt](../requirements.txt) içinde: Scapy 2.8.0, scikit-learn 1.9.1, NumPy 2.5.5, SciPy 1.18.1, joblib 1.6.0, threadpoolctl 3.8.0, XGBoost 3.4.1. Yeni ortamda uyumluluk varsayılmamalı; sürümler ve testler doğrulanmalıdır.
+
+Yerel model dosyaları:
+
+- `models/rf-baseline-v1.joblib`
+- `models/xgb-baseline-v1.joblib`
+- `models/xgb-baseline-v1.ubj`
+
+Joblib paketleri model, özellik sırası, ayarlar ve sürümleri içerir; XGBoost paketinde ayrıca etiket kodlayıcısı vardır. Native UBJ dosyası tek başına cihaz adlarını açıklamaz; eşleme rapordaki `label_encoding` veya paket kodlayıcısından alınmalıdır.
+
+Ham PCAP'ler `data/raw/`, büyük özellik tabloları `data/processed/`, geçici çıktılar `data/interim/` altında. Resmî cihaz listesi `data/metadata/List_Of_Devices.txt`. Bu dosyalar ve modeller Git dışında; yeni klon yalnızca kod/ayar/raporları getirir. Yerel dosyalar korunmalı veya aynı kaynaklardan tekrar üretilmelidir. İndirme ve arşiv açma adımları [dataset.md](dataset.md) içindedir.
+
+Scapy, libpcap sağlayıcısı bulunmadığına dair uyarı verebilir; dosyadan okuma bu ortamda çalışıyor. Canlı yakalama gerekmez. İlk ortam incelemesinde Docker ve Wireshark standart konumlarda bulunamadı; kuruldukları varsayılmamalıdır.
+
+## 12. Temel komutlar
+
+Proje kökünde PowerShell kullanılır. Mevcut ortamı yeniden oluşturmak gerekmez.
+
+```powershell
+# Yeni klon/ortam için:
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+# Sağlık kontrolleri:
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m pip check
+
+# Veri gerekiyorsa:
+.\scripts\download-unsw.ps1 -Dates '16-09-23','16-09-24','16-09-25' -IncludeDeviceList
+
+# Bir dosyanın mevcut özellik şemasıyla yeniden üretimi:
+.\.venv\Scripts\python.exe scripts/inspect-pcap.py data/raw/16-09-23/16-09-23.pcap --all --features-csv data/processed/16-09-23-features.csv
+.\.venv\Scripts\python.exe scripts/validate-features.py data/raw/16-09-23/16-09-23.pcap data/processed/16-09-23-features.csv reports/16-09-23-devices.csv
+
+# Mevcut deneylerin tekrar çalıştırılması:
+.\.venv\Scripts\python.exe scripts/train-baseline.py
+.\.venv\Scripts\python.exe scripts/train-baseline.py --config configs/xgboost-baseline.json
+.\.venv\Scripts\python.exe scripts/compare-models.py reports/rf-baseline-v1.json reports/xgb-baseline-v1.json --csv reports/baseline-model-comparison.csv
+```
+
+Tekrar eğitim mevcut deney adının model/raporunu yazar. Var olan başlangıç sonuçları korunacaksa yeni ayarlar ve yeni deney adı kullanılmalıdır. Normal devam için mevcut modelleri tekrar eğitmek şart değildir.
+
+Git bazı oturumlarda sahiplik farkı bildiriyor. Bu projeye özgü komut seçeneği kullanıldı; global güvenlik ayarı değiştirilmedi:
+
+```powershell
+git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje status --short
+```
+
+## 13. Kaldığımız yer ve sonraki oturum
+
+**Şu an durulan nokta:** 10 özellikli RF/XGBoost başlangıç karşılaştırması tamamlandı; kullanıcı ara veriyor. Sonraki oturumda doğrudan zamanlama özelliklerine başlanabilir.
+
+Önerilen devam sırası:
+
+1. Depo durumu, yerel veriler ve 7 test kontrol edilir. Bu belge ile deney protokolü okunur.
+2. Önce mevcut eğitim/doğrulama kayıtları için pencere içi paketler arası süre özellikleri tasarlanır. Zaman damgaları sıralanmalı; aynı MAC bir paket için çift sayılmamalı; pencere sınırının dışındaki komşu paketten süre taşınmamalıdır. Tek paket ve eşit zaman durumları açık tanımlanmalıdır.
+3. Küçük, elle hesaplanabilir zaman örnekleriyle test edilir; ham zaman damgalarından ayrı kontrol hazırlanır.
+4. Başlangıç CSV'leri/manifesti/ayarları üzerine yazmadan yeni sürüm ve deney adlarıyla eğitim/doğrulama özellikleri üretilir. Özellik yolu, şema ve izin listesi kontrollü genişletilir. Mevcut yükleyici 10 özelliği bilerek sabit tuttuğu için yalnızca CSV'ye sütun eklemek eğitime yeni özellik eklemez.
+5. Aynı sınıf/gün/filtre/parametrelerle iki model yeniden ölçülür; toplam Macro-F1 yanında özellikle Belkin sınıfları karşılaştırılır. İyileşme yoksa olduğu gibi kaydedilir.
+6. Sonraki aşamalarda protokol/DNS/hedef çeşitliliği, ardından bilinmeyen doğrulama sınıflarıyla güven eşiği ve gerekli kalibrasyon ele alınır.
+7. Model/özellik/karar paketi ortak modüle taşınıp API, PostgreSQL, işçi ve panel geliştirilir. Kullanıcı yüklemesi eğitim değil, kayıtlı modelle analiz yapmalıdır.
+8. Seçimler dondurulunca nihai test ve bilinmeyen test sınıfları değerlendirilir; ardından Docker, teslim raporu ve sunum tamamlanır.
+
+Bu sıra yeni bir 25 günlük takvim değildir. Zamanlama/protokol özellikleri sonuç seçmek için test dosyası üzerinde denenmemelidir. Nihai test daha sonra tek seferlik değerlendirme olarak kullanılmalı; sonuçlarına göre ayar değiştirilirse artık aynı dosya bağımsız nihai test diye sunulmamalıdır.
+
+## 14. Kullanıcının çalışma tercihleri
+
+- Küçük ve incelenebilir değişiklikler; bir kerede çok büyük kod yığını yazılmamalı.
+- Yorumlar az ve öz olmalı; yalnızca koddan anlaşılmayan kararları açıklamalı.
+- Her anlamlı değişiklik gerçek veri veya uygun küçük örneklerle doğrulanmalı; başarısız sonuç gizlenmemeli.
+- Bitirme projesinin bilimsel geçerliliği ve teslim edilebilirliği önemsenmeli; ölçülmeyen başarı iddia edilmemeli.
+- Kullanıcı kaldırdığı için 25 günlük plan belgesi/bağlantısı ve depo açıklamasındaki “graduation project” ifadesi geri eklenmemeli.
+- Kişisel iletişim bilgileri içeren kaynak proje formu GitHub'a eklenmemeli. Mevcut depo açıklaması genel teknik açıklamadır.
+
+Yeni agent yalnızca sohbetten hatırlamaya güvenmemeli: [AGENTS.md](../AGENTS.md), bu belge, sabit yapılandırmalar ve güncel ölçüm raporları birlikte okunmalıdır.
