@@ -92,3 +92,11 @@ Toplam 59.733 satır doğrulandı. [validate-features.py](../scripts/validate-fe
 Özellik dosyalarının SHA256 özetleri ve kontrol sonuçları: [window-feature-validation.json](window-feature-validation.json). Yerel tablolar Git dışında tutulur; üretme ve doğrulama komutları [proje README'sinde](../README.md) yer alır.
 
 Küçük PCAP testinde 17 baytlık yakalanan çerçeve için wire length 999 olarak yazıldı; özellikte 17 kullanıldığı doğrulandı. 17/19 baytlık paketler, 60 saniye sınırı, aynı MAC'in tek sayılması, IEEE 802.3 ve bilerek bozulan özellik dosyasının reddi sınandı.
+
+## Gelen/giden trafik özellikleri
+
+Özellik tablosuna dört sütun eklendi: `sent_packets`, `received_packets`, `sent_bytes`, `received_bytes`. Yön, cihazın MAC'inin kaynak veya hedef olmasına göre belirlenir. Bayt miktarı iki yönde de yakalanan çerçeve uzunluğudur. Kaynak ve hedef aynıysa iki yön de artar; benzersiz toplam sütunları tek saymaya devam eder.
+
+Ham çerçevelerden yapılan kontrol, dört yön değerini her cihaz/pencere için ayrıca yeniden hesaplar ve pencere toplamlarını eski cihaz envanterinin gönderim/alım sütunlarıyla karşılaştırır. Küçük testte yalnızca gönderim/alım pencereleri, çift yönlü ve aynı MAC'e ait trafik sınanır. Yönler bilerek ters çevrilmiş bir CSV de reddedilir. Doğrulama özeti `window-features-v2-direction` şema kimliğini taşır.
+
+Üç kayıt yeniden işlendi; 59.733 satırın tamamında yön doğrulaması geçti. Değişiklik öncesindeki sekiz temel/metaveri sütununun satır bazındaki değerleri özetlenip yeni tablolarla karşılaştırıldı; bu sütunların değerleri ve satır sırası değişmedi. Tablolar şimdi üç temel ve dört yön özelliği içerir. Henüz model eğitilmedi.

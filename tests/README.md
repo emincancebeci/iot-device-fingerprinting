@@ -14,6 +14,8 @@ Kod geliştikçe aşağıdaki anlamlı davranışlar sınanacak:
 
 [test_window_features.py](test_window_features.py), elle hesaplanmış paket/bayt/ortalama değerlerini, yakalanan uzunluk–wire length ayrımını, etiket dışı adreslerin dışlanmasını, çıktı korumasını ve ham paket doğrulayıcısının bozuk özellikleri reddetmesini kontrol eder.
 
+Aynı test, yön başına paket/bayt sayılarını tek yönlü, çift yönlü ve kaynak/hedef MAC'i aynı olan pencerelerde denetler; yönleri ters çevrilmiş CSV'nin doğrulamadan geçmediğini kontrol eder.
+
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```

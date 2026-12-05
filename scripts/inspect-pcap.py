@@ -72,6 +72,7 @@ def main():
     last_seen = {}
     windows = defaultdict(Counter)
     window_bytes = defaultdict(Counter)
+    directions = defaultdict(lambda: [0, 0, 0, 0])
     packets = 0
     without_ethernet = 0
     try:
@@ -92,7 +93,15 @@ def main():
                     last_seen[address] = max(last_seen.get(address, packet.time), packet.time)
                     windows[address][window] += 1
                     if args.features_csv and address in labels:
-                        window_bytes[address][window] += len(packet.original)
+                        size = len(packet.original)
+                        window_bytes[address][window] += size
+                        direction = directions[address, window]
+                        if address == ethernet.src:
+                            direction[0] += 1
+                            direction[2] += size
+                        if address == ethernet.dst:
+                            direction[1] += 1
+                            direction[3] += size
     except (OSError, ValueError, Scapy_Exception) as error:
         parser.error(f"Cannot read capture or device list: {error}")
 
@@ -140,13 +149,15 @@ def main():
                 writer.writerow([
                     "capture_id", "mac", "device_label", "window_start_utc", "window_seconds",
                     "packet_count", "captured_bytes", "mean_packet_bytes",
+                    "sent_packets", "received_packets", "sent_bytes", "received_bytes",
                 ])
                 for address in sorted(window_bytes):
                     for window, size in sorted(window_bytes[address].items()):
                         count = windows[address][window]
                         start = datetime.fromtimestamp(window * args.window_seconds, UTC).isoformat()
                         writer.writerow([args.pcap.stem, address, labels[address], start,
-                                         args.window_seconds, count, size, size / count])
+                                         args.window_seconds, count, size, size / count,
+                                         *directions[address, window]])
         except OSError as error:
             parser.error(f"Cannot write features: {error}")
         print(f"Features saved: {args.features_csv}")

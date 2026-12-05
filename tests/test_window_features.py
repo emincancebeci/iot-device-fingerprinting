@@ -45,9 +45,25 @@ class WindowFeaturesTest(unittest.TestCase):
             self.assertEqual((int(later["packet_count"]), int(later["captured_bytes"])), (2, 35))
             self.assertEqual(float(later["mean_packet_bytes"]), 17.5)
             self.assertEqual(indexed[b, "1970-01-01T00:01:00+00:00"]["captured_bytes"], "19")
+            fields = ("sent_packets", "received_packets", "sent_bytes", "received_bytes")
+            self.assertEqual(tuple(int(early[field]) for field in fields), (1, 0, 17, 0))
+            self.assertEqual(tuple(int(later[field]) for field in fields), (1, 2, 16, 35))
+            early_b = indexed[b, "1970-01-01T00:00:00+00:00"]
+            later_b = indexed[b, "1970-01-01T00:01:00+00:00"]
+            self.assertEqual(tuple(int(early_b[field]) for field in fields), (0, 1, 0, 17))
+            self.assertEqual(tuple(int(later_b[field]) for field in fields), (1, 0, 19, 0))
             check = [sys.executable, str(root / "scripts/validate-features.py"),
                      str(capture), str(output), str(inventory)]
             self.assertEqual(subprocess.run(check, capture_output=True).returncode, 0)
+            early["sent_packets"], early["received_packets"] = "0", "1"
+            early["sent_bytes"], early["received_bytes"] = "0", "17"
+            with output.open("w", encoding="utf-8", newline="") as stream:
+                writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+                writer.writeheader()
+                writer.writerows(rows)
+            self.assertNotEqual(subprocess.run(check, capture_output=True).returncode, 0)
+            early["sent_packets"], early["received_packets"] = "1", "0"
+            early["sent_bytes"], early["received_bytes"] = "17", "0"
             rows[0]["captured_bytes"] = str(int(rows[0]["captured_bytes"]) + 1)
             rows[0]["mean_packet_bytes"] = str(int(rows[0]["captured_bytes"]) / int(rows[0]["packet_count"]))
             with output.open("w", encoding="utf-8", newline="") as stream:

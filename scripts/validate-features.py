@@ -35,9 +35,14 @@ def validate(capture, features, inventory):
                 raise ValueError("Capture or label mismatch")
             if not math.isclose(float(row["mean_packet_bytes"]), size / count, rel_tol=0, abs_tol=1e-9):
                 raise ValueError("Incorrect mean packet size")
-            actual[key] = [count, size]
+            directional = [int(row[field]) for field in (
+                "sent_packets", "received_packets", "sent_bytes", "received_bytes",
+            )]
+            if any(value < 0 for value in directional):
+                raise ValueError("Negative direction features")
+            actual[key] = [count, size, *directional]
 
-    expected = defaultdict(lambda: [0, 0])
+    expected = defaultdict(lambda: [0, 0, 0, 0, 0, 0])
     packets = 0
     with RawPcapReader(str(capture)) as reader:
         for data, metadata in reader:
@@ -45,7 +50,8 @@ def validate(capture, features, inventory):
             linktype = getattr(metadata, "linktype", getattr(reader, "linktype", None))
             if linktype != 1 or len(data) < 14:
                 raise ValueError("Validation expects complete Ethernet headers")
-            for mac in {data[:6].hex(":"), data[6:12].hex(":")} & devices.keys():
+            destination, source = data[:6].hex(":"), data[6:12].hex(":")
+            for mac in {destination, source} & devices.keys():
                 width = int(devices[mac]["window_seconds"])
                 if hasattr(metadata, "sec"):
                     window = metadata.sec // width
@@ -54,14 +60,26 @@ def validate(capture, features, inventory):
                     window = ticks // (metadata.tsresol * width)
                 expected[mac, window][0] += 1
                 expected[mac, window][1] += len(data)
+                if mac == source:
+                    expected[mac, window][2] += 1
+                    expected[mac, window][4] += len(data)
+                if mac == destination:
+                    expected[mac, window][3] += 1
+                    expected[mac, window][5] += len(data)
     if actual != dict(expected):
         raise ValueError("Features differ from raw packet/window aggregation")
     active = Counter(mac for mac, window in actual)
     if active != Counter({mac: int(row["active_windows"]) for mac, row in devices.items()}):
         raise ValueError("Active windows differ from inventory")
+    for mac, row in devices.items():
+        sent = sum(values[2] for (address, window), values in actual.items() if address == mac)
+        received = sum(values[3] for (address, window), values in actual.items() if address == mac)
+        if sent != int(row["sent"]) or received != int(row["received"]):
+            raise ValueError("Direction totals differ from inventory")
     return {"capture": capture.stem, "raw_packets": packets, "labelled_macs": len(devices),
+            "feature_schema": "window-features-v2-direction",
             "feature_rows": len(actual), "features_sha256": hashlib.sha256(features.read_bytes()).hexdigest(),
-            "checks": "exact raw-header count/byte aggregation for every device/window, means, labels, UTC alignment, uniqueness, inventory coverage"}
+            "checks": "exact raw-header counts/bytes in both directions per device/window, means, labels, UTC alignment, uniqueness, inventory coverage and direction totals"}
 
 
 if __name__ == "__main__":
