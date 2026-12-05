@@ -4,9 +4,20 @@ Ağ trafiğinin istatistiksel parmak izlerinden IoT cihazlarını sınıflandır
 
 GitHub: https://github.com/emincancebeci/iot-device-fingerprinting
 
+## İlk model sonucu
+
+Random Forest ilk kez eğitildi: 8 bilinen cihaz/model sınıfı, 10 sayısal özellik; 23 Eylül'de 11.455 eğitim ve 24 Eylül'de 11.450 doğrulama penceresi. **Doğrulama Macro-F1: %89,56; doğruluk: %89,72.** Bu bir test sonucu değildir. 25 Eylül dosyası eğitim/değerlendirme komutunda açılmadı; bilinmeyen cihaz başarısı henüz ölçülmedi.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe scripts/train-baseline.py
+```
+
+[Deney ayarları](configs/baseline.json), [deney protokolü](docs/experiment-protocol.md) ve [ayrıntılı sonuçlar](reports/rf-baseline-v1.json) depoda. Model yerelde `models/rf-baseline-v1.joblib` olarak kaydedilir. Güncel doğrulanmış özellik CSV'leri önce üretilmiş olmalıdır; özetleri değişmiş dosyalar eğitimde reddedilir.
+
 ## Durum
 
-Proje başlangıç aşamasındadır. Dizin yapısı, veri edinme yardımcı aracı ve çalışma belgeleri hazırlanmış; GitHub'a gönderilmiştir. İlk günlük arşiv ve cihaz listesi indirilmiş, PCAPNG biçimindeki dosyada 947.072 paket kaydı doğrulanmıştır. Cihaz/özellik çıkarımı, model eğitimi, API ve web paneli henüz uygulanmamıştır.
+Üç günlük veri edinme, cihaz eşleme, 10 sayısal özellik çıkarma ve bağımsız doğrulama tamamlandı. İlk Random Forest eğitildi ve doğrulama raporu üretildi. Bilinmeyen cihaz eşiği, XGBoost karşılaştırması, API ve web paneli henüz uygulanmadı.
 
 İlk küçük Python okuyucusu hazır: [inspect-pcap.py](scripts/inspect-pcap.py), varsayılan olarak ilk 1.000 paketin kaynak/hedef MAC sayılarını gösterir ve resmî listedeki cihaz adlarıyla eşleştirir. Bu adlar gerçek veri etiketleridir; model tahmini değildir.
 
@@ -30,7 +41,7 @@ Dosyanın tamamını tarayıp MAC başına sayıları ve ilk/son görülme zaman
 
 İlk tam tarama: 947.072 paket, 61 MAC, resmî listeyle eşleşen 22 MAC. Ethernet II ve IEEE 802.3 başlıkları birlikte sayılır. [CSV envanteri](reports/16-09-23-devices.csv) ve [sonuç notları](reports/README.md) depoda bulunur.
 
-CSV ayrıca aktif pencere sayısını ve en az 5/10/20 paket içeren pencere sayılarını verir. Pencereler varsayılan olarak 60 saniyedir ve Unix zamanına hizalanır: başlangıç dahil, bitiş hariç. `--window-seconds 120` ile genişlik değiştirilebilir. Aynı MAC için bir paket tek pencerede bir kez sayılır; kaynak ve hedef aynıysa çift sayılmaz. `capture_span_windows`, kaydın ilk ve son görülen zamanları arasındaki toplam pencere sayısıdır. Bu sayılar veri yoğunluğu incelemesidir; eşikler henüz modelin minimum paket kuralı olarak seçilmemiştir.
+CSV ayrıca aktif pencere sayısını ve en az 5/10/20 paket içeren pencere sayılarını verir. Pencereler varsayılan olarak 60 saniyedir ve Unix zamanına hizalanır: başlangıç dahil, bitiş hariç. `--window-seconds 120` ile genişlik değiştirilebilir. Aynı MAC için bir paket tek pencerede bir kez sayılır; kaynak ve hedef aynıysa çift sayılmaz. `capture_span_windows`, kaydın ilk ve son görülen zamanları arasındaki toplam pencere sayısıdır. Bunlar veri yoğunluğu incelemesidir; ilk model için minimum 5 paket ayrıca sabitlendi.
 
 23–25 Eylül kayıtları üzerinde toplam 2.283.957 paket incelendi; sekiz başlangıç adayının üçünde de yoğun trafik taşıdığı doğrulandı. [Günler arası karşılaştırma](reports/device-window-comparison.csv), [analiz ve tekrar üretme komutu](reports/README.md) depoda. Bu inceleme model başarısını ölçmez.
 
@@ -41,7 +52,7 @@ CSV ayrıca aktif pencere sayısını ve en az 5/10/20 paket içeren pencere say
 .\.venv\Scripts\python.exe scripts/validate-features.py data/raw/16-09-23/16-09-23.pcap data/processed/16-09-23-features.csv reports/16-09-23-devices.csv
 ```
 
-Diğer iki kayıt için tarih değiştirilir. Özellik dışa aktarımı `--all` gerektirir. Her satır resmî listede bulunan bir MAC'in aktif zaman penceresidir; boş pencereler üretilmez ve henüz minimum paket filtresi uygulanmaz. Telefon ve gateway dahil bütün eşleşen MAC'ler korunur; hedef sekiz sınıf ayrıca seçilecek.
+Diğer iki kayıt için tarih değiştirilir. Özellik dışa aktarımı `--all` gerektirir. Her satır resmî listede bulunan bir MAC'in aktif zaman penceresidir; boş pencereler üretilmez ve henüz minimum paket filtresi uygulanmaz. Telefon ve gateway dahil bütün eşleşen MAC'ler korunur; eğitim komutu yalnızca yapılandırmadaki sekiz sınıfı seçer.
 
 İlk sayısal özellikler `packet_count`, `captured_bytes`, `mean_packet_bytes`. Bayt miktarı Ethernet başlığı dahil dosyada yakalanan çerçeve uzunluğudur; belirtilen wire length veya yalnızca payload uzunluğu değildir. Ortalama, aynı pencerenin bayt toplamı / paket sayısıdır. Kaynak ve hedefi aynı olan paket aynı MAC için tek sayılır; doğrudan MAC'e yönelmemiş multicast paketleri cihaza dağıtılmaz.
 
@@ -49,7 +60,7 @@ Yön özellikleri: `sent_packets`, `received_packets`, `sent_bytes`, `received_b
 
 Boyut dağılımı özellikleri: `min_packet_bytes`, `max_packet_bytes`, `std_packet_bytes`. Hepsi yakalanan çerçeve uzunluğuna dayanır. Standart sapma, pencerenin tüm paketleri için hesaplanır (`ddof=0`); tek paketli veya bütün boyutları eşit bir pencerede sıfırdır. Hesaplama, paketleri bellekte listelemek yerine tamsayı boyut/kare toplamlarını kullanır. Ham başlık doğrulayıcısı bunu ayrı boyut histogramlarından kontrol eder. Toplam 10 sayısal özellik vardır.
 
-`capture_id`, `mac`, `device_label`, `window_start_utc` ve `window_seconds` metaveridir, model girdisi değildir. Pencereler dosya sınırlarında kısmen gözlenmiş olabilir. Eğitimdeki seçim ve filtreleme kuralları henüz sabitlenmedi. Üç günlük toplam 59.733 satırın ham paketlerle karşılaştırması [doğrulama özetinde](reports/window-feature-validation.json). Tablolar yerelde `data/processed/` altında tutulur.
+`capture_id`, `mac`, `device_label`, `window_start_utc` ve `window_seconds` metaveridir, model girdisi değildir. Pencereler dosya sınırlarında kısmen gözlenmiş olabilir. İlk eğitimdeki seçim ve filtreleme kuralları deney yapılandırmasında sabittir. Üç günlük toplam 59.733 satırın ham paketlerle karşılaştırması [doğrulama özetinde](reports/window-feature-validation.json). Tablolar yerelde `data/processed/` altında tutulur.
 
 Cihaz listesi varsayılan olarak `data/metadata/List_Of_Devices.txt` konumundan okunur; indirme yardımcısının `-IncludeDeviceList` seçeneği bu dosyayı getirir. Başka liste için `--device-list DOSYA_YOLU` kullanılabilir. Broadcast/multicast adresleri ayrı gösterilir; listede bulunmayan tekil adresler `Unlisted` olur. `Unlisted`, modelin bilinmeyen cihaz kararı değildir. Eşleşenler arasında gateway ve IoT dışındaki cihazlar da olabilir.
 
@@ -62,7 +73,7 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Scapy, Windows'ta libpcap sağlayıcısı bulunmadığına ilişkin uyarı verebilir. Bu ortamda dosyadan okuma buna rağmen doğrulandı; bu adım canlı yakalama kullanmaz. Okuyucu seçimi için [Scapy belgeleri](https://scapy.readthedocs.io/en/stable/api/scapy.utils.html) esas alındı. Sonraki ML bağımlılıklarının Python sürümüyle uyumluluğu henüz sınanmadı.
+Scapy, Windows'ta libpcap sağlayıcısı bulunmadığına ilişkin uyarı verebilir. Bu ortamda dosyadan okuma buna rağmen doğrulandı; bu adım canlı yakalama kullanmaz. Okuyucu seçimi için [Scapy belgeleri](https://scapy.readthedocs.io/en/stable/api/scapy.utils.html) esas alındı. scikit-learn ile ilk eğitim bu Python ortamında doğrulandı; XGBoost henüz kurulmadı.
 
 ## Hedeflenen akış
 
@@ -110,7 +121,7 @@ Bu komut yaklaşık 263 MB sıkıştırılmış PCAP verisi indirir. Bu çalış
 - Ham MAC/IP adresleri, dosya adları ve gerçek etiketler model girdisi olmayacak.
 - Bilinmeyen cihaz deneyinde belirlenen sınıflar eğitimden tamamen çıkarılacak.
 - Bilinmeyen etiketi, cihazın saldırgan olduğunun kanıtı değildir.
-- Başarı hedefi bilinen sınıflarda Macro-F1 ≥ 0,85; bu henüz ölçülmüş bir sonuç değildir.
+- Başarı hedefi bilinen sınıflarda test Macro-F1 ≥ 0,85; doğrulamada %89,56 elde edildi, test henüz ölçülmedi.
 
 ## Veri ve gizli bilgiler
 

@@ -65,7 +65,7 @@ Tek günlük çıktılar: [24 Eylül](16-09-24-devices.csv), [25 Eylül](16-09-2
 .\.venv\Scripts\python.exe scripts/compare-captures.py reports/16-09-23-devices.csv reports/16-09-24-devices.csv reports/16-09-25-devices.csv --csv reports/device-window-comparison.csv
 ```
 
-Bu üç kayıt bir başlangıç deneyi için kronolojik olarak ayrılabilir; nihai eğitim/doğrulama/test ve bilinmeyen sınıf ayrımları henüz sabitlenmedi. Buradaki seçimler yalnızca etiket ve veri yoğunluğu incelemesine dayanıyor. Henüz model eğitilmediği için doğruluk veya zamansal genelleme sonucu yok. Sıradaki küçük uygulama adımı cihaz/pencere başına özellik tablosunu oluşturmaktır.
+Bu incelemeden sonra ilk deneyin gün/sınıf ayrımları sabitlendi ve özellik tablosu üretildi. Seçimler yalnızca etiket ve veri yoğunluğu incelemesine dayanır. İlk eğitim ve doğrulama sonuçları aşağıdadır; nihai test henüz yapılmadı.
 
 Nihai değerlendirmede aşağıdakiler tutulacak:
 
@@ -75,7 +75,37 @@ Nihai değerlendirmede aşağıdakiler tutulacak:
 - Pencere çıkarım süresi ve PCAP analiz süresi; donanım bilgisi.
 - Kullanılan günler, veri/model sürümü, eşik ve deney ayarları.
 
-Henüz deney yürütülmedi; sonuç tablosu yoktur.
+İlk Random Forest deneyi aşağıda raporlanmıştır; nihai test ve bilinmeyen cihaz deneyi henüz yürütülmedi.
+
+## İlk Random Forest: rf-baseline-v1
+
+[Makine tarafından okunabilir rapor](rf-baseline-v1.json), [sabit ayarlar](../configs/baseline.json) ve [deney protokolü](../docs/experiment-protocol.md).
+
+23 Eylül'den 11.455 pencereyle eğitildi; 24 Eylül'den 11.450 pencereyle doğrulandı. 25 Eylül test dosyası açılmadı. Bu ilk çalışmada ayar araması yapılmadı. Minimum 5 paket ve iki sınır penceresini dışlama kuralları sonuç görülmeden seçildi.
+
+| Doğrulama ölçütü | Sonuç |
+| --- | ---: |
+| Random Forest Macro-F1 | %89,56 |
+| Random Forest doğruluğu | %89,72 |
+| Weighted-F1 | %89,62 |
+| Sürekli eğitimdeki en sık sınıfı seçen referansın Macro-F1 skoru | %2,79 |
+
+| Sınıf | Doğrulama F1 |
+| --- | ---: |
+| Samsung SmartCam | %99,76 |
+| Withings Smart Baby Monitor | %99,54 |
+| Dropcam | %98,24 |
+| Amazon Echo | %88,46 |
+| Netatmo Welcome | %91,92 |
+| Smart Things | %99,16 |
+| Belkin Wemo switch | %72,58 |
+| Belkin wemo motion sensor | %66,82 |
+
+En belirgin karışıklık Belkin cihazları arasında: 542 motion sensor penceresi switch, 275 switch penceresi motion sensor olarak sınıflandırıldı. Ayrıca 215 Amazon Echo penceresi Netatmo Welcome olarak tahmin edildi. Bunlar sonraki özellik geliştirmesi için doğrulama bulgularıdır; test verisine bakılarak seçilmedi.
+
+Eğitim bu bilgisayarda yaklaşık 1,06 saniye sürdü. Tek pencere tahmini bir ön ölçümde yaklaşık 7,41 ms; özellik çıkarma/dosya okuma hariçtir ve tekrarlı performans kıyaslaması sayılmaz. Kaydedilen model tekrar yüklendi ve bütün doğrulama tahminlerinin aynı olduğu kontrol edildi. Model dosyası yerelde tutulur; SHA256 ve çekirdek paket sürümleri JSON raporundadır.
+
+%85 hedefinin doğrulamada aşılması, nihai test hedefinin sağlandığı anlamına gelmez. Sonuç yalnızca bu ağ, bu sınıflar ve bu ardışık günler için başlangıç kanıtıdır. Bilinmeyen sınıflar eğitimden ayrıldı; henüz bilinmeyen tespiti veya güven eşiği sonucu yoktur.
 
 ## İlk özellik tablosunun doğrulanması
 
@@ -99,7 +129,7 @@ Küçük PCAP testinde 17 baytlık yakalanan çerçeve için wire length 999 ola
 
 Ham çerçevelerden yapılan kontrol, dört yön değerini her cihaz/pencere için ayrıca yeniden hesaplar ve pencere toplamlarını eski cihaz envanterinin gönderim/alım sütunlarıyla karşılaştırır. Küçük testte yalnızca gönderim/alım pencereleri, çift yönlü ve aynı MAC'e ait trafik sınanır. Yönler bilerek ters çevrilmiş bir CSV de reddedilir. Bu özellikler `window-features-v2-direction` sürümünde eklendi.
 
-Üç kayıt yeniden işlendi; 59.733 satırın tamamında yön doğrulaması geçti. Değişiklik öncesindeki sekiz temel/metaveri sütununun satır bazındaki değerleri özetlenip yeni tablolarla karşılaştırıldı; bu sütunların değerleri ve satır sırası değişmedi. Bu aşamada tablolar üç temel ve dört yön özelliği içeriyordu. Henüz model eğitilmedi.
+Üç kayıt yeniden işlendi; 59.733 satırın tamamında yön doğrulaması geçti. Değişiklik öncesindeki sekiz temel/metaveri sütununun satır bazındaki değerleri özetlenip yeni tablolarla karşılaştırıldı; bu sütunların değerleri ve satır sırası değişmedi. Bu aşamada tablolar üç temel ve dört yön özelliği içeriyordu. Bu özellik geliştirme aşamasından sonra ilk model aşağıdaki deneyde eğitildi.
 
 ## Paket boyutu dağılımı
 

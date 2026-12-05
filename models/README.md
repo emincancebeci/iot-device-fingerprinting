@@ -1,5 +1,5 @@
 # Model çıktıları
 
-Eğitim tamamlandığında model, sınıf eşlemesi, özellik şeması, güven eşiği, eğitim yapılandırması ve deney kimliği birlikte kaydedilecek.
+İlk model: `rf-baseline-v1.joblib`. Model, sayısal özellik sırası, deney yapılandırması ve çekirdek paket sürümleri aynı paket içinde kaydedildi. Sınıflar modelde ve yapılandırmada bulunur. Güven eşiği henüz seçilmedi.
 
-Model dosyaları Git dışında tutulur. Henüz eğitilmiş model yoktur.
+Model dosyaları Git dışında tutulur. İlk model kaydedildikten sonra yeniden yüklendi ve bütün doğrulama tahminlerinin aynı olduğu kontrol edildi. [Rapor](../reports/rf-baseline-v1.json) SHA256 özetini içerir; [eğitim komutuyla](../scripts/train-baseline.py) yeniden üretilebilir. Modeli üretildiği paket sürümleriyle yüklemek gerekir: [scikit-learn model kaydetme belgesi](https://scikit-learn.org/stable/model_persistence.html).

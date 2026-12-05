@@ -10,4 +10,4 @@ Gelecekteki paket kökü: [src/iot_fingerprint/](src/iot_fingerprint/).
 | evaluation | Zamansal ayrım, bilinen/bilinmeyen metrikleri, süre ölçümü |
 | inference | Model yükleme, şema doğrulama, güven eşiği |
 
-Paketleme, bağımlılıklar ve Python ortamı sonraki uygulama adımında hazırlanacak. Şu anda çalışan eğitim/çıkarım kodu yoktur.
+İlk özellik çıkarma ve eğitim CLI'ları [scripts/](../scripts/) altında çalışıyor; Python ortamı ve sabit bağımlılıklar hazır. [Eğitim komutu](../scripts/train-baseline.py) ilk Random Forest modelini kaydeder. Ortak pakete taşıma ve API entegrasyonu sonraki aşamadır.

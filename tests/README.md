@@ -18,6 +18,8 @@ Aynı test, yön başına paket/bayt sayılarını tek yönlü, çift yönlü ve
 
 Boyut dağılımı için tek paket, iki eşit boyut ve 16/19 baytlık farklı boyutlar kontrol edilir. Popülasyon standart sapması beklenen sayılarla karşılaştırılır; yanlış sapma, NaN ve sonsuz değerlerin reddi de sınanır.
 
+[test_training_data.py](test_training_data.py), metaverinin model matrisine girmediğini, yalnızca bilinen sınıfların seçildiğini, sınır pencerelerinin çıkarıldığını ve çakışan/tekrar pencerelerin reddedildiğini sınar. Test rolünün yüklenmesi ve özellik listesine MAC eklenmesi de reddedilir.
+
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```

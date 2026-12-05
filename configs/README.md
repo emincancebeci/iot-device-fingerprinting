@@ -1,5 +1,5 @@
 # Yapılandırmalar
 
-Özellik uygulaması başladığında pencere süresi, minimum paket sayısı, rastgelelik tohumu ve model parametreleri burada sürümlenecek.
+İlk deneyin pencere süresi, minimum paket sayısı, gün/sınıf ayrımları, rastgelelik tohumu ve model parametreleri [baseline.json](baseline.json) içinde sabitlendi.
 
-Başlangıç hipotezi: 60 saniyelik, çakışmayan pencereler. Minimum paket sayısı ve kesin gün/sınıf ayrımları veri incelemesinden sonra seçilecek. Test sonuçlarına bakarak yapılandırma değiştirilmeyecek.
+60 saniyelik çakışmayan pencereler, minimum 5 paket ve dosya sınırındaki iki pencerenin çıkarılması kullanılır. 23 Eylül eğitim, 24 Eylül doğrulama, 25 Eylül testtir. Test sonuçlarına bakarak yapılandırma değiştirilmeyecek. Yeni deneyler ayrı yapılandırma sürümüyle kaydedilecek.

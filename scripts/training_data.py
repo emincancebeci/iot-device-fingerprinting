@@ -1,0 +1,82 @@
+import csv
+import hashlib
+import json
+from collections import Counter
+from datetime import datetime, timedelta
+from pathlib import Path
+
+import numpy as np
+
+
+FEATURES = (
+    "packet_count", "captured_bytes", "mean_packet_bytes", "sent_packets", "received_packets",
+    "sent_bytes", "received_bytes", "min_packet_bytes", "max_packet_bytes", "std_packet_bytes",
+)
+
+
+def load_config(path):
+    config = json.loads(path.read_text(encoding="utf-8"))
+    groups = [config[key] for key in ("known_classes", "unknown_validation_classes", "unknown_test_classes")]
+    combined = [name for group in groups for name in group]
+    if len(combined) != len(set(combined)) or len(groups[0]) < 2:
+        raise ValueError("Class groups must be unique and disjoint")
+    if tuple(config["features"]) != FEATURES:
+        raise ValueError("Only the fixed numeric feature allowlist is permitted")
+    if len(set(config["captures"].values())) != 3:
+        raise ValueError("Train, validation and test captures must be distinct")
+    if config["window_seconds"] != 60 or config["minimum_packets"] < 1:
+        raise ValueError("Invalid window or packet configuration")
+    return config
+
+
+def load_split(root, config, role):
+    if role not in {"train", "validation"}:
+        raise ValueError("The baseline runner must not open the test capture")
+    capture = config["captures"][role]
+    path = root / "data/processed" / f"{capture}-features.csv"
+    manifest = json.loads((root / "reports/window-feature-validation.json").read_text(encoding="utf-8-sig"))
+    entry = next(item for item in manifest if item["capture"] == capture)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    if digest != entry["features_sha256"] or entry["feature_schema"] != config["feature_schema"]:
+        raise ValueError("Feature file differs from the independently validated version")
+    with path.open(encoding="utf-8", newline="") as source:
+        rows = list(csv.DictReader(source))
+    bounds = min(row["window_start_utc"] for row in rows), max(row["window_start_utc"] for row in rows)
+    selected, keys, discarded = [], set(), Counter()
+    for row in rows:
+        if row["capture_id"] != capture or int(row["window_seconds"]) != config["window_seconds"]:
+            raise ValueError("Capture/window mismatch")
+        start = datetime.fromisoformat(row["window_start_utc"])
+        if start.utcoffset() is None or start.utcoffset().total_seconds() != 0 or start.timestamp() % config["window_seconds"]:
+            raise ValueError("Window start must be aligned UTC")
+        key = row["mac"], row["window_start_utc"]
+        if key in keys:
+            raise ValueError("Duplicate device/window")
+        keys.add(key)
+        if row["device_label"] not in config["known_classes"]:
+            discarded["outside_known_classes"] += 1
+        elif config["drop_boundary_windows"] and row["window_start_utc"] in bounds:
+            discarded["boundary"] += 1
+        elif int(row["packet_count"]) < config["minimum_packets"]:
+            discarded["low_packet_count"] += 1
+        else:
+            selected.append(row)
+    counts = Counter(row["device_label"] for row in selected)
+    if set(counts) != set(config["known_classes"]):
+        raise ValueError("Every known class needs data in each development split")
+    matrix = np.array([[float(row[field]) for field in FEATURES] for row in selected])
+    if not np.isfinite(matrix).all() or (matrix < 0).any():
+        raise ValueError("Features must be finite and nonnegative")
+    labels = np.array([row["device_label"] for row in selected])
+    summary = {"capture": capture, "sha256": digest, "rows": len(selected), "class_counts": dict(counts),
+               "discarded": dict(discarded), "first_window_utc": min(row["window_start_utc"] for row in selected),
+               "last_window_utc": max(row["window_start_utc"] for row in selected)}
+    return matrix, labels, {(row["mac"], row["window_start_utc"]) for row in selected}, summary
+
+
+def check_separation(config, training, validation):
+    if training[2] & validation[2]:
+        raise ValueError("Train/validation device windows overlap")
+    end = datetime.fromisoformat(training[3]["last_window_utc"]) + timedelta(seconds=config["window_seconds"])
+    if end > datetime.fromisoformat(validation[3]["first_window_utc"]):
+        raise ValueError("Validation must start after all training windows")
