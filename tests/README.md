@@ -16,6 +16,8 @@ Kod geliştikçe aşağıdaki anlamlı davranışlar sınanacak:
 
 Aynı test, yön başına paket/bayt sayılarını tek yönlü, çift yönlü ve kaynak/hedef MAC'i aynı olan pencerelerde denetler; yönleri ters çevrilmiş CSV'nin doğrulamadan geçmediğini kontrol eder.
 
+Boyut dağılımı için tek paket, iki eşit boyut ve 16/19 baytlık farklı boyutlar kontrol edilir. Popülasyon standart sapması beklenen sayılarla karşılaştırılır; yanlış sapma, NaN ve sonsuz değerlerin reddi de sınanır.
+
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```

@@ -15,6 +15,7 @@ def validate(capture, features, inventory):
         devices = {row["mac"]: row for row in csv.DictReader(source)
                    if row["device_or_address_type"] not in {"Broadcast", "Multicast", "Unlisted"}}
     actual = {}
+    size_statistics = {}
     with features.open(encoding="utf-8", newline="") as source:
         for row in csv.DictReader(source):
             mac = row["mac"]
@@ -41,8 +42,14 @@ def validate(capture, features, inventory):
             if any(value < 0 for value in directional):
                 raise ValueError("Negative direction features")
             actual[key] = [count, size, *directional]
+            minimum, maximum = int(row["min_packet_bytes"]), int(row["max_packet_bytes"])
+            deviation = float(row["std_packet_bytes"])
+            if not (0 < minimum <= size / count <= maximum) or not math.isfinite(deviation) or deviation < 0:
+                raise ValueError("Invalid packet size statistics")
+            size_statistics[key] = (minimum, maximum, deviation)
 
     expected = defaultdict(lambda: [0, 0, 0, 0, 0, 0])
+    histograms = defaultdict(Counter)
     packets = 0
     with RawPcapReader(str(capture)) as reader:
         for data, metadata in reader:
@@ -60,6 +67,7 @@ def validate(capture, features, inventory):
                     window = ticks // (metadata.tsresol * width)
                 expected[mac, window][0] += 1
                 expected[mac, window][1] += len(data)
+                histograms[mac, window][len(data)] += 1
                 if mac == source:
                     expected[mac, window][2] += 1
                     expected[mac, window][4] += len(data)
@@ -68,6 +76,15 @@ def validate(capture, features, inventory):
                     expected[mac, window][5] += len(data)
     if actual != dict(expected):
         raise ValueError("Features differ from raw packet/window aggregation")
+    for key, histogram in histograms.items():
+        count, size = expected[key][:2]
+        mean = size / count
+        variance = math.fsum(frequency * (length - mean) ** 2 for length, frequency in histogram.items()) / count
+        minimum, maximum, deviation = size_statistics[key]
+        if (minimum, maximum) != (min(histogram), max(histogram)):
+            raise ValueError("Packet size extrema differ from raw frames")
+        if not math.isclose(deviation, math.sqrt(variance), rel_tol=1e-12, abs_tol=1e-9):
+            raise ValueError("Packet size deviation differs from raw frames")
     active = Counter(mac for mac, window in actual)
     if active != Counter({mac: int(row["active_windows"]) for mac, row in devices.items()}):
         raise ValueError("Active windows differ from inventory")
@@ -77,9 +94,9 @@ def validate(capture, features, inventory):
         if sent != int(row["sent"]) or received != int(row["received"]):
             raise ValueError("Direction totals differ from inventory")
     return {"capture": capture.stem, "raw_packets": packets, "labelled_macs": len(devices),
-            "feature_schema": "window-features-v2-direction",
+            "feature_schema": "window-features-v3-size",
             "feature_rows": len(actual), "features_sha256": hashlib.sha256(features.read_bytes()).hexdigest(),
-            "checks": "exact raw-header counts/bytes in both directions per device/window, means, labels, UTC alignment, uniqueness, inventory coverage and direction totals"}
+            "checks": "raw-header counts/bytes in both directions, size histograms for min/max/population std, means, labels, UTC alignment, uniqueness, inventory coverage and direction totals"}
 
 
 if __name__ == "__main__":

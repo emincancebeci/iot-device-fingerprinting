@@ -97,6 +97,16 @@ Küçük PCAP testinde 17 baytlık yakalanan çerçeve için wire length 999 ola
 
 Özellik tablosuna dört sütun eklendi: `sent_packets`, `received_packets`, `sent_bytes`, `received_bytes`. Yön, cihazın MAC'inin kaynak veya hedef olmasına göre belirlenir. Bayt miktarı iki yönde de yakalanan çerçeve uzunluğudur. Kaynak ve hedef aynıysa iki yön de artar; benzersiz toplam sütunları tek saymaya devam eder.
 
-Ham çerçevelerden yapılan kontrol, dört yön değerini her cihaz/pencere için ayrıca yeniden hesaplar ve pencere toplamlarını eski cihaz envanterinin gönderim/alım sütunlarıyla karşılaştırır. Küçük testte yalnızca gönderim/alım pencereleri, çift yönlü ve aynı MAC'e ait trafik sınanır. Yönler bilerek ters çevrilmiş bir CSV de reddedilir. Doğrulama özeti `window-features-v2-direction` şema kimliğini taşır.
+Ham çerçevelerden yapılan kontrol, dört yön değerini her cihaz/pencere için ayrıca yeniden hesaplar ve pencere toplamlarını eski cihaz envanterinin gönderim/alım sütunlarıyla karşılaştırır. Küçük testte yalnızca gönderim/alım pencereleri, çift yönlü ve aynı MAC'e ait trafik sınanır. Yönler bilerek ters çevrilmiş bir CSV de reddedilir. Bu özellikler `window-features-v2-direction` sürümünde eklendi.
 
-Üç kayıt yeniden işlendi; 59.733 satırın tamamında yön doğrulaması geçti. Değişiklik öncesindeki sekiz temel/metaveri sütununun satır bazındaki değerleri özetlenip yeni tablolarla karşılaştırıldı; bu sütunların değerleri ve satır sırası değişmedi. Tablolar şimdi üç temel ve dört yön özelliği içerir. Henüz model eğitilmedi.
+Üç kayıt yeniden işlendi; 59.733 satırın tamamında yön doğrulaması geçti. Değişiklik öncesindeki sekiz temel/metaveri sütununun satır bazındaki değerleri özetlenip yeni tablolarla karşılaştırıldı; bu sütunların değerleri ve satır sırası değişmedi. Bu aşamada tablolar üç temel ve dört yön özelliği içeriyordu. Henüz model eğitilmedi.
+
+## Paket boyutu dağılımı
+
+`window-features-v3-size` şeması üç boyut özelliği ekler: minimum, maksimum ve popülasyon standart sapması. Standart sapmada N'e bölünür; N−1 kullanılmaz. Böylece tek paketli ve eşit boyutlu pencereler tanımlı ve sıfır sapmaya sahiptir. Toplam sayısal özellik sayısı 10'dur.
+
+Üretici, minimum/maksimum ile tamsayı kare toplamını tutar; sapmayı `sqrt(N * kare_toplamı - bayt_toplamı²) / N` ile hesaplar. Böylece varyans hesabında birbirine yakın kayan noktalı sayıların çıkarılması önlenir. Doğrulayıcı ise ham paketlerden boyut histogramı üretir; boyutların ortalamadan karesel farklarını frekanslarıyla ağırlıklandırarak ayrı bir hesap yapar. Sapma karşılaştırmasında mutlak `1e-9`, göreli `1e-12` toleransı kullanılır.
+
+Elle hesaplanan 16 ve 19 baytlık pencerenin minimumu 16, maksimumu 19 ve sapması 1,5 olarak doğrulandı. Tek 17 baytlık paket ve iki eşit 17 baytlık paket için sapma 0. Yanlış sapma, NaN ve sonsuz değerler doğrulayıcıdan geçmez.
+
+Üç günlük tablodaki 59.733 satırın tamamı histogram temelli doğrulamadan geçti. Önceki 12 sütunun (7 sayısal özellik ve 5 metaveri) değerleri ile satır sırası, değişiklik öncesi alınan özetlerle karşılaştırıldı; değişiklik yok. Güncel SHA256 özetleri ve şema kimliği [doğrulama kaydında](window-feature-validation.json). Bu aşamada ek özellik beklemeden sınıf/gün ayrımı ve ilk Random Forest deneyine hazırlanılabilir.

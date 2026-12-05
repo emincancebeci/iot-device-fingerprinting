@@ -3,27 +3,27 @@
         "capture":  "16-09-23",
         "raw_packets":  947072,
         "labelled_macs":  22,
-        "feature_schema":  "window-features-v2-direction",
+        "feature_schema":  "window-features-v3-size",
         "feature_rows":  20652,
-        "features_sha256":  "38a0ad2b5151f17d8bb3ff5c46ee267399927533fd7a32372474aae85f62938d",
-        "checks":  "exact raw-header counts/bytes in both directions per device/window, means, labels, UTC alignment, uniqueness, inventory coverage and direction totals"
+        "features_sha256":  "0b78aa0fabe86aac5aac705c55680e3ba9778d02080d97c37f1b94d300492a6e",
+        "checks":  "raw-header counts/bytes in both directions, size histograms for min/max/population std, means, labels, UTC alignment, uniqueness, inventory coverage and direction totals"
     },
     {
         "capture":  "16-09-24",
         "raw_packets":  799235,
         "labelled_macs":  18,
-        "feature_schema":  "window-features-v2-direction",
+        "feature_schema":  "window-features-v3-size",
         "feature_rows":  19545,
-        "features_sha256":  "3773ff9f02d8e0e753c4bdadbb6bcc9c25213434f475d1e4094b12fb0a98f64a",
-        "checks":  "exact raw-header counts/bytes in both directions per device/window, means, labels, UTC alignment, uniqueness, inventory coverage and direction totals"
+        "features_sha256":  "a0a44a42a23a9ba33ccfe38679e40539db8b82dfd1a89febd3afec5801cd78d4",
+        "checks":  "raw-header counts/bytes in both directions, size histograms for min/max/population std, means, labels, UTC alignment, uniqueness, inventory coverage and direction totals"
     },
     {
         "capture":  "16-09-25",
         "raw_packets":  537650,
         "labelled_macs":  18,
-        "feature_schema":  "window-features-v2-direction",
+        "feature_schema":  "window-features-v3-size",
         "feature_rows":  19536,
-        "features_sha256":  "dcaa120b8432a5a13da7f96c804eff5fbfa1997b5e39014d15ee968cab34f2b7",
-        "checks":  "exact raw-header counts/bytes in both directions per device/window, means, labels, UTC alignment, uniqueness, inventory coverage and direction totals"
+        "features_sha256":  "6ae1cf9db7c74b2455cb3763dec719217e6df545332b0dd1b280b92065f94cf0",
+        "checks":  "raw-header counts/bytes in both directions, size histograms for min/max/population std, means, labels, UTC alignment, uniqueness, inventory coverage and direction totals"
     }
 ]

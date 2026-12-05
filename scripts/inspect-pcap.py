@@ -1,5 +1,6 @@
 import argparse
 import csv
+import math
 import re
 from collections import Counter, defaultdict
 from datetime import UTC, datetime
@@ -73,6 +74,7 @@ def main():
     windows = defaultdict(Counter)
     window_bytes = defaultdict(Counter)
     directions = defaultdict(lambda: [0, 0, 0, 0])
+    size_stats = {}
     packets = 0
     without_ethernet = 0
     try:
@@ -95,6 +97,10 @@ def main():
                     if args.features_csv and address in labels:
                         size = len(packet.original)
                         window_bytes[address][window] += size
+                        stats = size_stats.setdefault((address, window), [size, size, 0])
+                        stats[0] = min(stats[0], size)
+                        stats[1] = max(stats[1], size)
+                        stats[2] += size * size
                         direction = directions[address, window]
                         if address == ethernet.src:
                             direction[0] += 1
@@ -150,14 +156,17 @@ def main():
                     "capture_id", "mac", "device_label", "window_start_utc", "window_seconds",
                     "packet_count", "captured_bytes", "mean_packet_bytes",
                     "sent_packets", "received_packets", "sent_bytes", "received_bytes",
+                    "min_packet_bytes", "max_packet_bytes", "std_packet_bytes",
                 ])
                 for address in sorted(window_bytes):
                     for window, size in sorted(window_bytes[address].items()):
                         count = windows[address][window]
                         start = datetime.fromtimestamp(window * args.window_seconds, UTC).isoformat()
+                        smallest, largest, sum_squares = size_stats[address, window]
+                        deviation = math.sqrt(count * sum_squares - size * size) / count
                         writer.writerow([args.pcap.stem, address, labels[address], start,
                                          args.window_seconds, count, size, size / count,
-                                         *directions[address, window]])
+                                         *directions[address, window], smallest, largest, deviation])
         except OSError as error:
             parser.error(f"Cannot write features: {error}")
         print(f"Features saved: {args.features_csv}")
