@@ -61,6 +61,8 @@ tar -xzf .\data\raw\16-09-23.tar.gz -C .\data\raw\16-09-23
 
 ## Sonraki dosyalar
 
+5 Aralık 2026: Aşağıdaki iki arşiv de indirildi, beklenen boyutları kontrol edilerek açıldı ve tamamen analiz edildi. [Üç günlük karşılaştırma](../reports/README.md) sonuçları depoda bulunur. Ham PCAP'ler yerelde kalır.
+
 | Gün | Doğrudan bağlantı | Sıkıştırılmış boyut |
 | --- | --- | --- |
 | 24 Eylül 2016 | [16-09-24.tar.gz](https://iotanalytics.unsw.edu.au/iottestbed/pcap/16-09-24.tar.gz) | 248.511.798 bayt, yaklaşık 249 MB |

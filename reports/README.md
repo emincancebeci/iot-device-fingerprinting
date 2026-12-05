@@ -28,7 +28,44 @@ Kayıt 1.440 pencereye yayılıyor. CSV, MAC başına aktif pencere ve en az 5/1
 
 Tartı, duman alarmı ve tansiyon ölçer bu günlük kayıtta çok seyrektir; ek günler görülmeden nihai sınıf yapılmamalıdır. Akıllı priz ve hoparlörde eşik seçimi önemli miktarda veri kaybettirebilir. 5/10/20 karşılaştırması keşif amaçlıdır; henüz minimum paket kararı değildir. Gateway, telefon ve bilgisayarlar trafik miktarı yüksek olsa da otomatik olarak hedef IoT sınıfına dahil edilmez.
 
-Henüz yalnızca bir günlük kayıt incelendi. Eğitim/doğrulama/test günleri seçilmedi; bu analizden zamanlar arası model başarısı çıkarılamaz. Sonraki kontrol, aday cihazların başka günlerde de yeterli aktif pencereye sahip olup olmadığıdır.
+## Üç kayıt arasında süreklilik kontrolü
+
+5 Aralık 2026 tarihinde iki ek kayıt indirildi ve aynı okuyucuyla tamamen tarandı. Her dosyada 1.440 adet 60 saniyelik pencere var. Ham kayıt sayıları, CSV gönderilen ve alınan toplamlarıyla ayrı ayrı eşleşti; Ethernet başlığı olmayan paket sayısı üçünde de sıfır.
+
+| Kayıt | Paket | Görülen MAC | Resmî etiketle eşleşen MAC | UTC aralığı (saniye düzeyinde) |
+| --- | ---: | ---: | ---: | --- |
+| 16-09-23 | 947072 | 61 | 22 | 22 Eylül 14:00:02 – 23 Eylül 13:59:59 |
+| 16-09-24 | 799235 | 49 | 18 | 23 Eylül 14:00:02 – 24 Eylül 13:59:59 |
+| 16-09-25 | 537650 | 50 | 18 | 24 Eylül 14:00:02 – 25 Eylül 13:59:59 |
+
+Toplam 2.283.957 paket incelendi. Zaman aralıkları ardışık ve çakışmıyor. 25 Eylül arşivi daha küçük olsa da diğerleriyle aynı günlük zaman aralığına sahip.
+
+Her hücre, en az 10 paket içeren 60 saniyelik pencere sayısıdır:
+
+| İlk model denemesi adayı | 23 Eylül | 24 Eylül | 25 Eylül |
+| --- | ---: | ---: | ---: |
+| Samsung SmartCam | 1440 | 1440 | 1440 |
+| Withings Smart Baby Monitor | 1440 | 1432 | 1440 |
+| Dropcam | 1440 | 1432 | 1440 |
+| Amazon Echo | 1440 | 1440 | 1440 |
+| Netatmo Welcome | 1439 | 1438 | 1438 |
+| Smart Things | 1440 | 1440 | 1440 |
+| Belkin Wemo switch | 981 | 1001 | 983 |
+| Belkin wemo motion sensor | 994 | 1017 | 1004 |
+
+Sekiz aday üç günde de yoğun veriye sahip. Eşik henüz kesinleşmedi: örneğin TP-Link Smart plug için 5 paket eşiğinde 363/372/365 pencere varken 10 paket eşiğinde yalnızca 23/30/20 pencere kalıyor. Bu cihazı sırf yüksek bir eşikle seyrek hale geldiği için elemek doğru olmaz.
+
+Withings Smart scale yalnızca 4/1/3 aktif pencerede, NEST Protect 2/2/2 aktif pencerede görülüyor. Blipcare Blood Pressure meter ilk gün bir pencerede, son iki kayıtta hiç görünmüyor. Bu üç cihaz ilk denemede kullanılmamalı; gerektiğinde daha fazla gün incelenmeli. Listede bulunmama veya görünmeme, saldırganlık/bilinmeyen cihaz etiketi değildir.
+
+Tüm etiketli MAC'lerin 5 ve 10 paket eşiklerini de içeren tablosu: [device-window-comparison.csv](device-window-comparison.csv). Eksik MAC, ilgili kayıtta gözlenmediği için sıfırla gösterilir. Telefon, bilgisayar ve gateway satırları karşılaştırmada görünür; hedef sınıf olmaları otomatik değildir.
+
+Tek günlük çıktılar: [24 Eylül](16-09-24-devices.csv), [25 Eylül](16-09-25-devices.csv). Karşılaştırmayı tekrar üretmek için:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/compare-captures.py reports/16-09-23-devices.csv reports/16-09-24-devices.csv reports/16-09-25-devices.csv --csv reports/device-window-comparison.csv
+```
+
+Bu üç kayıt bir başlangıç deneyi için kronolojik olarak ayrılabilir; nihai eğitim/doğrulama/test ve bilinmeyen sınıf ayrımları henüz sabitlenmedi. Buradaki seçimler yalnızca etiket ve veri yoğunluğu incelemesine dayanıyor. Henüz model eğitilmediği için doğruluk veya zamansal genelleme sonucu yok. Sıradaki küçük uygulama adımı cihaz/pencere başına özellik tablosunu oluşturmaktır.
 
 Nihai değerlendirmede aşağıdakiler tutulacak:
 
