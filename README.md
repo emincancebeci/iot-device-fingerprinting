@@ -15,9 +15,20 @@ Random Forest ilk kez eğitildi: 8 bilinen cihaz/model sınıfı, 10 sayısal ö
 
 [Deney ayarları](configs/baseline.json), [deney protokolü](docs/experiment-protocol.md) ve [ayrıntılı sonuçlar](reports/rf-baseline-v1.json) depoda. Model yerelde `models/rf-baseline-v1.joblib` olarak kaydedilir. Güncel doğrulanmış özellik CSV'leri önce üretilmiş olmalıdır; özetleri değişmiş dosyalar eğitimde reddedilir.
 
+## XGBoost karşılaştırması
+
+Aynı 11.455 eğitim ve 11.450 doğrulama penceresi, aynı 10 özellik ve aynı sınıflarla XGBoost da eğitildi. Doğrulama Macro-F1: **RF %89,56; XGBoost %89,60**. Fark yalnızca 0,04 yüzde puanı; tek gün/tek yapılandırmayla belirgin üstünlük iddiası yapılmaz. İki modelde de nihai test kapalıdır.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/train-baseline.py --config configs/xgboost-baseline.json
+.\.venv\Scripts\python.exe scripts/compare-models.py reports/rf-baseline-v1.json reports/xgb-baseline-v1.json --csv reports/baseline-model-comparison.csv
+```
+
+[XGBoost ayarları](configs/xgboost-baseline.json), [raporu](reports/xgb-baseline-v1.json) ve [karşılaştırma CSV'si](reports/baseline-model-comparison.csv) depoda. Karşılaştırma komutu, veri özetleri, filtreler, sınıflar, özellikler ve ortak paket sürümleri farklıysa işlemi reddeder.
+
 ## Durum
 
-Üç günlük veri edinme, cihaz eşleme, 10 sayısal özellik çıkarma ve bağımsız doğrulama tamamlandı. İlk Random Forest eğitildi ve doğrulama raporu üretildi. Bilinmeyen cihaz eşiği, XGBoost karşılaştırması, API ve web paneli henüz uygulanmadı.
+Üç günlük veri edinme, cihaz eşleme, 10 sayısal özellik çıkarma ve bağımsız doğrulama tamamlandı. Random Forest ve XGBoost eğitildi ve doğrulamada karşılaştırıldı. Bilinmeyen cihaz eşiği, API ve web paneli henüz uygulanmadı.
 
 İlk küçük Python okuyucusu hazır: [inspect-pcap.py](scripts/inspect-pcap.py), varsayılan olarak ilk 1.000 paketin kaynak/hedef MAC sayılarını gösterir ve resmî listedeki cihaz adlarıyla eşleştirir. Bu adlar gerçek veri etiketleridir; model tahmini değildir.
 
@@ -73,7 +84,7 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Scapy, Windows'ta libpcap sağlayıcısı bulunmadığına ilişkin uyarı verebilir. Bu ortamda dosyadan okuma buna rağmen doğrulandı; bu adım canlı yakalama kullanmaz. Okuyucu seçimi için [Scapy belgeleri](https://scapy.readthedocs.io/en/stable/api/scapy.utils.html) esas alındı. scikit-learn ile ilk eğitim bu Python ortamında doğrulandı; XGBoost henüz kurulmadı.
+Scapy, Windows'ta libpcap sağlayıcısı bulunmadığına ilişkin uyarı verebilir. Bu ortamda dosyadan okuma buna rağmen doğrulandı; bu adım canlı yakalama kullanmaz. Okuyucu seçimi için [Scapy belgeleri](https://scapy.readthedocs.io/en/stable/api/scapy.utils.html) esas alındı. scikit-learn ve XGBoost eğitimleri bu Python ortamında doğrulandı.
 
 ## Hedeflenen akış
 

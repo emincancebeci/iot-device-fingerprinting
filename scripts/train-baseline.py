@@ -10,10 +10,10 @@ from time import perf_counter
 import joblib
 import numpy as np
 from sklearn.dummy import DummyClassifier
-from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
 
 from training_data import FEATURES, check_separation, load_config, load_split
+from model_helpers import make_estimator, predict_labels
 
 
 def train(root, config_path):
@@ -23,24 +23,38 @@ def train(root, config_path):
     check_separation(config, training, validation)
     x_train, y_train = training[:2]
     x_val, y_val = validation[:2]
-    model = RandomForestClassifier(**config["random_forest"])
+    model, targets, weights, encoder = make_estimator(config, y_train)
     started = perf_counter()
-    model.fit(x_train, y_train)
+    model.fit(x_train, targets, sample_weight=weights)
     fit_seconds = perf_counter() - started
-    predictions = model.predict(x_val)
+    predictions = predict_labels(model, x_val, encoder)
     reference = DummyClassifier(strategy="most_frequent").fit(x_train, y_train).predict(x_val)
     report = classification_report(y_val, predictions, labels=config["known_classes"], output_dict=True, zero_division=0)
     started = perf_counter()
     model.predict(x_val[:1])
     single_seconds = perf_counter() - started
     versions = {name: version(name) for name in ("scikit-learn", "numpy", "scipy", "joblib", "scapy")}
-    bundle = {"model": model, "features": list(FEATURES), "config": config, "versions": versions}
+    if config.get("model_type") == "xgboost":
+        versions["xgboost"] = version("xgboost")
+    bundle = {"model": model, "features": list(FEATURES), "config": config,
+              "versions": versions, "label_encoder": encoder}
     model_path = root / "models" / f"{config['experiment']}.joblib"
     model_path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(bundle, model_path)
     reloaded = joblib.load(model_path)
-    if reloaded["features"] != list(FEATURES) or not np.array_equal(reloaded["model"].predict(x_val), predictions):
+    if reloaded["features"] != list(FEATURES) or not np.array_equal(
+        predict_labels(reloaded["model"], x_val, reloaded["label_encoder"]), predictions
+    ):
         raise ValueError("Saved model does not reproduce predictions")
+    native = None
+    if encoder is not None:
+        native_path = model_path.with_suffix(".ubj")
+        model.save_model(native_path)
+        restored = type(model)()
+        restored.load_model(native_path)
+        if not np.array_equal(predict_labels(restored, x_val, encoder), predictions):
+            raise ValueError("Native model does not reproduce predictions")
+        native = {"sha256": hashlib.sha256(native_path.read_bytes()).hexdigest(), "reload_verified": True}
     result = {
         "experiment": config["experiment"], "config": config,
         "config_sha256": hashlib.sha256(config_path.read_bytes()).hexdigest(),
@@ -55,6 +69,8 @@ def train(root, config_path):
         "prediction_counts": dict(Counter(predictions.tolist())),
         "fit_seconds": fit_seconds, "single_window_predict_seconds": single_seconds,
         "model_sha256": hashlib.sha256(model_path.read_bytes()).hexdigest(), "model_reload_verified": True,
+        "native_model": native,
+        "label_encoding": encoder.classes_.tolist() if encoder is not None else None,
     }
     destination = root / "reports" / f"{config['experiment']}.json"
     destination.parent.mkdir(parents=True, exist_ok=True)

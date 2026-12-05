@@ -107,6 +107,37 @@ Eğitim bu bilgisayarda yaklaşık 1,06 saniye sürdü. Tek pencere tahmini bir 
 
 %85 hedefinin doğrulamada aşılması, nihai test hedefinin sağlandığı anlamına gelmez. Sonuç yalnızca bu ağ, bu sınıflar ve bu ardışık günler için başlangıç kanıtıdır. Bilinmeyen sınıflar eğitimden ayrıldı; henüz bilinmeyen tespiti veya güven eşiği sonucu yoktur.
 
+## XGBoost: aynı veride ilk karşılaştırma
+
+[XGBoost raporu](xgb-baseline-v1.json), [ayarları](../configs/xgboost-baseline.json), [karşılaştırma CSV'si](baseline-model-comparison.csv).
+
+| Doğrulama ölçütü | Random Forest | XGBoost |
+| --- | ---: | ---: |
+| Macro-F1 | %89,56 | %89,60 |
+| Doğruluk | %89,72 | %89,58 |
+| Weighted-F1 | %89,62 | %89,66 |
+
+Her iki deneyde de aynı sayısal özellikler, sınıflar, gün ayrımı, paket filtresi ve sınır penceresi kuralı kullanıldı. Eğitim/doğrulama veri özetleri ve SHA256 değerlerinin eşitliği komutla denetlendi. RF raporu ve model dosyası değiştirilmedi. 25 Eylül dosyası XGBoost eğitiminde de dosya erişim kontrolü altında kapalı kaldı.
+
+| Sınıf F1 | Random Forest | XGBoost |
+| --- | ---: | ---: |
+| Samsung SmartCam | %99,76 | %99,83 |
+| Withings Smart Baby Monitor | %99,54 | %99,54 |
+| Dropcam | %98,24 | %97,67 |
+| Amazon Echo | %88,46 | %88,06 |
+| Netatmo Welcome | %91,92 | %98,99 |
+| Smart Things | %99,16 | %99,34 |
+| Belkin Wemo switch | %72,58 | %73,02 |
+| Belkin wemo motion sensor | %66,82 | %60,33 |
+
+XGBoost toplam Macro-F1'de yalnızca 0,0366 yüzde puanı yüksek. Netatmo Welcome iyileşirken hareket sensörü kötüleşti; 589 sensör penceresi switch, 241 switch penceresi sensör olarak tahmin edildi. Ayrıca 225 Amazon Echo penceresi hareket sensörüne gitti. Tek günlük bu fark istatistiksel üstünlük kanıtı değildir; mevcut boyut/hacim özellikleriyle modeller benzer toplam seviyededir.
+
+XGBoost 200 boosting turu, derinlik 6, öğrenme oranı 0,1, CPU histogram yöntemi ve tohum 42 ile bir kez eğitildi. Ayar araması, erken durdurma veya doğrulama verisiyle ağırlık öğrenme yapılmadı. Sınıf ağırlıkları yalnızca eğitim etiketlerinden `balanced` olarak hesaplandı. RF'nin `balanced_subsample` yöntemi farklıdır; ağaç yapısı ve kapasitesi eşitlenmiş değildir. 200 boosting turu, 200 RF ağacıyla aynı yapı anlamına gelmez.
+
+Etiket kodlayıcı yalnızca eğitim sınıflarına uyduruldu; sayısal tahminler aynı eşlemeyle adlara döndürüldü. Model hem joblib paketi hem native UBJ olarak kaydedildi. İkisi yeniden yüklenerek bütün doğrulama tahminlerinin aynı olduğu doğrulandı. UBJ sınıf kodlarının ad karşılıkları rapordaki `label_encoding` ve joblib paketindeki kodlayıcıda bulunur. Native format tercihi [XGBoost model IO belgesine](https://xgboost.readthedocs.io/en/stable/tutorials/saving_model.html) dayanır.
+
+Bu bilgisayarda XGBoost eğitimi bir ölçümde yaklaşık 0,99 saniye, tek pencere tahmini 0,59 ms sürdü. Bunlar tekrarlı hız kıyaslaması değildir. Sonraki geliştirme, aynı doğrulama düzenini koruyarak zamanlama/protokol özelliklerinin özellikle karışan sınıflara katkısını ölçmektir. Bilinmeyen cihaz tespiti ve nihai test sonucu henüz yoktur.
+
 ## İlk özellik tablosunun doğrulanması
 
 Üç günlük dosya, her etiketli MAC ve 60 saniyelik aktif pencere için paket sayısı, yakalanan çerçeve bayt toplamı ve ortalama boyutla işlendi. Bunlar sınıflandırma deneyi değildir.

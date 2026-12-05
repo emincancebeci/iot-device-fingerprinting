@@ -20,6 +20,8 @@ Boyut dağılımı için tek paket, iki eşit boyut ve 16/19 baytlık farklı bo
 
 [test_training_data.py](test_training_data.py), metaverinin model matrisine girmediğini, yalnızca bilinen sınıfların seçildiğini, sınır pencerelerinin çıkarıldığını ve çakışan/tekrar pencerelerin reddedildiğini sınar. Test rolünün yüklenmesi ve özellik listesine MAC eklenmesi de reddedilir.
 
+[test_model_helpers.py](test_model_helpers.py), RF'nin metin etiketlerini korumasını ve XGBoost sayısal kodlarının doğru cihaz adlarına dönmesini kontrol eder. Karşılaştırma komutunun farklı veri veya özellik listelerini reddetmesi de sınanır.
+
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
