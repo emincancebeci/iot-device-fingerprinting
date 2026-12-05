@@ -76,3 +76,19 @@ Nihai değerlendirmede aşağıdakiler tutulacak:
 - Kullanılan günler, veri/model sürümü, eşik ve deney ayarları.
 
 Henüz deney yürütülmedi; sonuç tablosu yoktur.
+
+## İlk özellik tablosunun doğrulanması
+
+Üç günlük dosya, her etiketli MAC ve 60 saniyelik aktif pencere için paket sayısı, yakalanan çerçeve bayt toplamı ve ortalama boyutla işlendi. Bunlar sınıflandırma deneyi değildir.
+
+| Kayıt | Etiketli MAC | Özellik satırı |
+| --- | ---: | ---: |
+| 16-09-23 | 22 | 20652 |
+| 16-09-24 | 18 | 19545 |
+| 16-09-25 | 18 | 19536 |
+
+Toplam 59.733 satır doğrulandı. [validate-features.py](../scripts/validate-features.py), Scapy'nin çözümlenmiş paket katmanları yerine ham çerçeve baytlarından kaynak/hedef adreslerini ve tamsayı zaman damgalarından pencereyi yeniden çıkarır. Bütün cihaz/pencere anahtarları, paket ve bayt toplamları birebir karşılaştırılır. Ortalama boyutlar, etiketler, UTC hizası, benzersiz anahtarlar ve önceki envanterdeki aktif pencere sayıları da denetlenir. Bu doğrulayıcı mevcut Ethernet kayıtları için hazırlanmıştır.
+
+Özellik dosyalarının SHA256 özetleri ve kontrol sonuçları: [window-feature-validation.json](window-feature-validation.json). Yerel tablolar Git dışında tutulur; üretme ve doğrulama komutları [proje README'sinde](../README.md) yer alır.
+
+Küçük PCAP testinde 17 baytlık yakalanan çerçeve için wire length 999 olarak yazıldı; özellikte 17 kullanıldığı doğrulandı. 17/19 baytlık paketler, 60 saniye sınırı, aynı MAC'in tek sayılması, IEEE 802.3 ve bilerek bozulan özellik dosyasının reddi sınandı.

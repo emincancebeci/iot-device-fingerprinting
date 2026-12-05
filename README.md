@@ -34,6 +34,19 @@ CSV ayrıca aktif pencere sayısını ve en az 5/10/20 paket içeren pencere say
 
 23–25 Eylül kayıtları üzerinde toplam 2.283.957 paket incelendi; sekiz başlangıç adayının üçünde de yoğun trafik taşıdığı doğrulandı. [Günler arası karşılaştırma](reports/device-window-comparison.csv), [analiz ve tekrar üretme komutu](reports/README.md) depoda. Bu inceleme model başarısını ölçmez.
 
+## İlk pencere özellikleri
+
+```powershell
+.\.venv\Scripts\python.exe scripts/inspect-pcap.py data/raw/16-09-23/16-09-23.pcap --all --features-csv data/processed/16-09-23-features.csv
+.\.venv\Scripts\python.exe scripts/validate-features.py data/raw/16-09-23/16-09-23.pcap data/processed/16-09-23-features.csv reports/16-09-23-devices.csv
+```
+
+Diğer iki kayıt için tarih değiştirilir. Özellik dışa aktarımı `--all` gerektirir. Her satır resmî listede bulunan bir MAC'in aktif zaman penceresidir; boş pencereler üretilmez ve henüz minimum paket filtresi uygulanmaz. Telefon ve gateway dahil bütün eşleşen MAC'ler korunur; hedef sekiz sınıf ayrıca seçilecek.
+
+İlk sayısal özellikler `packet_count`, `captured_bytes`, `mean_packet_bytes`. Bayt miktarı Ethernet başlığı dahil dosyada yakalanan çerçeve uzunluğudur; belirtilen wire length veya yalnızca payload uzunluğu değildir. Ortalama, aynı pencerenin bayt toplamı / paket sayısıdır. Kaynak ve hedefi aynı olan paket aynı MAC için tek sayılır; doğrudan MAC'e yönelmemiş multicast paketleri cihaza dağıtılmaz.
+
+`capture_id`, `mac`, `device_label`, `window_start_utc` ve `window_seconds` metaveridir, model girdisi değildir. Pencereler dosya sınırlarında kısmen gözlenmiş olabilir. Eğitimdeki seçim ve filtreleme kuralları henüz sabitlenmedi. Üç günlük toplam 59.733 satırın ham paketlerle karşılaştırması [doğrulama özetinde](reports/window-feature-validation.json). Tablolar yerelde `data/processed/` altında tutulur.
+
 Cihaz listesi varsayılan olarak `data/metadata/List_Of_Devices.txt` konumundan okunur; indirme yardımcısının `-IncludeDeviceList` seçeneği bu dosyayı getirir. Başka liste için `--device-list DOSYA_YOLU` kullanılabilir. Broadcast/multicast adresleri ayrı gösterilir; listede bulunmayan tekil adresler `Unlisted` olur. `Unlisted`, modelin bilinmeyen cihaz kararı değildir. Eşleşenler arasında gateway ve IoT dışındaki cihazlar da olabilir.
 
 İlk 1.000 paket üzerinde doğrulanan sonuç: 36 MAC adresi, listede eşleşen 14 MAC, 21 multicast ve 1 broadcast adresi. İsim eşlemesi, aynı cihazın ikinci MAC adresini taşıyan isimsiz devam satırlarını da destekler.

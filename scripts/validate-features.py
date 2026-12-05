@@ -1,0 +1,73 @@
+import argparse
+import csv
+import hashlib
+import json
+import math
+from collections import Counter, defaultdict
+from datetime import datetime
+from pathlib import Path
+
+from scapy.utils import RawPcapReader
+
+
+def validate(capture, features, inventory):
+    with inventory.open(encoding="utf-8", newline="") as source:
+        devices = {row["mac"]: row for row in csv.DictReader(source)
+                   if row["device_or_address_type"] not in {"Broadcast", "Multicast", "Unlisted"}}
+    actual = {}
+    with features.open(encoding="utf-8", newline="") as source:
+        for row in csv.DictReader(source):
+            mac = row["mac"]
+            width = int(row["window_seconds"])
+            if mac not in devices or width != int(devices[mac]["window_seconds"]):
+                raise ValueError("Unexpected device or window duration")
+            start = datetime.fromisoformat(row["window_start_utc"])
+            if start.utcoffset() is None or start.utcoffset().total_seconds() != 0:
+                raise ValueError("Window timestamp must be UTC")
+            seconds = int(start.timestamp())
+            if seconds % width or start.microsecond:
+                raise ValueError("Misaligned window")
+            key = (mac, seconds // width)
+            count, size = int(row["packet_count"]), int(row["captured_bytes"])
+            if key in actual or count <= 0 or size <= 0:
+                raise ValueError("Duplicate window or invalid features")
+            if row["capture_id"] != capture.stem or row["device_label"] != devices[mac]["device_or_address_type"]:
+                raise ValueError("Capture or label mismatch")
+            if not math.isclose(float(row["mean_packet_bytes"]), size / count, rel_tol=0, abs_tol=1e-9):
+                raise ValueError("Incorrect mean packet size")
+            actual[key] = [count, size]
+
+    expected = defaultdict(lambda: [0, 0])
+    packets = 0
+    with RawPcapReader(str(capture)) as reader:
+        for data, metadata in reader:
+            packets += 1
+            linktype = getattr(metadata, "linktype", getattr(reader, "linktype", None))
+            if linktype != 1 or len(data) < 14:
+                raise ValueError("Validation expects complete Ethernet headers")
+            for mac in {data[:6].hex(":"), data[6:12].hex(":")} & devices.keys():
+                width = int(devices[mac]["window_seconds"])
+                if hasattr(metadata, "sec"):
+                    window = metadata.sec // width
+                else:
+                    ticks = (metadata.tshigh << 32) | metadata.tslow
+                    window = ticks // (metadata.tsresol * width)
+                expected[mac, window][0] += 1
+                expected[mac, window][1] += len(data)
+    if actual != dict(expected):
+        raise ValueError("Features differ from raw packet/window aggregation")
+    active = Counter(mac for mac, window in actual)
+    if active != Counter({mac: int(row["active_windows"]) for mac, row in devices.items()}):
+        raise ValueError("Active windows differ from inventory")
+    return {"capture": capture.stem, "raw_packets": packets, "labelled_macs": len(devices),
+            "feature_rows": len(actual), "features_sha256": hashlib.sha256(features.read_bytes()).hexdigest(),
+            "checks": "exact raw-header count/byte aggregation for every device/window, means, labels, UTC alignment, uniqueness, inventory coverage"}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("capture", type=Path)
+    parser.add_argument("features", type=Path)
+    parser.add_argument("inventory", type=Path)
+    args = parser.parse_args()
+    print(json.dumps(validate(args.capture, args.features, args.inventory)))

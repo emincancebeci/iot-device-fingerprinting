@@ -12,6 +12,8 @@ Kod geliştikçe aşağıdaki anlamlı davranışlar sınanacak:
 
 [test_inspect_pcap.py](test_inspect_pcap.py), 60 saniyelik pencere sınırını, IEEE 802.3 paketlerini ve kaynak/hedefi aynı olan paketin tek sayılmasını küçük bir PCAP ile kontrol eder.
 
+[test_window_features.py](test_window_features.py), elle hesaplanmış paket/bayt/ortalama değerlerini, yakalanan uzunluk–wire length ayrımını, etiket dışı adreslerin dışlanmasını, çıktı korumasını ve ham paket doğrulayıcısının bozuk özellikleri reddetmesini kontrol eder.
+
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```

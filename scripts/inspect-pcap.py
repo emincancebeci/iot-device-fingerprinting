@@ -46,6 +46,7 @@ def main():
     scope.add_argument("--limit", type=int, default=1000)
     scope.add_argument("--all", action="store_true", help="Read the entire capture")
     parser.add_argument("--csv", type=Path, help="Save address counts and UTC times")
+    parser.add_argument("--features-csv", type=Path, help="Export labelled device/window features")
     parser.add_argument("--window-seconds", type=int, default=60)
     parser.add_argument("--device-list", type=Path, default=(
         Path(__file__).resolve().parents[1] / "data/metadata/List_Of_Devices.txt"
@@ -57,14 +58,20 @@ def main():
         parser.error("--window-seconds must be at least 1")
     if not args.pcap.is_file():
         parser.error(f"File not found: {args.pcap}")
-    if args.csv and args.csv.resolve() in {args.pcap.resolve(), args.device_list.resolve()}:
+    outputs = [path.resolve() for path in (args.csv, args.features_csv) if path]
+    if any(path in {args.pcap.resolve(), args.device_list.resolve()} for path in outputs):
         parser.error("CSV output must not overwrite the capture or device list")
+    if len(outputs) != len(set(outputs)):
+        parser.error("Inventory and features must use different output files")
+    if args.features_csv and not args.all:
+        parser.error("Feature export requires --all to avoid sample-limited windows")
 
     sent = Counter()
     received = Counter()
     first_seen = {}
     last_seen = {}
     windows = defaultdict(Counter)
+    window_bytes = defaultdict(Counter)
     packets = 0
     without_ethernet = 0
     try:
@@ -79,10 +86,13 @@ def main():
                     continue
                 sent[ethernet.src] += 1
                 received[ethernet.dst] += 1
+                window = int(packet.time // args.window_seconds)
                 for address in {ethernet.src, ethernet.dst}:
                     first_seen[address] = min(first_seen.get(address, packet.time), packet.time)
                     last_seen[address] = max(last_seen.get(address, packet.time), packet.time)
-                    windows[address][int(packet.time // args.window_seconds)] += 1
+                    windows[address][window] += 1
+                    if args.features_csv and address in labels:
+                        window_bytes[address][window] += len(packet.original)
     except (OSError, ValueError, Scapy_Exception) as error:
         parser.error(f"Cannot read capture or device list: {error}")
 
@@ -122,6 +132,24 @@ def main():
         except OSError as error:
             parser.error(f"Cannot write CSV: {error}")
         print(f"CSV saved: {args.csv}")
+    if args.features_csv:
+        try:
+            args.features_csv.parent.mkdir(parents=True, exist_ok=True)
+            with args.features_csv.open("w", newline="", encoding="utf-8") as output:
+                writer = csv.writer(output)
+                writer.writerow([
+                    "capture_id", "mac", "device_label", "window_start_utc", "window_seconds",
+                    "packet_count", "captured_bytes", "mean_packet_bytes",
+                ])
+                for address in sorted(window_bytes):
+                    for window, size in sorted(window_bytes[address].items()):
+                        count = windows[address][window]
+                        start = datetime.fromtimestamp(window * args.window_seconds, UTC).isoformat()
+                        writer.writerow([args.pcap.stem, address, labels[address], start,
+                                         args.window_seconds, count, size, size / count])
+        except OSError as error:
+            parser.error(f"Cannot write features: {error}")
+        print(f"Features saved: {args.features_csv}")
 
 
 if __name__ == "__main__":

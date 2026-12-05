@@ -1,0 +1,26 @@
+﻿[
+    {
+        "capture":  "16-09-23",
+        "raw_packets":  947072,
+        "labelled_macs":  22,
+        "feature_rows":  20652,
+        "features_sha256":  "c8d60607ffc8e936029a0b9e3ac61db2bead02e86a6289f31dbbe48e354bdd20",
+        "checks":  "exact raw-header count/byte aggregation for every device/window, means, labels, UTC alignment, uniqueness, inventory coverage"
+    },
+    {
+        "capture":  "16-09-24",
+        "raw_packets":  799235,
+        "labelled_macs":  18,
+        "feature_rows":  19545,
+        "features_sha256":  "2a6fac8a56bfd3744db7e5a26f1df1be8adf7c8ec52325f0deb00ec81ed9d763",
+        "checks":  "exact raw-header count/byte aggregation for every device/window, means, labels, UTC alignment, uniqueness, inventory coverage"
+    },
+    {
+        "capture":  "16-09-25",
+        "raw_packets":  537650,
+        "labelled_macs":  18,
+        "feature_rows":  19536,
+        "features_sha256":  "301197469a4660bd2116cb5a88b44889f978b4d4e338ea83252e2521a7638eb4",
+        "checks":  "exact raw-header count/byte aggregation for every device/window, means, labels, UTC alignment, uniqueness, inventory coverage"
+    }
+]
