@@ -30,7 +30,7 @@ Aynı 11.455 eğitim ve 11.450 doğrulama penceresi, aynı 10 özellik ve aynı 
 
 ## Durum
 
-Üç günlük veri edinme, cihaz eşleme, 10 sayısal özellik çıkarma ve bağımsız doğrulama tamamlandı. Random Forest ve XGBoost eğitildi ve doğrulamada karşılaştırıldı. Bilinmeyen cihaz eşiği, API ve web paneli henüz uygulanmadı.
+Üç günlük veri edinme, cihaz eşleme, 10 sayısal özellik çıkarma ve bağımsız doğrulama tamamlandı. Başlangıç çıktıları korunarak 23/24 Eylül için beş pencere içi zamanlama özelliği eklendi. Aynı örneklerde doğrulama Macro-F1: RF %90,72 (+1,16 yüzde puanı), XGBoost %90,94 (+1,35 yüzde puanı). Bunlar nihai test veya bilinmeyen tespit sonuçları değildir. [Zamanlama karşılaştırması](reports/timing-ablation-v1.json), [şema/deney kuralları](docs/experiment-protocol.md) ve [devam noktası](docs/PROJECT_STATUS.md) kayıtlı. Son kontrolde 10 test geçti. Bilinmeyen cihaz eşiği, API ve web paneli henüz uygulanmadı.
 
 İlk küçük Python okuyucusu hazır: [inspect-pcap.py](scripts/inspect-pcap.py), varsayılan olarak ilk 1.000 paketin kaynak/hedef MAC sayılarını gösterir ve resmî listedeki cihaz adlarıyla eşleştirir. Bu adlar gerçek veri etiketleridir; model tahmini değildir.
 

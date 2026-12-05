@@ -1,0 +1,24 @@
+[
+  {
+    "capture": "16-09-23",
+    "raw_packets": 947072,
+    "labelled_macs": 22,
+    "feature_schema": "window-features-v4-timing",
+    "feature_rows": 20652,
+    "features_sha256": "627ef1f00921e3847656f9eb0eeaf0ba1ed6b616c29f701dac6947ec53665459",
+    "checks": "raw-header counts/bytes in both directions, size histograms for min/max/population std, means, labels, UTC alignment, uniqueness, inventory coverage and direction totals; independent rational timestamp/gap histograms for all timing columns",
+    "raw_sha256": "486cd3c0df1b3ff0a0cec366237a55c2385b8e2e58260b2b82c2d2ca89205cb8",
+    "baseline_columns_identical": true
+  },
+  {
+    "capture": "16-09-24",
+    "raw_packets": 799235,
+    "labelled_macs": 18,
+    "feature_schema": "window-features-v4-timing",
+    "feature_rows": 19545,
+    "features_sha256": "b470697ba4387f41bdb31d8086e4b40f84b705dab69cb18b36677c2f6c73bbaf",
+    "checks": "raw-header counts/bytes in both directions, size histograms for min/max/population std, means, labels, UTC alignment, uniqueness, inventory coverage and direction totals; independent rational timestamp/gap histograms for all timing columns",
+    "raw_sha256": "9c765415d4fd4782294a86837398f8834cc0f3e7aac4b999e8823534dc9013d4",
+    "baseline_columns_identical": true
+  }
+]

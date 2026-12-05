@@ -26,6 +26,31 @@ Bu, model ailesi başına tek başlangıç ayarının karşılaştırmasıdır; 
 
 ## Sabitlenecek kararlar
 
+### Zamanlama deneyi: rf-timing-v1 / xgb-timing-v1 (6 Aralık 2026)
+
+Sonuçlar görülmeden tanımlanan `window-features-v4-timing` şeması, eski 10 sütuna
+`active_duration_seconds`, `min_iat_seconds`, `max_iat_seconds`, `mean_iat_seconds`
+ve `std_iat_seconds` ekler. Cihaz/pencere içindeki benzersiz paketlerin zaman
+damgaları sıralanır; ardışık farklar saniye cinsindedir. Aktif süre son-ilk
+zaman farkıdır. Standart sapma popülasyon tanımıyla (`ddof=0`) hesaplanır.
+Tek paketli pencerede beş değer de sıfırdır; eşit zamanlar sıfır aralık üretir.
+Bir önceki/sonraki pencerenin paketinden aralık taşınmaz. Mutlak zaman modele girmez.
+
+Sınıflar, günler, filtreler, tohum ve model hiperparametreleri başlangıç deneyleriyle
+aynıdır; bu turda ayar araması ve bilinmeyen eşik seçimi yapılmaz. Yalnızca
+23/24 Eylül yeniden işlenir. Başlangıç CSV/manifest/model/raporları korunur.
+Yeni CSV'lerin eski sütunları ve eğitimde seçilen satırları birebir karşılaştırılır.
+Bağımsız doğrulayıcı ham zamanları rasyonel sayılar ve zaman/aralık histogramlarıyla
+kontrol eder. Çalıştırıcı, 25 Eylül dosyalarını açmayı engelleyen audit kontrolü içerir.
+
+Çalıştırma: `./.venv/Scripts/python.exe scripts/run-timing-experiment.py`.
+Komut yeni ayar/manifest/özellik çıktıları mevcutsa durur; mevcut sonuçları silmeden
+aynı adlarla tekrar üretim yapılmamalıdır. Model eğitim komutları doğrudan çağrılırsa
+aynı deneyin model/raporunu yeniden yazar. Yeni karşılaştırma kayıtları:
+[ham doğrulama](../reports/timing-feature-validation.json),
+[iki model](../reports/timing-model-comparison.csv),
+[başlangıca göre farklar](../reports/timing-ablation-v1.json).
+
 İlk deney için yukarıdaki kararlar sabitlendi. Daha geniş veriyle yeni bir deney düzenlenirse yapılandırma yeni bir sürümle kaydedilecek; test başarısına bakarak mevcut ayrım değiştirilmeyecek.
 
 ## Bilinen sınıflar

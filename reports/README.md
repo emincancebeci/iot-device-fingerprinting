@@ -1,5 +1,33 @@
 # Deney çıktıları
 
+## Zamanlama deneyi: 6 Aralık 2026
+
+Eski 10 özellik korunarak beş pencere içi zamanlama özelliği eklendi.
+23/24 Eylül'deki 40.197 satırın tamamı ham paketlerden bağımsız doğrulandı;
+eski sütunlar ve modelde seçilen 11.455 eğitim / 11.450 doğrulama örneği değişmedi.
+Başlangıç dosyalarının SHA256 değerleri aynı kaldı. Nihai test dosyaları bu turda
+açılmadı; daha önce envanter/özellik üretimi için işlendiği gerçeği değişmez.
+
+| Doğrulama F1 | RF başlangıç | RF zamanlama | XGB başlangıç | XGB zamanlama |
+| --- | ---: | ---: | ---: | ---: |
+| Macro-F1 | %89,56 | %90,72 | %89,60 | %90,94 |
+| Belkin Wemo switch | %72,58 | %74,16 | %73,02 | %74,58 |
+| Belkin wemo motion sensor | %66,82 | %71,72 | %60,33 | %72,61 |
+
+Macro-F1 artışı RF'de 1,1620, XGBoost'ta 1,3458 yüzde puanı. Her ikisinde aynı
+özellikler ve başlangıç hiperparametreleri kullanıldı; sonuç sonrası ayar araması
+yapılmadı. Tek doğrulama günündeki artış istatistiksel üstünlük veya nihai test
+başarısı değildir. Belkin sınıflarında karışıklık sürüyor; bilinmeyen eşiği seçilmedi.
+XGBoost Dropcam F1'i %97,67'den %92,40'a geriledi; Withings Smart Baby Monitor
+F1'inde de çok küçük bir düşüş var (%99,54498 → %99,54434). Toplam artış
+her sınıfta iyileşme anlamına gelmez; bu sonuçlara göre yeni ayar denenmedi.
+
+Kanıtlar: [ham kontrol](timing-feature-validation.json), [RF](rf-timing-v1.json),
+[XGBoost](xgb-timing-v1.json), [iki model CSV](timing-model-comparison.csv),
+[başlangıca göre farklar ve korunan dosyalar](timing-ablation-v1.json).
+Kurallar ve tekrar üretme komutu [deney protokolünde](../docs/experiment-protocol.md).
+Son kontrol: 10 test geçti; bağımlılık kontrolü ve editör tanılamaları temiz.
+
 ## İlk tam dosya envanteri
 
 [16-09-23-devices.csv](16-09-23-devices.csv): 947.072 paket üzerinde MAC başına gönderilen/alınan sayılar ve ilk/son UTC zamanları. Ethernet II ve IEEE 802.3 birlikte işlenmiştir; iki yönün toplamı da ayrı ayrı 947.072 olarak doğrulanmıştır.

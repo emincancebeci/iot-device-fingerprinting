@@ -10,6 +10,7 @@ from pathlib import Path
 from scapy.error import Scapy_Exception
 from scapy.layers.l2 import Dot3, Ether
 from scapy.utils import PcapReader
+from timing_features import TIMING_FEATURES, timing_statistics
 
 
 def load_labels(path):
@@ -48,6 +49,7 @@ def main():
     scope.add_argument("--all", action="store_true", help="Read the entire capture")
     parser.add_argument("--csv", type=Path, help="Save address counts and UTC times")
     parser.add_argument("--features-csv", type=Path, help="Export labelled device/window features")
+    parser.add_argument("--timing", action="store_true", help="Add v4 within-window timing features")
     parser.add_argument("--window-seconds", type=int, default=60)
     parser.add_argument("--device-list", type=Path, default=(
         Path(__file__).resolve().parents[1] / "data/metadata/List_Of_Devices.txt"
@@ -75,6 +77,7 @@ def main():
     window_bytes = defaultdict(Counter)
     directions = defaultdict(lambda: [0, 0, 0, 0])
     size_stats = {}
+    timestamps = defaultdict(list)
     packets = 0
     without_ethernet = 0
     try:
@@ -95,6 +98,8 @@ def main():
                     last_seen[address] = max(last_seen.get(address, packet.time), packet.time)
                     windows[address][window] += 1
                     if args.features_csv and address in labels:
+                        if args.timing:
+                            timestamps[address, window].append(packet.time)
                         size = len(packet.original)
                         window_bytes[address][window] += size
                         stats = size_stats.setdefault((address, window), [size, size, 0])
@@ -157,7 +162,7 @@ def main():
                     "packet_count", "captured_bytes", "mean_packet_bytes",
                     "sent_packets", "received_packets", "sent_bytes", "received_bytes",
                     "min_packet_bytes", "max_packet_bytes", "std_packet_bytes",
-                ])
+                ] + (list(TIMING_FEATURES) if args.timing else []))
                 for address in sorted(window_bytes):
                     for window, size in sorted(window_bytes[address].items()):
                         count = windows[address][window]
@@ -166,7 +171,8 @@ def main():
                         deviation = math.sqrt(count * sum_squares - size * size) / count
                         writer.writerow([args.pcap.stem, address, labels[address], start,
                                          args.window_seconds, count, size, size / count,
-                                         *directions[address, window], smallest, largest, deviation])
+                                         *directions[address, window], smallest, largest, deviation,
+                                         *(timing_statistics(timestamps[address, window]) if args.timing else [])])
         except OSError as error:
             parser.error(f"Cannot write features: {error}")
         print(f"Features saved: {args.features_csv}")

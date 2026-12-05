@@ -1,0 +1,50 @@
+{
+  "baseline_sha256_unchanged": {
+    "configs\\baseline.json": "7b55ba45dcd1130a2292b34f0625cbfddaac2ce9acac20e5c64d448ce449bb2c",
+    "configs\\xgboost-baseline.json": "2a945162c9a452ddfd660a5f66848137913a3a014aed9f01abf885489a7b9dc0",
+    "reports\\window-feature-validation.json": "da87b42adea20aabc64cee5d5402341d8bc8e43c24bee3d215c6e1f70907fe15",
+    "reports\\rf-baseline-v1.json": "a538a3287a23e7209cb729a6421afc8089c1cd29da814cafb9d280211b4dc180",
+    "reports\\xgb-baseline-v1.json": "a2e61a5c2625123b4e7b081c8c7ee9c772cc73969676a33cfdee2bc24fddca46",
+    "reports\\baseline-model-comparison.csv": "593a0b884e8ffa8cd7d4cb1f13aeee4684d7d84cfcb688b00ede22a4777ec062",
+    "data\\processed\\16-09-23-features.csv": "0b78aa0fabe86aac5aac705c55680e3ba9778d02080d97c37f1b94d300492a6e",
+    "data\\processed\\16-09-24-features.csv": "a0a44a42a23a9ba33ccfe38679e40539db8b82dfd1a89febd3afec5801cd78d4",
+    "models\\rf-baseline-v1.joblib": "35fa086fe9a830ff947d366db2eaf89d66712b7870beea71ed037cd0d270f765",
+    "models\\xgb-baseline-v1.joblib": "db3673a18eb52855f7cbc0d11e0c84aa4f36e6ca54d1246d1ce87b8aeb306001",
+    "models\\xgb-baseline-v1.ubj": "4291a3a3bf1839c6ff7960576dbc9d717e000b7c9e9fcc12a8375424ca6bdbfd"
+  },
+  "test_access_blocked": true,
+  "models": [
+    {
+      "experiment": "rf-timing-v1",
+      "baseline_macro_f1": 0.8956118352894459,
+      "timing_macro_f1": 0.907231878447065,
+      "delta_percentage_points": 1.1620043157619109,
+      "belkin_f1": {
+        "Belkin Wemo switch": {
+          "baseline": 0.7257959714100065,
+          "timing": 0.7415500170706726
+        },
+        "Belkin wemo motion sensor": {
+          "baseline": 0.6682242990654206,
+          "timing": 0.7171606293450421
+        }
+      }
+    },
+    {
+      "experiment": "xgb-timing-v1",
+      "baseline_macro_f1": 0.8959781432230157,
+      "timing_macro_f1": 0.9094356484432883,
+      "delta_percentage_points": 1.3457505220272559,
+      "belkin_f1": {
+        "Belkin Wemo switch": {
+          "baseline": 0.7302089930335656,
+          "timing": 0.7458205390651654
+        },
+        "Belkin wemo motion sensor": {
+          "baseline": 0.6033149171270719,
+          "timing": 0.7260822117133503
+        }
+      }
+    }
+  ]
+}

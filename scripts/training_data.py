@@ -6,12 +6,18 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import numpy as np
+from timing_features import TIMING_FEATURES
 
 
 FEATURES = (
     "packet_count", "captured_bytes", "mean_packet_bytes", "sent_packets", "received_packets",
     "sent_bytes", "received_bytes", "min_packet_bytes", "max_packet_bytes", "std_packet_bytes",
 )
+
+SCHEMAS = {
+    "window-features-v3-size": (FEATURES, "features", "window-feature-validation.json"),
+    "window-features-v4-timing": (FEATURES + TIMING_FEATURES, "timing-features", "timing-feature-validation.json"),
+}
 
 
 def load_config(path):
@@ -20,7 +26,7 @@ def load_config(path):
     combined = [name for group in groups for name in group]
     if len(combined) != len(set(combined)) or len(groups[0]) < 2:
         raise ValueError("Class groups must be unique and disjoint")
-    if tuple(config["features"]) != FEATURES:
+    if config["feature_schema"] not in SCHEMAS or tuple(config["features"]) != SCHEMAS[config["feature_schema"]][0]:
         raise ValueError("Only the fixed numeric feature allowlist is permitted")
     if len(set(config["captures"].values())) != 3:
         raise ValueError("Train, validation and test captures must be distinct")
@@ -33,8 +39,9 @@ def load_split(root, config, role):
     if role not in {"train", "validation"}:
         raise ValueError("The baseline runner must not open the test capture")
     capture = config["captures"][role]
-    path = root / "data/processed" / f"{capture}-features.csv"
-    manifest = json.loads((root / "reports/window-feature-validation.json").read_text(encoding="utf-8-sig"))
+    fields, suffix, manifest_name = SCHEMAS[config["feature_schema"]]
+    path = root / "data/processed" / f"{capture}-{suffix}.csv"
+    manifest = json.loads((root / "reports" / manifest_name).read_text(encoding="utf-8-sig"))
     entry = next(item for item in manifest if item["capture"] == capture)
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     if digest != entry["features_sha256"] or entry["feature_schema"] != config["feature_schema"]:
@@ -64,7 +71,7 @@ def load_split(root, config, role):
     counts = Counter(row["device_label"] for row in selected)
     if set(counts) != set(config["known_classes"]):
         raise ValueError("Every known class needs data in each development split")
-    matrix = np.array([[float(row[field]) for field in FEATURES] for row in selected])
+    matrix = np.array([[float(row[field]) for field in fields] for row in selected])
     if not np.isfinite(matrix).all() or (matrix < 0).any():
         raise ValueError("Features must be finite and nonnegative")
     labels = np.array([row["device_label"] for row in selected])

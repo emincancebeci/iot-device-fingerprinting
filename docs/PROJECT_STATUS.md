@@ -1,8 +1,10 @@
 # IoT cihaz tanıma: proje ve ilerleme dosyası
 
-**Durum tarihi:** 5 Aralık 2026. **Son ölçümlerin kod sürümü:** `aa2aa66`.
+**Durum tarihi:** 6 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü:** `aa2aa66`.
+Zamanlama geliştirmesi `5334b33` tabanı üzerinde yapıldı; kod, deney ayarları,
+doğrulama raporları ve bu devir notu birlikte sürümlenir. Ham veri ve modeller Git dışındadır.
 
-Bu belge kullanıcı ve projeyi devralacak agent'lar için hazırlanmıştır. Ölçülmüş sonuçları, mevcut uygulamayı, açık işleri ve devam noktasını bir araya getirir. Yeni çalışma başlatma talimatı değildir; kullanıcı bu oturumun sonunda ara vermektedir.
+Bu belge kullanıcı ve projeyi devralacak agent'lar için hazırlanmıştır. Ölçülmüş sonuçları, mevcut uygulamayı, açık işleri ve devam noktasını bir araya getirir. Yeni çalışma başlatma talimatı değildir.
 
 Depo: https://github.com/emincancebeci/iot-device-fingerprinting
 
@@ -13,11 +15,12 @@ Depo: https://github.com/emincancebeci/iot-device-fingerprinting
 - UNSW'nin 2016 günlük kayıtlarından 23, 24, 25 Eylül dosyaları indirildi ve incelendi: toplam **2.283.957 paket**.
 - 60 saniyelik cihaz pencereleri için 10 sayısal özellik çıkarıldı; **59.733 satır** ham paketlerden yeniden hesaplanarak doğrulandı.
 - 8 bilinen sınıfla Random Forest ve XGBoost eğitildi. Her ikisi de 11.455 eğitim, 11.450 doğrulama penceresi kullandı.
-- Doğrulama Macro-F1: **RF %89,56**, **XGBoost %89,60**. Nihai test sonucu değildir.
+- Başlangıç doğrulama Macro-F1: **RF %89,56**, **XGBoost %89,60**. Beş zamanlama özelliği eklenen yeni deneyde **RF %90,72**, **XGBoost %90,94**. Nihai test sonucu değildir.
+- Yeni 15 özellikli şemanın 23/24 Eylül'deki **40.197 satırı** ham veriden bağımsız doğrulandı; eski sütunlar ve seçilen örnekler aynı. Başlangıç dosyaları korunuyor.
 - Test rolündeki 25 Eylül dosyası eğitim/değerlendirme komutlarında açılmadı. Dosya daha önce veri envanteri ve özellik üretimi için işlendi; veri setinin hiç görülmediği iddia edilmemelidir.
 - Bilinmeyen doğrulama ve test sınıfları ayrıldı, ancak bilinmeyen cihaz eşiği veya başarısı henüz hesaplanmadı.
-- Son kontrolde **7 test geçti**, `pip check` sorun bildirmedi.
-- **Bir sonraki iş:** zamanlama özelliklerini ayrı bir sürümde eklemek ve aynı doğrulama ayrımında RF/XGBoost başlangıç sonuçlarıyla karşılaştırmak.
+- Son kontrolde **10 test geçti**, `pip check` sorun bildirmedi.
+- **Bir sonraki iş:** protokol/DNS/hedef çeşitliliği özelliklerini ayrı deneyde ele almak; henüz başlanmadı. Yeni işe kullanıcının devam talebiyle geçilmeli.
 
 ## 2. Projenin amacı ve anlamı
 
@@ -43,7 +46,7 @@ Hedeflenen kullanıcı akışı:
 | Bileşen | Beklenen davranış | Mevcut durum |
 | --- | --- | --- |
 | PCAP işleme | Dosyayı cihaz/pencere düzeyinde inceleme | Çalışıyor |
-| Özellik çıkarma | Boyut, yön, zamanlama, protokol, DNS/hedef çeşitliliği | Boyut ve yön tamam; diğerleri bekliyor |
+| Özellik çıkarma | Boyut, yön, zamanlama, protokol, DNS/hedef çeşitliliği | Boyut, yön ve zamanlama tamam; diğerleri bekliyor |
 | RF ve XGBoost | Aynı deney düzeninde karşılaştırma | İlk doğrulama karşılaştırması tamam |
 | Bilinmeyen cihaz | Güven skoru, eşik, uyarı | Sınıflar ayrıldı; yöntem/deney bekliyor |
 | FastAPI | Yükleme, analiz takibi, cihaz/tahmin/uyarı sorguları | Dizin iskeleti |
@@ -95,6 +98,24 @@ Yerel tablolar `data/processed/16-09-23-features.csv`, `16-09-24-features.csv`, 
 | min_packet_bytes | Minimum yakalanan çerçeve uzunluğu |
 | max_packet_bytes | Maksimum yakalanan çerçeve uzunluğu |
 | std_packet_bytes | Boyutların popülasyon standart sapması, ddof=0 |
+
+Yeni `window-features-v4-timing` şeması bu 10 özelliği korur ve beş sütun ekler:
+
+| Zamanlama özelliği | Tanım (saniye) |
+| --- | --- |
+| active_duration_seconds | Pencere içindeki son-ilk paket zamanı |
+| min_iat_seconds | Sıralı ardışık paketler arasındaki en küçük fark |
+| max_iat_seconds | Sıralı ardışık paketler arasındaki en büyük fark |
+| mean_iat_seconds | n−1 paket aralığının ortalaması |
+| std_iat_seconds | n−1 aralığın popülasyon standart sapması |
+
+Tek pakette beş değer de sıfırdır. Eşit zamanlar sıfır aralık üretir.
+Kaynak/hedef aynı MAC olan paket bir kez sayılır; aralıklar pencere sınırını aşmaz.
+Mutlak zaman girdi değildir. Yeni tablolar yalnızca 23/24 Eylül için
+`data/processed/16-09-23-timing-features.csv` ve
+`data/processed/16-09-24-timing-features.csv` olarak ayrı kaydedilir.
+Üretici zaman farklarını hassas zaman damgalarından alır; bağımsız kontrol ham
+başlıklardan rasyonel zaman/aralık histogramları kullanır.
 
 - Baytlar yalnızca payload veya wire length değildir; dosyada gerçekten yakalanan Ethernet çerçevesinin uzunluğudur.
 - Pencereler Unix zamanına hizalı, başlangıç dahil ve bitiş hariçtir. 60. saniye sonraki pencereye girer.
@@ -158,6 +179,36 @@ XGBoost'un Macro-F1 farkı yalnızca **0,0366 yüzde puanı**. Belirgin veya ist
 
 Ham raporlar: [RF](../reports/rf-baseline-v1.json), [XGBoost](../reports/xgb-baseline-v1.json), [karşılaştırma CSV](../reports/baseline-model-comparison.csv). Raporlar parametreleri, dosya özetlerini, sürümleri, sınıf desteklerini, karışıklık matrislerini ve model özetlerini içerir.
 
+### Zamanlama eklenen deney (6 Aralık 2026)
+
+| Doğrulama ölçütü | RF: başlangıç → zamanlama | XGBoost: başlangıç → zamanlama |
+| --- | ---: | ---: |
+| Macro-F1 | %89,56 → %90,72 | %89,60 → %90,94 |
+| Macro-F1 farkı (yüzde puanı) | +1,1620 | +1,3458 |
+| Belkin Wemo switch F1 | %72,58 → %74,16 | %73,02 → %74,58 |
+| Belkin wemo motion sensor F1 | %66,82 → %71,72 | %60,33 → %72,61 |
+
+İki model de aynı 11.455 eğitim / 11.450 doğrulama örneğini, 15 özelliği ve
+başlangıç hiperparametrelerini kullandı. Seçilen anahtarlar, etiket sırası ve eski
+10 sütun birebir kontrol edildi. Yeni modellerin yeniden yüklenen tahminleri
+doğrulandı; XGBoost UBJ ve sınıf kodlayıcısı eşlemesi korundu. Başlangıç
+ayar/CSV/manifest/model/rapor SHA256 değerleri değişmedi.
+
+Bu turda 25 Eylül erişimi engellendi; nihai test ve bilinmeyen tespit sonucu yok.
+XGBoost'un RF'ye farkı 0,2204 yüzde puanı; tek doğrulama gününde istatistiksel
+üstünlük veya başka ağlara genelleme kanıtı değildir. Belkin karışıklığı sürüyor.
+Toplam artış bütün sınıfların iyileştiği anlamına gelmez: XGBoost Dropcam F1'i
+%97,67'den %92,40'a düştü. Withings Smart Baby Monitor F1'i de çok küçük
+azaldı (%99,54498 → %99,54434). Bu gerilemelere göre bu turda ayar değiştirilmedi.
+
+Kanıtlar: [ham veri kontrolü](../reports/timing-feature-validation.json),
+[RF raporu](../reports/rf-timing-v1.json), [XGBoost raporu](../reports/xgb-timing-v1.json),
+[karşılaştırma](../reports/timing-model-comparison.csv),
+[başlangıca göre farklar ve korunan dosya özetleri](../reports/timing-ablation-v1.json).
+Yerel modeller: `models/rf-timing-v1.joblib`, `models/xgb-timing-v1.joblib`,
+`models/xgb-timing-v1.ubj`. Yeni ayarlar [RF](../configs/rf-timing-v1.json) ve
+[XGBoost](../configs/xgb-timing-v1.json) dosyalarında.
+
 ## 8. Nelerde iyi ilerliyoruz?
 
 1. **Çalışan uçtan uca ML başlangıcı var:** gerçek PCAP → cihaz/pencere → özellik → eğitim → doğrulama → kaydedilmiş model.
@@ -172,11 +223,11 @@ Ham raporlar: [RF](../reports/rf-baseline-v1.json), [XGBoost](../reports/xgb-bas
 - Bir ağdan yalnızca üç ardışık kayıt kullanılıyor. Çoğu cihaz/model sınıfında tek fiziksel örnek var; başka örneklere/ağlara genelleme kanıtlanmadı.
 - Pencereler zamansal olarak ilişkili. Binlerce pencere binlerce bağımsız fiziksel deney demek değildir.
 - Doğrulama günü geliştirme için tekrar kullanıldıkça ona uyum riski artar. Bütün denemeler kaydedilmeli; nihai test model/eşik seçiminde kullanılmamalı.
-- Zamanlama, protokol, DNS ve hedef çeşitliliği özellikleri henüz yok. 10 özellik ağırlıklı olarak boyut/hacim/yön bilgisidir.
+- Zamanlama 23/24 Eylül için eklendi; protokol, DNS ve hedef çeşitliliği özellikleri henüz yok. Başlangıç 10 özellikli sürüm korunuyor.
 - Bilinmeyen cihaz eşiği, olasılık kalibrasyonu ve gerçek yanlış alarm oranı henüz ölçülmedi. Düşük güven tek başına güvenilir açık küme tanıma garantisi değildir.
 - API, veri tabanı, arka plan analiz işçisi, panel, token koruması ve Docker Compose henüz çalışır halde değildir.
 - Son rapor, sunum ve demo videosu hazırlanmadı. Mevcut belge, bitirme raporunun yerine geçmez.
-- Yedi test ve ham veri doğrulamaları önemli kontrollerdir; her olası dosya/kenar durumunun hatasız olduğunun garantisi değildir.
+- On test ve ham veri doğrulamaları önemli kontrollerdir; her olası dosya/kenar durumunun hatasız olduğunun garantisi değildir.
 
 ## 10. Kod haritası
 
@@ -186,13 +237,15 @@ Ham raporlar: [RF](../reports/rf-baseline-v1.json), [XGBoost](../reports/xgb-bas
 | [validate-features.py](../scripts/validate-features.py) | Ham başlıklardan bağımsız özellik kontrolü |
 | [download-unsw.ps1](../scripts/download-unsw.ps1) | Veri indirme, boyut ve yerel SHA256 kaydı |
 | [compare-captures.py](../scripts/compare-captures.py) | Günler arası cihaz/pencere yoğunluğu |
-| [training_data.py](../scripts/training_data.py) | Sabit 10 özellik, SHA256 kontrolü, sınıf/filtre/zaman ayrımı |
+| [training_data.py](../scripts/training_data.py) | Şema başına sabit 10/15 özellik, SHA256 kontrolü, sınıf/filtre/zaman ayrımı |
+| [timing_features.py](../scripts/timing_features.py) | Pencere içi sıralı zaman farkı istatistikleri |
+| [run-timing-experiment.py](../scripts/run-timing-experiment.py) | Test erişimini engelleyerek ayrı üretim/doğrulama/eğitim/karşılaştırma |
 | [train-baseline.py](../scripts/train-baseline.py) | Eğitim, doğrulama, referans, model ve rapor kaydı |
 | [model_helpers.py](../scripts/model_helpers.py) | RF/XGBoost üretimi, sınıf kodlama ve adlara dönüş |
 | [compare-models.py](../scripts/compare-models.py) | Aynı deney koşullarını doğrulayarak rapor karşılaştırma |
 | [configs/](../configs/) | Dondurulmuş başlangıç deneyleri |
 | [reports/](../reports/) | Küçük envanterler, metrikler, doğrulama kayıtları |
-| [tests/](../tests/) | 7 otomatik test |
+| [tests/](../tests/) | 10 otomatik test |
 | [backend/](../backend/), [frontend/](../frontend/) | Gelecek API/panel için dizin iskeleti |
 | [ml/](../ml/) | Gelecekte ortak paket; şu an gerçek eğitim kodu scripts altında |
 
@@ -252,15 +305,18 @@ git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje status --short
 
 ## 13. Kaldığımız yer ve sonraki oturum
 
-**Şu an durulan nokta:** 10 özellikli RF/XGBoost başlangıç karşılaştırması tamamlandı; kullanıcı ara veriyor. Sonraki oturumda doğrudan zamanlama özelliklerine başlanabilir.
+**Şu an durulan nokta:** Zamanlama adımı tamamlandı. 15 özellikli RF/XGBoost
+doğrulama karşılaştırması ve bağımsız ham veri kontrolleri başarılı; 10 test geçti,
+`pip check` ve editör tanılamaları sorun bildirmedi. Eski sonuçlar korunuyor.
+Nihai test kapalı. Sonraki ayrı adım protokol/DNS/hedef çeşitliliğidir.
 
 Önerilen devam sırası:
 
-1. Depo durumu, yerel veriler ve 7 test kontrol edilir. Bu belge ile deney protokolü okunur.
-2. Önce mevcut eğitim/doğrulama kayıtları için pencere içi paketler arası süre özellikleri tasarlanır. Zaman damgaları sıralanmalı; aynı MAC bir paket için çift sayılmamalı; pencere sınırının dışındaki komşu paketten süre taşınmamalıdır. Tek paket ve eşit zaman durumları açık tanımlanmalıdır.
-3. Küçük, elle hesaplanabilir zaman örnekleriyle test edilir; ham zaman damgalarından ayrı kontrol hazırlanır.
-4. Başlangıç CSV'leri/manifesti/ayarları üzerine yazmadan yeni sürüm ve deney adlarıyla eğitim/doğrulama özellikleri üretilir. Özellik yolu, şema ve izin listesi kontrollü genişletilir. Mevcut yükleyici 10 özelliği bilerek sabit tuttuğu için yalnızca CSV'ye sütun eklemek eğitime yeni özellik eklemez.
-5. Aynı sınıf/gün/filtre/parametrelerle iki model yeniden ölçülür; toplam Macro-F1 yanında özellikle Belkin sınıfları karşılaştırılır. İyileşme yoksa olduğu gibi kaydedilir.
+1. Depo durumu, yerel veriler ve 10 test kontrol edilir. Bu belge ile deney protokolü okunur.
+2. Tamamlandı: pencere içi zamanlama tanımı; sıralama, tek paket/eşit zaman ve aynı MAC kontrolleri.
+3. Tamamlandı: elle hesaplanabilir örnekler ve ham zaman damgalarından bağımsız kontrol.
+4. Tamamlandı: ayrı v4 şeması, 15 sütunluk izin listesi ve yeni CSV/manifest/ayarlar.
+5. Tamamlandı: RF/XGBoost karşılaştırması; iki modelde de doğrulama Macro-F1 ve Belkin F1 arttı.
 6. Sonraki aşamalarda protokol/DNS/hedef çeşitliliği, ardından bilinmeyen doğrulama sınıflarıyla güven eşiği ve gerekli kalibrasyon ele alınır.
 7. Model/özellik/karar paketi ortak modüle taşınıp API, PostgreSQL, işçi ve panel geliştirilir. Kullanıcı yüklemesi eğitim değil, kayıtlı modelle analiz yapmalıdır.
 8. Seçimler dondurulunca nihai test ve bilinmeyen test sınıfları değerlendirilir; ardından Docker, teslim raporu ve sunum tamamlanır.

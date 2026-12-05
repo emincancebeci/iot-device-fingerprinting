@@ -12,7 +12,7 @@ import numpy as np
 from sklearn.dummy import DummyClassifier
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
 
-from training_data import FEATURES, check_separation, load_config, load_split
+from training_data import check_separation, load_config, load_split
 from model_helpers import make_estimator, predict_labels
 
 
@@ -36,13 +36,13 @@ def train(root, config_path):
     versions = {name: version(name) for name in ("scikit-learn", "numpy", "scipy", "joblib", "scapy")}
     if config.get("model_type") == "xgboost":
         versions["xgboost"] = version("xgboost")
-    bundle = {"model": model, "features": list(FEATURES), "config": config,
+    bundle = {"model": model, "features": config["features"], "config": config,
               "versions": versions, "label_encoder": encoder}
     model_path = root / "models" / f"{config['experiment']}.joblib"
     model_path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(bundle, model_path)
     reloaded = joblib.load(model_path)
-    if reloaded["features"] != list(FEATURES) or not np.array_equal(
+    if reloaded["features"] != config["features"] or not np.array_equal(
         predict_labels(reloaded["model"], x_val, reloaded["label_encoder"]), predictions
     ):
         raise ValueError("Saved model does not reproduce predictions")
