@@ -1,0 +1,112 @@
+{
+  "baseline_sha256_unchanged": {
+    "configs\\baseline.json": "7b55ba45dcd1130a2292b34f0625cbfddaac2ce9acac20e5c64d448ce449bb2c",
+    "configs\\xgboost-baseline.json": "2a945162c9a452ddfd660a5f66848137913a3a014aed9f01abf885489a7b9dc0",
+    "reports\\window-feature-validation.json": "da87b42adea20aabc64cee5d5402341d8bc8e43c24bee3d215c6e1f70907fe15",
+    "reports\\rf-baseline-v1.json": "a538a3287a23e7209cb729a6421afc8089c1cd29da814cafb9d280211b4dc180",
+    "reports\\xgb-baseline-v1.json": "a2e61a5c2625123b4e7b081c8c7ee9c772cc73969676a33cfdee2bc24fddca46",
+    "reports\\baseline-model-comparison.csv": "593a0b884e8ffa8cd7d4cb1f13aeee4684d7d84cfcb688b00ede22a4777ec062",
+    "data\\processed\\16-09-23-features.csv": "0b78aa0fabe86aac5aac705c55680e3ba9778d02080d97c37f1b94d300492a6e",
+    "data\\processed\\16-09-24-features.csv": "a0a44a42a23a9ba33ccfe38679e40539db8b82dfd1a89febd3afec5801cd78d4",
+    "models\\rf-baseline-v1.joblib": "35fa086fe9a830ff947d366db2eaf89d66712b7870beea71ed037cd0d270f765",
+    "models\\xgb-baseline-v1.joblib": "db3673a18eb52855f7cbc0d11e0c84aa4f36e6ca54d1246d1ce87b8aeb306001",
+    "models\\xgb-baseline-v1.ubj": "4291a3a3bf1839c6ff7960576dbc9d717e000b7c9e9fcc12a8375424ca6bdbfd",
+    "configs\\rf-timing-v1.json": "e05ab48a8785286c5b35cc5db6edf5afe11d1ffe78ad1440ee850030d1311f57",
+    "configs\\xgb-timing-v1.json": "4e464dac64084559271884642fcb7cc869bde60c18ff170a1496a59fa54d171c",
+    "reports\\timing-feature-validation.json": "7bac9d3033a5248c57afe6861949f1d6a2729b528c916c98381574374b23fb5c",
+    "reports\\rf-timing-v1.json": "f58833d9c60b5de3414b09e688edb3fa46c1c1e11cbee62a07f3c28139206720",
+    "reports\\xgb-timing-v1.json": "56b4e7d3a347cba150c18f54f85c8b82490df95378de3422dfbc77cfb09303d0",
+    "reports\\timing-model-comparison.csv": "3f05a590817c99d5985047bdd5be6a087fe18e6b1067ca36a28088b2d5a6b1e9",
+    "reports\\timing-ablation-v1.json": "60b97d3bb4115e480b0b7211b64df0127907ebcd7b9a4fa7d69a098483ce671b",
+    "data\\processed\\16-09-23-timing-features.csv": "627ef1f00921e3847656f9eb0eeaf0ba1ed6b616c29f701dac6947ec53665459",
+    "data\\processed\\16-09-24-timing-features.csv": "b470697ba4387f41bdb31d8086e4b40f84b705dab69cb18b36677c2f6c73bbaf",
+    "models\\rf-timing-v1.joblib": "a8f882b886fff75fc181ac4976d18f16818b2f1e8213c1d7b61f4b72787137fd",
+    "models\\xgb-timing-v1.joblib": "7f46b6c5372f52bb4fbb9c817176117ea60fd88bad45b99bdca3652ed943eec0",
+    "models\\xgb-timing-v1.ubj": "bdb13e70509eab6795ea3733ce73cb935900348fb027404b2b2038adb6edbf15"
+  },
+  "test_access_blocked": true,
+  "models": [
+    {
+      "experiment": "rf-protocol-v1",
+      "reference_experiment": "rf-timing-v1",
+      "reference_macro_f1": 0.907231878447065,
+      "validation_macro_f1": 0.9095020528048054,
+      "delta_percentage_points": 0.2270174357740462,
+      "class_f1": {
+        "Samsung SmartCam": {
+          "reference": 0.9982620785540494,
+          "current": 0.9989572471324296
+        },
+        "Withings Smart Baby Monitor": {
+          "reference": 0.9954465849387041,
+          "current": 0.9986004198740378
+        },
+        "Dropcam": {
+          "reference": 0.9881533101045297,
+          "current": 0.9437978051213834
+        },
+        "Amazon Echo": {
+          "reference": 0.8930025916327287,
+          "current": 0.9072625698324023
+        },
+        "Netatmo Welcome": {
+          "reference": 0.9288047028086218,
+          "current": 0.9734513274336283
+        },
+        "Smart Things": {
+          "reference": 0.995475113122172,
+          "current": 0.9958129797627355
+        },
+        "Belkin Wemo switch": {
+          "reference": 0.7415500170706726,
+          "current": 0.7422750424448218
+        },
+        "Belkin wemo motion sensor": {
+          "reference": 0.7171606293450421,
+          "current": 0.7158590308370044
+        }
+      }
+    },
+    {
+      "experiment": "xgb-protocol-v1",
+      "reference_experiment": "xgb-timing-v1",
+      "reference_macro_f1": 0.9094356484432883,
+      "validation_macro_f1": 0.9115043205143817,
+      "delta_percentage_points": 0.20686720710934026,
+      "class_f1": {
+        "Samsung SmartCam": {
+          "reference": 0.9982620785540494,
+          "current": 0.9986091794158554
+        },
+        "Withings Smart Baby Monitor": {
+          "reference": 0.9954433929197336,
+          "current": 0.9979006298110566
+        },
+        "Dropcam": {
+          "reference": 0.9240299967394848,
+          "current": 0.9267495094833225
+        },
+        "Amazon Echo": {
+          "reference": 0.894580549368968,
+          "current": 0.9112781954887218
+        },
+        "Netatmo Welcome": {
+          "reference": 0.9937062937062937,
+          "current": 0.9889807162534435
+        },
+        "Smart Things": {
+          "reference": 0.9975601254792611,
+          "current": 0.9965132496513249
+        },
+        "Belkin Wemo switch": {
+          "reference": 0.7458205390651654,
+          "current": 0.7468654693324297
+        },
+        "Belkin wemo motion sensor": {
+          "reference": 0.7260822117133503,
+          "current": 0.725137614678899
+        }
+      }
+    }
+  ]
+}

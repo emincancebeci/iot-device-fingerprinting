@@ -1,5 +1,39 @@
 # Deney çıktıları
 
+## İlk protokol oranları: 6 Aralık 2026
+
+22 özellikli `window-features-v5-protocol` şeması önceki 15 özelliğe yedi oran
+ekler. IPv4 TCP/UDP/ICMP/diğer, ARP, IPv6 ve diğer L2 grupları bir paketi
+bir kez sayar ve cihaz/pencere içinde toplamları 1'dir. DNS/hedef çeşitliliği
+bu turda eklenmedi. Ayrıntılı kapsam [protokolde](../docs/experiment-protocol.md).
+
+| Doğrulama F1 | RF zamanlama | RF protokol | XGB zamanlama | XGB protokol |
+| --- | ---: | ---: | ---: | ---: |
+| Macro-F1 | %90,72 | %90,95 | %90,94 | %91,15 |
+| Dropcam | %98,82 | %94,38 | %92,40 | %92,67 |
+| Belkin Wemo switch | %74,16 | %74,23 | %74,58 | %74,69 |
+| Belkin wemo motion sensor | %71,72 | %71,59 | %72,61 | %72,51 |
+
+Macro-F1 artışı yalnızca RF +0,2270 ve XGB +0,2069 yüzde puanı. RF Netatmo
+Welcome %92,88 → %97,35 artarken Dropcam geriledi. RF'de Echo → Dropcam hatası
+17 → 156 oldu; Dropcam precision %98,61 → %90,10, recall %99,02 → %99,09.
+Tek bir özelliğin buna neden olduğu henüz ölçülmedi. Motion F1'i iki modelde
+hafif geriledi; XGB'de Netatmo Welcome %99,37 → %98,90 ve Smart Things
+%99,76 → %99,65 geriledi. Ayar araması yapılmadı; nihai model seçilmedi.
+
+Aynı 11.455 eğitim / 11.450 doğrulama örneği, sınıflar, filtreler ve
+hiperparametreler kullanıldı. 40.197 satırın tamamı ham veriden bağımsız
+doğrulandı; ilk 15 sütun ve satır sırası aynı. Önceki 10/15 özellikli CSV,
+manifest, model ve rapor SHA256 değerleri korundu. Joblib/UBJ yeniden yükleme
+kontrolleri başarılı. Test erişimi engellendi; bilinmeyen eşiği/test sonucu yok.
+Küçük toplam artış, istatistiksel üstünlük veya başka ağlara genelleme kanıtı değil.
+
+Kanıtlar: [ham doğrulama](protocol-feature-validation.json),
+[RF raporu](rf-protocol-v1.json), [XGBoost raporu](xgb-protocol-v1.json),
+[iki model CSV](protocol-model-comparison.csv),
+[bütün sınıflarda önceki sürüme göre farklar ve korunan dosyalar](protocol-ablation-v1.json).
+Son kontrol: 14 test geçti; bağımlılık kontrolü ve editör tanılamaları temiz.
+
 ## Zamanlama deneyi: 6 Aralık 2026
 
 Eski 10 özellik korunarak beş pencere içi zamanlama özelliği eklendi.

@@ -1,0 +1,70 @@
+{
+  "experiment": "xgb-protocol-v1",
+  "feature_schema": "window-features-v5-protocol",
+  "window_seconds": 60,
+  "minimum_packets": 5,
+  "drop_boundary_windows": true,
+  "captures": {
+    "train": "16-09-23",
+    "validation": "16-09-24",
+    "test": "16-09-25"
+  },
+  "known_classes": [
+    "Samsung SmartCam",
+    "Withings Smart Baby Monitor",
+    "Dropcam",
+    "Amazon Echo",
+    "Netatmo Welcome",
+    "Smart Things",
+    "Belkin Wemo switch",
+    "Belkin wemo motion sensor"
+  ],
+  "unknown_validation_classes": [
+    "HP Printer",
+    "TP-Link Smart plug"
+  ],
+  "unknown_test_classes": [
+    "Netatmo weather station",
+    "Triby Speaker"
+  ],
+  "features": [
+    "packet_count",
+    "captured_bytes",
+    "mean_packet_bytes",
+    "sent_packets",
+    "received_packets",
+    "sent_bytes",
+    "received_bytes",
+    "min_packet_bytes",
+    "max_packet_bytes",
+    "std_packet_bytes",
+    "active_duration_seconds",
+    "min_iat_seconds",
+    "max_iat_seconds",
+    "mean_iat_seconds",
+    "std_iat_seconds",
+    "ipv4_tcp_fraction",
+    "ipv4_udp_fraction",
+    "ipv4_icmp_fraction",
+    "ipv4_other_fraction",
+    "arp_fraction",
+    "ipv6_fraction",
+    "other_l2_fraction"
+  ],
+  "model_type": "xgboost",
+  "xgboost": {
+    "n_estimators": 200,
+    "max_depth": 6,
+    "learning_rate": 0.1,
+    "min_child_weight": 1,
+    "subsample": 1.0,
+    "colsample_bytree": 1.0,
+    "reg_lambda": 1.0,
+    "objective": "multi:softprob",
+    "eval_metric": "mlogloss",
+    "tree_method": "hist",
+    "device": "cpu",
+    "random_state": 42,
+    "n_jobs": 1
+  }
+}

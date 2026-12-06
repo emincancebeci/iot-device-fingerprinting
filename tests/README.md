@@ -22,6 +22,18 @@ Boyut dağılımı için tek paket, iki eşit boyut ve 16/19 baytlık farklı bo
 
 [test_model_helpers.py](test_model_helpers.py), RF'nin metin etiketlerini korumasını ve XGBoost sayısal kodlarının doğru cihaz adlarına dönmesini kontrol eder. Karşılaştırma komutunun farklı veri veya özellik listelerini reddetmesi de sınanır.
 
+[test_timing_features.py](test_timing_features.py), sırasız/eşit ve hassas zaman
+damgalarını, tek paketi, pencere sınırlarını ve bağımsız zamanlama doğrulayıcısının
+NaN/yanlış sayısal değerleri reddini sınar.
+
+[test_protocol_features.py](test_protocol_features.py), elle hesaplanan protokol
+oranlarını, aynı MAC'in çift sayılmamasını, VLAN/LLC-SNAP, IPv4 fragmentleri,
+iç tünel yerine dış protokolün kullanımını ve eksik/geçersiz IPv4 başlıklarını
+kontrol eder. Ham byte okuyucusuyla çapraz kontrol, toplamı değişmeden bozulmuş
+oranların reddi, 22 sütunluk yükleyicide kimlik dışlama ve mevcut çıktıların
+üzerine yazılmadan durma davranışı da sınanır. API/servis kontrolleri yukarıdaki
+gelecek plandır; bu bileşenler henüz uygulanmadı.
+
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```

@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 from timing_features import TIMING_FEATURES
+from protocol_features import PROTOCOL_FEATURES
 
 
 FEATURES = (
@@ -17,6 +18,8 @@ FEATURES = (
 SCHEMAS = {
     "window-features-v3-size": (FEATURES, "features", "window-feature-validation.json"),
     "window-features-v4-timing": (FEATURES + TIMING_FEATURES, "timing-features", "timing-feature-validation.json"),
+    "window-features-v5-protocol": (FEATURES + TIMING_FEATURES + PROTOCOL_FEATURES,
+                                    "protocol-features", "protocol-feature-validation.json"),
 }
 
 

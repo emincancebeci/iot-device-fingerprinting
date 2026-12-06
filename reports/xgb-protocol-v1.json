@@ -1,0 +1,314 @@
+{
+  "experiment": "xgb-protocol-v1",
+  "config": {
+    "experiment": "xgb-protocol-v1",
+    "feature_schema": "window-features-v5-protocol",
+    "window_seconds": 60,
+    "minimum_packets": 5,
+    "drop_boundary_windows": true,
+    "captures": {
+      "train": "16-09-23",
+      "validation": "16-09-24",
+      "test": "16-09-25"
+    },
+    "known_classes": [
+      "Samsung SmartCam",
+      "Withings Smart Baby Monitor",
+      "Dropcam",
+      "Amazon Echo",
+      "Netatmo Welcome",
+      "Smart Things",
+      "Belkin Wemo switch",
+      "Belkin wemo motion sensor"
+    ],
+    "unknown_validation_classes": [
+      "HP Printer",
+      "TP-Link Smart plug"
+    ],
+    "unknown_test_classes": [
+      "Netatmo weather station",
+      "Triby Speaker"
+    ],
+    "features": [
+      "packet_count",
+      "captured_bytes",
+      "mean_packet_bytes",
+      "sent_packets",
+      "received_packets",
+      "sent_bytes",
+      "received_bytes",
+      "min_packet_bytes",
+      "max_packet_bytes",
+      "std_packet_bytes",
+      "active_duration_seconds",
+      "min_iat_seconds",
+      "max_iat_seconds",
+      "mean_iat_seconds",
+      "std_iat_seconds",
+      "ipv4_tcp_fraction",
+      "ipv4_udp_fraction",
+      "ipv4_icmp_fraction",
+      "ipv4_other_fraction",
+      "arp_fraction",
+      "ipv6_fraction",
+      "other_l2_fraction"
+    ],
+    "model_type": "xgboost",
+    "xgboost": {
+      "n_estimators": 200,
+      "max_depth": 6,
+      "learning_rate": 0.1,
+      "min_child_weight": 1,
+      "subsample": 1.0,
+      "colsample_bytree": 1.0,
+      "reg_lambda": 1.0,
+      "objective": "multi:softprob",
+      "eval_metric": "mlogloss",
+      "tree_method": "hist",
+      "device": "cpu",
+      "random_state": 42,
+      "n_jobs": 1
+    }
+  },
+  "config_sha256": "fc306a99fb3d38c68636e37f64d53a4ec0e6fa4051dc6a16461ebe468d82d15e",
+  "python": "3.14.2",
+  "versions": {
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "joblib": "1.6.0",
+    "scapy": "2.8.0",
+    "xgboost": "3.4.1"
+  },
+  "train": {
+    "capture": "16-09-23",
+    "sha256": "5f24fae80cb2850f6728fa4826f04ba73eb9cd999ef3ed923c691d88c89722c3",
+    "rows": 11455,
+    "class_counts": {
+      "Samsung SmartCam": 1438,
+      "Withings Smart Baby Monitor": 1438,
+      "Dropcam": 1438,
+      "Amazon Echo": 1438,
+      "Netatmo Welcome": 1438,
+      "Smart Things": 1438,
+      "Belkin Wemo switch": 1411,
+      "Belkin wemo motion sensor": 1416
+    },
+    "discarded": {
+      "boundary": 16,
+      "outside_known_classes": 9133,
+      "low_packet_count": 48
+    },
+    "first_window_utc": "2016-09-22T14:01:00+00:00",
+    "last_window_utc": "2016-09-23T13:58:00+00:00"
+  },
+  "validation": {
+    "capture": "16-09-24",
+    "sha256": "c611e09bebdfa70a90e8074060e5ea519e8e957c928107a2948ce74bf24f7a21",
+    "rows": 11450,
+    "class_counts": {
+      "Samsung SmartCam": 1438,
+      "Withings Smart Baby Monitor": 1431,
+      "Dropcam": 1432,
+      "Amazon Echo": 1438,
+      "Netatmo Welcome": 1438,
+      "Smart Things": 1438,
+      "Belkin Wemo switch": 1412,
+      "Belkin wemo motion sensor": 1423
+    },
+    "discarded": {
+      "boundary": 16,
+      "low_packet_count": 48,
+      "outside_known_classes": 8031
+    },
+    "first_window_utc": "2016-09-23T14:01:00+00:00",
+    "last_window_utc": "2016-09-24T13:58:00+00:00"
+  },
+  "test_evaluated": false,
+  "validation_accuracy": 0.9123144104803493,
+  "validation_macro_f1": 0.9115043205143817,
+  "majority_reference_macro_f1": 0.027894165114835504,
+  "validation_classification_report": {
+    "Samsung SmartCam": {
+      "precision": 0.9986091794158554,
+      "recall": 0.9986091794158554,
+      "f1-score": 0.9986091794158554,
+      "support": 1438.0
+    },
+    "Withings Smart Baby Monitor": {
+      "precision": 0.9992992291520673,
+      "recall": 0.9965059399021663,
+      "f1-score": 0.9979006298110566,
+      "support": 1431.0
+    },
+    "Dropcam": {
+      "precision": 0.8714637146371463,
+      "recall": 0.9895251396648045,
+      "f1-score": 0.9267495094833225,
+      "support": 1432.0
+    },
+    "Amazon Echo": {
+      "precision": 0.9918166939443536,
+      "recall": 0.8428372739916551,
+      "f1-score": 0.9112781954887218,
+      "support": 1438.0
+    },
+    "Netatmo Welcome": {
+      "precision": 0.9795361527967258,
+      "recall": 0.9986091794158554,
+      "f1-score": 0.9889807162534435,
+      "support": 1438.0
+    },
+    "Smart Things": {
+      "precision": 0.9993006993006993,
+      "recall": 0.9937413073713491,
+      "f1-score": 0.9965132496513249,
+      "support": 1438.0
+    },
+    "Belkin Wemo switch": {
+      "precision": 0.7160493827160493,
+      "recall": 0.7804532577903682,
+      "f1-score": 0.7468654693324297,
+      "support": 1412.0
+    },
+    "Belkin wemo motion sensor": {
+      "precision": 0.7588325652841782,
+      "recall": 0.6943078004216444,
+      "f1-score": 0.725137614678899,
+      "support": 1423.0
+    },
+    "accuracy": 0.9123144104803493,
+    "macro avg": {
+      "precision": 0.9143634521558843,
+      "recall": 0.9118236347467124,
+      "f1-score": 0.9115043205143817,
+      "support": 11450.0
+    },
+    "weighted avg": {
+      "precision": 0.9149880789763779,
+      "recall": 0.9123144104803493,
+      "f1-score": 0.9120615140007897,
+      "support": 11450.0
+    }
+  },
+  "confusion_labels": [
+    "Samsung SmartCam",
+    "Withings Smart Baby Monitor",
+    "Dropcam",
+    "Amazon Echo",
+    "Netatmo Welcome",
+    "Smart Things",
+    "Belkin Wemo switch",
+    "Belkin wemo motion sensor"
+  ],
+  "confusion_matrix": [
+    [
+      1436,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      1426,
+      0,
+      0,
+      2,
+      1,
+      2,
+      0
+    ],
+    [
+      0,
+      1,
+      1417,
+      0,
+      1,
+      0,
+      3,
+      10
+    ],
+    [
+      1,
+      0,
+      206,
+      1212,
+      13,
+      0,
+      1,
+      5
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      1436,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      7,
+      1429,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      3,
+      5,
+      3,
+      0,
+      1102,
+      298
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      4,
+      0,
+      430,
+      988
+    ]
+  ],
+  "prediction_counts": {
+    "Samsung SmartCam": 1438,
+    "Belkin Wemo switch": 1539,
+    "Amazon Echo": 1222,
+    "Withings Smart Baby Monitor": 1427,
+    "Netatmo Welcome": 1466,
+    "Smart Things": 1430,
+    "Dropcam": 1626,
+    "Belkin wemo motion sensor": 1302
+  },
+  "fit_seconds": 2.6269004000000677,
+  "single_window_predict_seconds": 0.00161260000004404,
+  "model_sha256": "f7a276d03021f6556e44b1b6ae4760de1d53cc5eb5f8da15ab516503e49a9f08",
+  "model_reload_verified": true,
+  "native_model": {
+    "sha256": "55c19af0c8c29cbe6873dcef0c90e23f9bea89f7c75c86c7cd75f3b4cc00b78e",
+    "reload_verified": true
+  },
+  "label_encoding": [
+    "Amazon Echo",
+    "Belkin Wemo switch",
+    "Belkin wemo motion sensor",
+    "Dropcam",
+    "Netatmo Welcome",
+    "Samsung SmartCam",
+    "Smart Things",
+    "Withings Smart Baby Monitor"
+  ]
+}

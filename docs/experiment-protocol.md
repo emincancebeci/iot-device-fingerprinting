@@ -44,12 +44,42 @@ Bağımsız doğrulayıcı ham zamanları rasyonel sayılar ve zaman/aralık his
 kontrol eder. Çalıştırıcı, 25 Eylül dosyalarını açmayı engelleyen audit kontrolü içerir.
 
 Çalıştırma: `./.venv/Scripts/python.exe scripts/run-timing-experiment.py`.
-Komut yeni ayar/manifest/özellik çıktıları mevcutsa durur; mevcut sonuçları silmeden
-aynı adlarla tekrar üretim yapılmamalıdır. Model eğitim komutları doğrudan çağrılırsa
+Komut manifest/özellik/model/rapor çıktıları mevcutsa ön kontrolde durur; mevcut sonuçları silmeden
+aynı adlarla tekrar üretim yapılmamalıdır. Depoda kayıtlı ayarlar tasarımla aynıysa
+yeniden yazılmadan kullanılır; farklı ayarlar reddedilir. Model eğitim komutları doğrudan çağrılırsa
 aynı deneyin model/raporunu yeniden yazar. Yeni karşılaştırma kayıtları:
 [ham doğrulama](../reports/timing-feature-validation.json),
 [iki model](../reports/timing-model-comparison.csv),
 [başlangıca göre farklar](../reports/timing-ablation-v1.json).
+
+### Protokol deneyi: rf-protocol-v1 / xgb-protocol-v1 (6 Aralık 2026)
+
+Sonuçlar görülmeden tanımlanan `window-features-v5-protocol`, önceki 15 özelliğe
+yedi oran ekler: `ipv4_tcp_fraction`, `ipv4_udp_fraction`, `ipv4_icmp_fraction`,
+`ipv4_other_fraction`, `arp_fraction`, `ipv6_fraction`, `other_l2_fraction`.
+Her paket tek gruba girer; payda cihazın iki yöndeki benzersiz `packet_count`
+değeridir, oranların toplamı 1'dir. Kaynak/hedef aynı MAC ise bir kez sayılır.
+
+En dış ağ katmanı kullanılır; tünelin içindeki protokol sayılmaz. Ethernet II,
+802.1Q/802.1ad VLAN ve OUI=0 LLC/SNAP sarmalları açılır. IPv4 için sürüm ve
+asgari başlık/uzunluk kontrolünden sonra protokol numarası 6/17/1 sırasıyla
+TCP/UDP/ICMP grubudur; fragmentler de kendi IPv4 başlığındaki numarayla sayılır.
+Diğer geçerli IPv4 protokolleri ayrı gruptadır. ARP ve IPv6, EtherType ile
+tanınır; IPv6 taşıma protokolü bu sürümde ayrıştırılmaz. Diğer/truncated/geçersiz
+IPv4 başlıkları `other_l2_fraction` grubunda kalır. IPv4 sağlama toplamı
+doğrulanmaz; bu özellikler trafik oranıdır, paket geçerlilik kanıtı değildir.
+
+DNS ve hedef çeşitliliği bu turda eklenmez: protokol grubunun etkisi ayrı ölçülür.
+Yalnızca 23/24 Eylül işlenir. Günler, sınıflar, filtreler ve hiperparametreler
+zamanlama deneyiyle aynıdır; ayar araması yapılmaz. 10/15 özellikli CSV, manifest,
+model ve raporlar SHA256 ile korunur; yeni 22 özellikli sürümde seçilen örnekler
+ve ilk 15 sütun birebir aynı olmalıdır. Ham doğrulayıcı, üreticinin Scapy katman
+yorumlamasından bağımsız byte-offset ayrıştırmasıyla bütün oranları kontrol eder.
+
+Çalıştırma: `./.venv/Scripts/python.exe scripts/run-timing-experiment.py --protocols`.
+Komut eski yerel başlangıç/zamanlama verilerini ve modellerini gerektirir;
+bunlar Git'te bulunmaz. Nihai test dosyalarını açmak audit kontrolüyle engellenir.
+Yeni deney çıktıları mevcutsa ön kontrolde durur; mevcut çıktılar silinmemelidir.
 
 İlk deney için yukarıdaki kararlar sabitlendi. Daha geniş veriyle yeni bir deney düzenlenirse yapılandırma yeni bir sürümle kaydedilecek; test başarısına bakarak mevcut ayrım değiştirilmeyecek.
 

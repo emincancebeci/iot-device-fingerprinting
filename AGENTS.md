@@ -26,11 +26,11 @@
 - Python ortamı `.venv/Scripts/python.exe`; paketler `requirements.txt` içinde sabit.
 - Temel test: `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
 - Bağımlılık kontrolü: `.\.venv\Scripts\python.exe -m pip check`
-- Son doğrulamada 10 test geçti. Ham veri, üretilmiş özellikler ve modeller Git dışında; yeni klonda yerel olduklarını varsayma.
+- Son doğrulamada 14 test geçti. Ham veri, üretilmiş özellikler ve modeller Git dışında; yeni klonda yerel olduklarını varsayma.
 - Sayısal özelliklerin kaynağı ve kuralları `docs/PROJECT_STATUS.md` içinde. Kaynak/hedefi aynı paket, toplamda bir; yön sütunlarının ikisinde sayılır.
 - Joblib/UBJ sınıf kodları ile cihaz adlarının eşlemesini koru. Yapılandırmadaki sınıf sırasını doğrudan olasılık sütunu sırası sanma.
 - Git sahiplik farkı varsa projeye özgü `git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje ...` kullanıldı; global ayarı kendiliğinden değiştirme.
 
 ## Devam noktası
 
-6 Aralık 2026 devam talebiyle zamanlama adımı tamamlandı: başlangıç sonuçları korunarak 15 özellikli v4 şeması üretildi ve doğrulandı. Doğrulama Macro-F1 RF %90,72, XGBoost %90,94; nihai test açılmadı. Son kontrolde 10 test geçti. Sonraki açık devam talebinde protokol/DNS/hedef çeşitliliği adımını ele al; ayrıntılar `docs/PROJECT_STATUS.md` içinde. Bu kayıt yeni bir işe kendiliğinden başlama talimatı değildir.
+6 Aralık 2026 devamında zamanlamadan sonra ilk protokol oranları da tamamlandı: önceki sonuçlar korunarak 22 özellikli v5 şeması üretildi ve doğrulandı. Doğrulama Macro-F1 RF %90,95, XGBoost %91,15; zamanlama sürümüne göre artış küçük (+0,2270 / +0,2069 yüzde puanı). RF Dropcam F1'i %98,82 → %94,38 geriledi; nihai model seçilmedi. Nihai test açılmadı. Son kontrolde 14 test geçti. Sonraki açık devam talebinde DNS/hedef çeşitliliği adımını ele al; ayrıntılar `docs/PROJECT_STATUS.md` içinde. Bu kayıt yeni bir işe kendiliğinden başlama talimatı değildir.
