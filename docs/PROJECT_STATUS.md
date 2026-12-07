@@ -7,6 +7,8 @@ doğrulama raporları ve bu devir notu birlikte sürümlenir. Ham veri ve modell
 geliştirmesi `6bda5f4` tabanında ayrı deney olarak yürütüldü; başarı artışı sağlamadı.
 İlk açık-küme eşik deneyi `8cc1ecd` tabanında yapıldı; seçilen RF/eşik geçici
 adaydır, sonraki doğrulama yarısında yanlış ret bütçesi aşıldı.
+`calibration-v1`, `5eb6f6d` tabanında ayrı ağırlıklar ve ham kontrollerle yapıldı;
+toplam RF yanlış ret %4,38 olsa da Echo sınıfı %30,88 ile sınırı hâlâ aşıyor.
 
 Bu belge kullanıcı ve projeyi devralacak agent'lar için hazırlanmıştır. Ölçülmüş sonuçları, mevcut uygulamayı, açık işleri ve devam noktasını bir araya getirir. Yeni çalışma başlatma talimatı değildir.
 
@@ -25,8 +27,9 @@ Depo: https://github.com/emincancebeci/iot-device-fingerprinting
 - 26 özellikli v6 DNS/hedef deneyinde doğrulama Macro-F1 **RF %90,94**, **XGBoost %90,77**. v5'e göre fark −0,0083 / −0,3851 yüzde puanı: **iyileşme yok**. Yeni 40.197 satır bağımsız doğrulandı; eski 22 sütun/örnekler ve önceki bütün deney çıktıları korundu. v6 daha iyi model olarak seçilmedi; en yüksek mevcut doğrulama Macro-F1 hâlâ v5'te.
 - Test rolündeki 25 Eylül dosyası eğitim/değerlendirme komutlarında açılmadı. Dosya daha önce veri envanteri ve özellik üretimi için işlendi; veri setinin hiç görülmediği iddia edilmemelidir.
 - İlk bilinmeyen deneyi `open-set-v1`: ortak 22 özellikli RF ve XGBoost, yalnız HP Printer / TP-Link Smart plug ile karşılaştırıldı. İlk doğrulama yarısında seçilen **RF + 0,56 eşik** geçici aday. Sonraki yarıda bilinmeyen macro recall **%97,24**, precision **%59,35**, F1 **%74,03**; bilinen yanlış ret **%7,20**, seçimdeki %5 bütçesini aştı. Echo yanlış ret %30,74. Nihai karar dondurulmadı; bu bağımsız test değildir.
-- Son kontrolde **24 test geçti**, `pip check` sorun bildirmedi.
-- **Bir sonraki iş:** sonraki-yarı sonuçlarına yeniden eşik uydurmadan, zamansal kayma/sınıf bazlı yanlış ret ve kalibrasyon için ayrı sürümlü deney tasarlamak. 23 Eylül içinde bilinenlere ait ayrı kalibrasyon bölümü gerekebilir; başarı artışı garanti değildir. Nihai test kapalı kalacak; yeni işe kullanıcının devam talebiyle geçilmeli.
+- `calibration-v1`: aynı 22 özellikte 23 Eylül ilk 18 saat fit / son 6 saat bilinen kalibrasyonu yapıldı; ham/temperature kontrolleri karşılaştırıldı. Seçimde **yeni RF + T≈1,203 + eşik 0,50** geçici aday oldu. Sonraki doğrulama yarısında bilinmeyen macro recall **%96,89**, precision **%70,51**, F1 **%81,97**, global yanlış ret **%4,38**; ancak Echo yanlış ret **%30,88**. Sınıf bazlı bütçe başarısız; karar dondurulmadı. Globalde v1'e fark yalnız kalibrasyona bağlanamaz: fit verisi/ret kuralı da değişti.
+- Son kontrolde **30 test geçti**, `pip check` sorun bildirmedi.
+- **Bir sonraki iş:** kalibrasyonla çözülmeyen Echo yanlış retlerini, ham sınıf hatalarını ve ilk/son dönem skor/özellik farklarını hedefli hata analiziyle incelemek. Sonraki yarıya yeniden eşik uydurma, audit'e göre XGB'ye geçme veya iyileşme garantisi verme. Nihai test kapalı kalacak; yeni işe kullanıcının devam talebiyle geçilmeli.
 
 ## 2. Projenin amacı ve anlamı
 
@@ -54,7 +57,7 @@ Hedeflenen kullanıcı akışı:
 | PCAP işleme | Dosyayı cihaz/pencere düzeyinde inceleme | Çalışıyor |
 | Özellik çıkarma | Boyut, yön, zamanlama, protokol, DNS/hedef çeşitliliği | İlk sürümler tamam; IPv4/UDP DNS kapsamlı v6 denendi, toplam skor iyileşmedi |
 | RF ve XGBoost | Aynı deney düzeninde karşılaştırma | İlk doğrulama karşılaştırması tamam |
-| Bilinmeyen cihaz | Güven skoru, eşik, uyarı | İlk maksimum-skor deneyi tamam; RF geçici aday, sonraki-yarı yanlış ret bütçesi aşıldı; API/uyarı akışı yok |
+| Bilinmeyen cihaz | Güven skoru, eşik, uyarı | İlk eşik ve temperature kalibrasyon deneyi tamam; global RF ret sınırı sağlansa da Echo sınıf sınırı aşılır; karar geçici, API/uyarı akışı yok |
 | FastAPI | Yükleme, analiz takibi, cihaz/tahmin/uyarı sorguları | Dizin iskeleti |
 | PostgreSQL | Cihaz, analiz, tahmin ve uyarı kayıtları | Tasarım notları var; uygulanmadı |
 | React/Vite panel | Listeler, filtreler, grafikler | Dizin iskeleti |
@@ -400,18 +403,81 @@ Kanıtlar: [sabit tasarım](../configs/open-set-v1.json),
 Komut: `./.venv/Scripts/python.exe scripts/evaluate-open-set.py`.
 Mevcut çıktı varsa yazmadan durur; aynı adla sonuçlar yeniden üretilmemelidir.
 
-#### Sonraki kalibrasyon/ret deneyi için taslak — henüz çalıştırılmadı
+### Temperature ve sınıf bazlı ret deneyi: calibration-v1 (7 Aralık 2026)
 
-- Önce zamansal ve sınıf bazlı ret sorununu, ayrıca skor dağılımı/kalibrasyonunu
-  ayrı ölçütlerle incele. Kalibrasyonun bilinmeyen tespitini düzelteceğini varsayma.
-- Kalibrasyon eğitimi gerekirse yalnız bilinen 23 Eylül verisi içinde zamansal
-  ayrı fit/kalibrasyon bölümleri tanımla; yeni model/deney adları kullan. Mevcut
-  tam-gün modelleri değiştirme, iki modelde aynı veri/özellik kurallarını koru.
-- Yeni bütçe/kuralı skorları görmeden sabitle; bu turdaki sonraki yarının da
-  geliştirmede görüldüğünü kaydet. Ona tekrar ayarlanmış sonucu bağımsız başarı
-  diye sunma. 25 Eylül ve bilinmeyen test türlerini açma.
-- Eşik/model/kalibrasyon kararı ancak bu sınırlılıklar değerlendirilince
-  dondurulmalı; `open-set-v1` karar JSON'u şimdilik geçici aday olarak kalır.
+v1 sonrası kalibrasyon taslağı bu deneyde uygulandı. Eski tam-gün modelleri
+değiştirilmedi. 22 özellikli 23 Eylül bilinen örnekleri, `2016-09-23T08:00:00+00:00`
+kesiminde **8.596 fit / 2.859 kalibrasyon** örneğine ayrıldı. İki model aynı
+örnekleri ve eski hiperparametreleri kullandı. Kodlayıcı/denge ağırlıkları yalnız
+fit bölümünden öğrenildi; unknown verisi kalibratöre katılmadı.
+
+Bilinen kalibrasyon bölümünde NLL'i küçülten tek temperature öğrenildi:
+RF **1,2029566**, XGB **1,4278714**. Aynı temel model ağırlıklarına sahip ham
+ve kalibre kontroller karşılaştırıldı. Temperature sınıf argmax'ını değiştirmedi;
+Joblib/UBJ yeniden yükleme, sütun-ad eşlemesi ve skorlar doğrulandı. Native UBJ
+yalnız temel sınıflandırıcıdır; temperature ve etiket eşlemesi ayrıca uygulanır.
+
+24 Eylül ilk/son yarı kesimi v1 ile aynıdır: 5.717/5.733 bilinen, 608/613
+bilinmeyen. Sonuçlar görülmeden seçim bölümünde hem global hem her gerçek
+bilinen sınıfta **yanlış ret ≤%5** koşulu sabitlendi. Dört adayda aynı 101 eşik
+tarandı. Yalnız ilk yarının bilinmeyen macro recall, ret sonrası bilinen F1 ve
+global ret ölçütleriyle **RF-temperature, eşik 0,50** seçildi. Seçim global ret
+%1,98, en yüksek sınıf reti %4,53, bilinmeyen macro recall %96,02 idi. Sonraki
+yarıya bakılarak seçim/eşik değiştirilmedi; bu bölüm önceki geliştirmede görüldü.
+
+| Sonraki doğrulama yarısı | RF ham | RF temperature | XGB ham | XGB temperature |
+| --- | ---: | ---: | ---: | ---: |
+| Eşik | 0,50 | 0,50 | 0,53 | 0,51 |
+| Bilinmeyen macro recall | %95,23 | %96,89 | %24,72 | %51,91 |
+| Bilinen global yanlış ret | %3,98 | %4,38 | %0,89 | %0,80 |
+| En yüksek sınıf yanlış ret | %29,49 | **%30,88** | %3,64 | %2,84 |
+| Bilinmeyen precision | %72,02 | %70,51 | %71,67 | %84,62 |
+| Bilinmeyen F1 | %82,21 | %81,97 | %32,53 | %55,48 |
+| Bilinen Macro-F1, ret sonrası | %90,90 | %90,87 | %89,17 | %89,20 |
+| Dokuz çıkışlı sistem Macro-F1 | %89,78 | %89,81 | %80,46 | %83,60 |
+
+**Sorun çözülmedi:** Seçilen RF'de global %5 sağlandı ama Echo **222/719
+(%30,88)** yanlış reddedildi; sınıf bazlı bütçe başarısız. Ham RF'de de Echo
+212/719 (%29,49), yani temperature bunu gidermedi. RF-temperature HP Printer
+recall %99,31, TP-Link Smart plug %94,48. XGB-temperature bu iki türde
+%25,93 / %77,90 yakaladı; daha düşük retli alternatiftir, fakat sonraki-yarı
+sonuçlarına bakılarak RF yerine seçilmedi. Dört aday da geçici geliştirme bulgusudur.
+
+**Kontrollü etki:** Aynı yeni RF ağırlıklarında temperature bilinmeyen macro
+recall'ı artırdı ama global ret de %3,98 → %4,38 arttı ve bilinmeyen F1 biraz
+düştü (%82,21 → %81,97). XGB'de macro recall %24,72 → %51,91 arttı, global ret
+%0,89 → %0,80 oldu. Bunlar kullanılan iki bilinmeyen sınıfla sınırlıdır.
+Eski v1'in %7,20 global retine göre farkın tamamı kalibrasyon etkisi değildir:
+model fit süresi ve sınıf bazlı bütçe de değişmiştir. Eski sonuçlar korunur.
+
+| Bilinen olasılık tanılaması (ham → temperature) | RF | XGB |
+| --- | ---: | ---: |
+| 23 Eylül kalibrasyon NLL | 0,13845 → 0,13608 | 0,14385 → 0,12947 |
+| Sonraki doğrulama yarısı NLL | 0,92102 → 0,79909 | 0,53886 → 0,41109 |
+| Sonraki yarı çok-sınıflı Brier | 0,13994 → 0,13845 | 0,16425 → 0,15260 |
+| Sonraki yarı confidence-ECE (10 kutu) | 0,02963 → 0,02395 | 0,06808 → 0,05215 |
+
+Kalibrasyon bölümünün metrikleri temperature fit içidir; 24 Eylül fit dışı ama
+daha önce geliştirmede görüldüğü için bağımsız test değildir. NLL/Brier/ECE
+iyileşmesi sınıf bazlı düşük ret veya güvenilir bilinmeyen tespiti garantisi
+değildir. Reddedilen bilinenler ve kabul edilen bilinmeyenler ölçütlerde kaldı.
+Nihai model/eşik dondurulmadı, 25 Eylül ve bilinmeyen test türleri açılmadı.
+Önceki model/CSV/ayar/manifest/rapor hash değerleri korundu; 30 test geçti.
+
+Kanıtlar: [tasarım](../configs/calibration-v1.json), [rapor](../reports/calibration-v1.json),
+[seçim eşik eğrileri](../reports/calibration-v1-thresholds.csv),
+[geçici karar](../reports/calibration-v1-decision.json).
+Yerel yeni modeller `models/rf-calibration-v1.joblib`,
+`models/xgb-calibration-v1.joblib`, `models/xgb-calibration-v1.ubj`; Git dışındadır.
+Joblib'in `model` alanı ham temel modeldir; seçilen kararın `method` ve
+`temperature` değerine göre dönüşüm uygulanmalıdır. UBJ tek başına dönüşümü
+ve cihaz adı eşlemesini içermez. Komut:
+`./.venv/Scripts/python.exe scripts/evaluate-calibration.py`.
+
+**Sonraki açık devam noktası:** Echo'nun yüksek yanlış retini ve ham sınıf
+hatalarını skor/özellik düzeyinde incele; calibration-v1 sonuçlarını değiştirme.
+Yeni ayar denenecekse ayrı deney tasarla; bu sonraki yarıya tekrar uydurulmuş
+sonucu bağımsız kanıt diye sunma. Nihai test hâlâ kapalı kalmalı.
 
 ## 8. Nelerde iyi ilerliyoruz?
 
@@ -428,10 +494,10 @@ Mevcut çıktı varsa yazmadan durur; aynı adla sonuçlar yeniden üretilmemeli
 - Pencereler zamansal olarak ilişkili. Binlerce pencere binlerce bağımsız fiziksel deney demek değildir.
 - Doğrulama günü geliştirme için tekrar kullanıldıkça ona uyum riski artar. Bütün denemeler kaydedilmeli; nihai test model/eşik seçiminde kullanılmamalı.
 - Zamanlama, ilk protokol oranları ve dar kapsamlı IPv4 DNS/hedef özellikleri 23/24 Eylül için eklendi. IPv6 tek gruptur; IPv6 hedefleri, TCP/şifreli DNS, mDNS ve sıkıştırılmış sorular ayrıştırılmaz. Eski 10/15/22 özellikli sonuçlar korunuyor; v6 iyileşme sağlamadı.
-- İlk bilinmeyen eşik/yanlış ret ölçümü doğrulamada yapıldı; RF'nin sonraki-yarı ret oranı %7,20 ile seçimdeki %5 bütçesini aştı. Kalibrasyon, bağımsız test ve saha yanlış alarm oranı ölçülmedi; düşük güven güvenilir açık-küme garantisi değildir.
+- İlk eşik ve temperature kalibrasyonu doğrulamada incelendi; yeni seçilen RF global yanlış reti %4,38 olsa da Echo %30,88 ile sınıf bütçesini aştı. Kalibrasyon bu sorunu çözmedi. Bağımsız test ve saha yanlış alarm oranı ölçülmedi; düşük güven güvenilir açık-küme garantisi değildir.
 - API, veri tabanı, arka plan analiz işçisi, panel, token koruması ve Docker Compose henüz çalışır halde değildir.
 - Son rapor, sunum ve demo videosu hazırlanmadı. Mevcut belge, bitirme raporunun yerine geçmez.
-- Yirmi dört test ve ham veri doğrulamaları önemli kontrollerdir; her olası dosya/kenar durumunun hatasız olduğunun garantisi değildir.
+- Otuz test ve ham veri doğrulamaları önemli kontrollerdir; her olası dosya/kenar durumunun hatasız olduğunun garantisi değildir.
 
 ## 10. Kod haritası
 
@@ -451,10 +517,12 @@ Mevcut çıktı varsa yazmadan durur; aynı adla sonuçlar yeniden üretilmemeli
 | [model_helpers.py](../scripts/model_helpers.py) | RF/XGBoost üretimi, sınıf kodlama ve adlara dönüş |
 | [open_set.py](../scripts/open_set.py) | Sınıf-skor eşlemesi, sıkı eşik reddi, bütün örneklerde ölçütler |
 | [evaluate-open-set.py](../scripts/evaluate-open-set.py) | Yalnız doğrulamada kronolojik eşik/model seçimi ve sonraki-yarı kontrolü |
+| [probability_calibration.py](../scripts/probability_calibration.py) | Temperature, bilinen NLL/Brier/ECE ve zamansal bölme |
+| [evaluate-calibration.py](../scripts/evaluate-calibration.py) | Aynı fit ağırlıklarında ham/kalibre kontroller ve sınıf bazlı ret bütçesi |
 | [compare-models.py](../scripts/compare-models.py) | Aynı deney koşullarını doğrulayarak rapor karşılaştırma |
 | [configs/](../configs/) | Dondurulmuş başlangıç deneyleri |
 | [reports/](../reports/) | Küçük envanterler, metrikler, doğrulama kayıtları |
-| [tests/](../tests/) | 24 otomatik test |
+| [tests/](../tests/) | 30 otomatik test |
 | [backend/](../backend/), [frontend/](../frontend/) | Gelecek API/panel için dizin iskeleti |
 | [ml/](../ml/) | Gelecekte ortak paket; şu an gerçek eğitim kodu scripts altında |
 
@@ -514,22 +582,24 @@ git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje status --short
 
 ## 13. Kaldığımız yer ve sonraki oturum
 
-**Şu an durulan nokta:** İlk açık-küme `open-set-v1` tamamlandı. v5 RF + 0,56
-eşik ilk doğrulama yarısında geçici aday seçildi; sonraki yarıda bilinmeyen macro
-recall %97,24 ama bilinen yanlış ret %7,20 ile %5 bütçesini aştı. Echo ret %30,74.
-Sonraki yarı bağımsız test değildir; ona göre eşik yeniden seçilmedi. Kalibrasyon
-henüz denenmedi. Eski sonuçlar korundu; 24 test, `pip check` ve editör kontrolleri
-temiz. Nihai test kapalı, nihai model/eşik dondurulmadı. Sonraki açık devam talebinde
-yukarıdaki ayrı sürümlü kalibrasyon/ret taslağını değerlendir; yeni işe kendiliğinden başlama.
+**Şu an durulan nokta:** `calibration-v1` tamamlandı. Yeni 18 saat fit / 6 saat
+bilinen kalibrasyonlu RF-temperature (T≈1,203, eşik 0,50) ilk doğrulama yarısında
+geçici aday seçildi. Sonraki yarıda bilinmeyen macro recall %96,89, global yanlış
+ret %4,38 ama Echo yanlış ret %30,88; sınıf bütçesi başarısız, nihai karar
+dondurulmadı. Kalibrasyon bilinen skor metriklerini iyileştirdi, Echo sorununu
+çözmedi. Sonraki yarı bağımsız test değildir; seçim/eşik ona göre değiştirilmedi.
+Eski sonuçlar korundu; 30 test, `pip check` ve editör kontrolleri temiz. Nihai
+test kapalı. Sonraki açık devam talebinde Echo hata/ret kümelerini skor ve
+özellik düzeyinde incele; yeni işe kendiliğinden başlama.
 
 Önerilen devam sırası:
 
-1. Depo durumu, yerel veriler ve 24 test kontrol edilir. Bu belge ile deney protokolü okunur.
+1. Depo durumu, yerel veriler ve 30 test kontrol edilir. Bu belge ile deney protokolü okunur.
 2. Tamamlandı: pencere içi zamanlama tanımı; sıralama, tek paket/eşit zaman ve aynı MAC kontrolleri.
 3. Tamamlandı: elle hesaplanabilir örnekler ve ham zaman damgalarından bağımsız kontrol.
 4. Tamamlandı: ayrı v4 şeması, 15 sütunluk izin listesi ve yeni CSV/manifest/ayarlar.
 5. Tamamlandı: RF/XGBoost karşılaştırması; iki modelde de doğrulama Macro-F1 ve Belkin F1 arttı.
-6. İlk protokol/DNS/hedef ve açık-küme eşik deneyi tamamlandı. DNS/hedef toplam skoru artırmadı; RF 0,56 geçici adayın sonraki-yarı yanlış ret bütçesi aşıldı. Ayrı kalibrasyon/ret deneyi tasarlanmalı; test sınıfları eşik seçimine katılmaz.
+6. İlk protokol/DNS/hedef, açık-küme ve kalibrasyon deneyleri tamamlandı. Kalibrasyonlu RF'nin global reti %4,38 olsa da Echo %30,88; hedefli hata analizi gerekiyor. Test sınıfları eşik/model seçimine katılmaz; nihai karar henüz dondurulmadı.
 7. Model/özellik/karar paketi ortak modüle taşınıp API, PostgreSQL, işçi ve panel geliştirilir. Kullanıcı yüklemesi eğitim değil, kayıtlı modelle analiz yapmalıdır.
 8. Seçimler dondurulunca nihai test ve bilinmeyen test sınıfları değerlendirilir; ardından Docker, teslim raporu ve sunum tamamlanır.
 

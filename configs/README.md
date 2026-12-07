@@ -27,3 +27,12 @@ ve eşitlik kuralları önceden sabittir. Sonraki yarıda tekrar seçim yapılma
 HP Printer / TP-Link Smart plug dışındaki bilinmeyenler kullanılmaz. Bu ayrı
 deney mevcut model ağırlıklarını değiştirmez; ilk geçici karar nihai test için
 dondurulmuş paket değildir. Kalibrasyon yoktur; skor doğruluk olasılığı sayılmaz.
+
+[calibration-v1.json](calibration-v1.json), 23 Eylül içinde ilk 18 saat fit / son
+6 saat bilinen temperature kalibrasyonunu tanımlar. İki modelde ham ve kalibre
+kontroller aynı yeni ağırlıkları kullanır; eski tam-gün modelleri değişmez.
+22 özellik, sınıflar ve ana hiperparametreler korunur. Seçim bölümünde global ve
+her gerçek bilinen sınıfın yanlış ret bütçesi %5'tir. 24 Eylül sonraki-yarı
+sonuçlarıyla seçim/eşik değiştirilmez; bu bölüm bağımsız test değildir.
+Native UBJ yalnız temel modeli içerir; temperature ve cihaz adları için ayrıca
+Joblib/karar JSON'u gerekir. Yeni karar da geçicidir; nihai test kapalı kalır.

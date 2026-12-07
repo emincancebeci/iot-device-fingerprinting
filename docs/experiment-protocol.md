@@ -179,6 +179,63 @@ Eski bütün model/CSV/ayar/rapor/manifestler hash ile korunur. Karar ilk adayd�
 nihai test için dondurulmuş model/eşik paketi olarak sunulmaz. Bu turda
 kalibrasyon denenmez; ölçülen sınırlara göre sonraki ayrı deney değerlendirilebilir.
 
+### Kalibrasyon ve sınıf bazlı ret: calibration-v1 (7 Aralık 2026)
+
+[calibration-v1.json](../configs/calibration-v1.json) bu deneyin sonuçları
+görülmeden sabitlendi. Amaç, v1'deki yanlış-ret sorununu incelemektir;
+kalibrasyonun bilinmeyen tespitini iyileştireceği varsayılmaz. Özellikler aynı
+22 sayısal sütundur; yeni özellik şeması üretilmez. Eski v5/tam-gün modelleri
+ve `open-set-v1` çıktıları değiştirilmez. Yeni ağırlık/rapor adları kullanılır.
+
+Her iki modelde 23 Eylül'ün bilinen örnekleri aynı filtrelerle yüklenir.
+`2016-09-23T08:00:00+00:00` öncesi (kaydın ilk 18 saati) model fit'i,
+sonrası (son 6 saat) yalnız bilinen kalibrasyon bölümüdür. Etiket kodlayıcısı
+ve dengeli ağırlıklar yalnız fit bölümünden öğrenilir. İki bölümde de sekiz
+bilinen sınıfın desteği zorunludur. Dosya sınırı/minimum paket kuralları aynıdır.
+Zaman yalnız bölümleme metaverisidir; modele girmez. Bilinmeyenler ve 24 Eylül
+kalibratör fit'ine katılmaz. RF/XGB hiperparametreleri kaynak v5 ile aynıdır.
+
+Model başına tek bir pozitif temperature, kalibrasyon bölümünün çok sınıflı
+NLL'ini küçültmek için `log(T) ∈ [-3, 3]` sınırında öğrenilir. Dönüşüm
+`softmax(log(clip(p, 1e-12, 1)) / T)` biçimindedir; T=1 ham olasılıkları aynen
+korur. Optimizasyon ham NLL'i iyileştirmezse T=1 kullanılır. Dönüşüm argmax
+sınıfını değiştirmemelidir; bu gerçek tahminlerde kontrol edilir. Sınıf sırası
+model/kodlayıcıdan alınır. Bilinen kalibrasyon ve doğrulama bölümlerinde NLL,
+çok-sınıflı Brier (sınıf kare hatalarının toplamının örnek ortalaması) ve
+10 eşit genişlikli kutulu confidence-ECE raporlanır. Bu metrikler bilinmeyen
+tespiti veya başka ağlara kalibrasyon garantisi değildir.
+
+Dört aday RF-ham, RF-temperature, XGB-ham, XGB-temperature'dır. Bir ailedeki
+ham/kalibre kontroller **aynı yeni model ağırlıklarını** kullanır; böylece
+kalibrasyon etkisi fit verisi farkından ayrılır. Karşılaştırmanın v1'e göre
+model fit süresi ve ret kuralı değişmiştir; v1'e farkın tamamı kalibrasyona
+atfedilemez. Kalibrasyon bölümündeki ölçüler fit içi, 24 Eylül ölçüleri fit dışıdır.
+
+24 Eylül seçim/kontrol kesimi v1 ile aynı `2016-09-24T02:00:00+00:00` noktasıdır.
+Eşik grid'i 0–1, adım 0,01; ret kuralı sıkı `<` karşılaştırmasıdır. Bu turda
+seçim bölümünde hem global hem **her gerçek bilinen sınıfta yanlış ret ≤%5**
+zorunludur. Bu deneysel bütçe v1 sınıf bulgularından sonra belirlenmiştir;
+doğrulanmış saha/SLA hedefi değildir. Kural bütün dört adaya aynen uygulanır.
+Sınır seçim bölümündedir; sonraki yarıda sağlanacağı garanti değildir.
+
+Uygun eşiklerde bilinmeyen HP Printer / TP-Link Smart plug recall ortalaması
+en yükseğe çıkarılır; eşitse düşük eşik seçilir. Model/yöntem yine yalnız seçim
+bölümünün bilinmeyen macro recall, ret sonrası bilinen Macro-F1, düşük global
+yanlış ret, sonra listelenen aday sırasıyla seçilir. Sonraki yarıya bakılmadan
+seçim yapılır; bu yarıda tekrar ayar yapılmaz. Bütün bilinen/bilinmeyenler
+ölçütlerde kalır. Global ve sınıf bazlı ret, bilinmeyen precision/recall/F1,
+sistem matrisi ve bilinen ret öncesi/sonrası Macro-F1 raporlanır.
+
+Sonraki yarı v1 ve daha eski geliştirmede görüldü; bütün v2/doğrulama ölçümleri
+geliştirme bulgusudur, bağımsız nihai test değildir. Bilinmeyen test sınıfları
+ve 25 Eylül açılmaz; dosya erişim engeli etkindir. Karar geçicidir, nihai test
+için dondurulmaz. Native XGBoost UBJ yalnız temel sınıflandırıcıyı içerir;
+etiket eşlemesi ve temperature dönüşümü ayrıca bundle/karar JSON'undan alınmalıdır.
+
+Komut: `./.venv/Scripts/python.exe scripts/evaluate-calibration.py`.
+İki yeni Joblib, bir XGBoost UBJ, ayrı rapor/karar/eşik CSV'si üretir. Çıktılardan
+biri mevcutsa yazmadan durur. Önceki model/CSV/ayar/manifest/raporlar hash ile korunur.
+
 İlk deney için yukarıdaki kararlar sabitlendi. Daha geniş veriyle yeni bir deney düzenlenirse yapılandırma yeni bir sürümle kaydedilecek; test başarısına bakarak mevcut ayrım değiştirilmeyecek.
 
 ## Bilinen sınıflar

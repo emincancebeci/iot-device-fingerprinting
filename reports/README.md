@@ -1,5 +1,51 @@
 # Deney çıktıları
 
+## Temperature ve sınıf bazlı ret: 7 Aralık 2026
+
+`calibration-v1` eski sonuçları koruyarak yeni iki model eğitti: 23 Eylül ilk
+18 saat 8.596 fit örneği, son 6 saat 2.859 bilinen kalibrasyon örneğidir.
+Özellikler aynı 22 sütun, hiperparametreler eski v5 ile aynıdır. Kodlayıcı/denge
+ağırlıkları yalnız fit bölümünden, temperature yalnız bilinen kalibrasyon
+NLL'inden öğrenildi. RF T=1,2029566, XGB T=1,4278714. Aile içindeki ham/kalibre
+kontroller aynı temel ağırlıkları kullanır; kalibrasyon sınıf argmax'ını değiştirmez.
+
+Seçim/kontrol kesimi öncekiyle aynıdır; yalnız ilk doğrulama yarısında global
+ve her gerçek bilinen sınıfta yanlış ret ≤%5 koşuluyla seçim yapılır.
+Seçilen geçici aday **RF-temperature, eşik 0,50**: ilk yarı global ret %1,98,
+en yüksek sınıf reti %4,53, bilinmeyen macro recall %96,02. Sonraki yarıya
+bakılarak seçim/eşik değiştirilmedi.
+
+| Sonraki doğrulama yarısı | RF ham | RF temperature | XGB ham | XGB temperature |
+| --- | ---: | ---: | ---: | ---: |
+| Eşik | 0,50 | 0,50 | 0,53 | 0,51 |
+| Bilinmeyen macro recall | %95,23 | %96,89 | %24,72 | %51,91 |
+| Bilinen global yanlış ret | %3,98 | %4,38 | %0,89 | %0,80 |
+| En yüksek sınıf yanlış ret | %29,49 | **%30,88** | %3,64 | %2,84 |
+| Bilinmeyen precision | %72,02 | %70,51 | %71,67 | %84,62 |
+| Bilinmeyen F1 | %82,21 | %81,97 | %32,53 | %55,48 |
+| Dokuz çıkışlı sistem Macro-F1 | %89,78 | %89,81 | %80,46 | %83,60 |
+
+**Echo sorunu sürüyor:** Seçilen RF'de 222/719 (%30,88), ham RF'de 212/719
+(%29,49) Echo penceresi yanlış reddedildi. Global %5 sağlansa da sınıf bütçesi
+sağlanmadı; karar dondurulmadı. RF-temperature HP Printer / TP-Link Smart plug
+recall %99,31 / %94,48; XGB-temperature %25,93 / %77,90. XGB'nin düşük retli
+sonraki-yarı sonuçlarına bakılıp RF yerine geçilmedi.
+
+Bilinen NLL/Brier/ECE temperature ile iyileşti. Sonraki-yarı NLL RF
+0,92102 → 0,79909, XGB 0,53886 → 0,41109. Bu, güvenilir bilinmeyen tespiti veya
+her sınıfta düşük ret garantisi değildir. Aynı yeni RF ağırlıklarında kalibrasyon
+bilinmeyen macro recall'ı artırırken global reti de artırdı, F1 biraz düştü.
+Eski `open-set-v1` ile farkın tamamı kalibrasyona atfedilemez: fit verisi ve ret
+kuralı da değişti. Sonraki yarı daha önce geliştirmede görüldü; bağımsız/nihai
+test değildir. Test günü/sınıfları açılmadı, eski çıktılar hash ile korundu.
+
+Kanıtlar: [sabit tasarım](../configs/calibration-v1.json), [rapor](calibration-v1.json),
+[seçim eğrileri](calibration-v1-thresholds.csv), [geçici karar](calibration-v1-decision.json),
+[tam kapsam ve metrik tanımları](../docs/experiment-protocol.md).
+Joblib/UBJ yeniden yükleme ve sınıf eşlemesi doğrulandı. UBJ ham temel modeldir;
+temperature ve etiket eşlemesi ayrıca uygulanır. 30 test, bağımlılık ve editör
+kontrolleri başarılı. Sonraki açık devam noktası hedefli Echo hata/ret analizidir.
+
 ## İlk açık-küme eşik karşılaştırması: 7 Aralık 2026
 
 `open-set-v1` ortak 22 özellikli RF/XGB modellerini yeniden eğitmeden karşılaştırır.

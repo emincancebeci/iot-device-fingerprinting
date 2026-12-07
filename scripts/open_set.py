@@ -5,7 +5,7 @@ from sklearn.metrics import classification_report, confusion_matrix, f1_score
 UNKNOWN_LABEL = "__unknown__"
 
 
-def class_scores(model, matrix, encoder, expected_labels):
+def class_probabilities(model, matrix, encoder, expected_labels):
     classes = np.asarray(model.classes_)
     if encoder is not None:
         codes = classes.astype(int)
@@ -19,7 +19,12 @@ def class_scores(model, matrix, encoder, expected_labels):
         (probabilities < 0).any() or (probabilities > 1).any()
     ) or not np.allclose(probabilities.sum(axis=1), 1, rtol=0, atol=1e-6):
         raise ValueError("Invalid class probabilities")
-    return classes[probabilities.argmax(axis=1)], probabilities.max(axis=1), classes.tolist()
+    return probabilities, classes.tolist()
+
+
+def class_scores(model, matrix, encoder, expected_labels):
+    probabilities, classes = class_probabilities(model, matrix, encoder, expected_labels)
+    return np.asarray(classes)[probabilities.argmax(axis=1)], probabilities.max(axis=1), classes
 
 
 def checked_scores(values):
@@ -51,11 +56,21 @@ def rejection_metrics(known_scores, unknown_scores, unknown_labels, threshold):
             "unknown_false_accept_rate": false_negative / len(unknown), "unknown_by_class": by_class}
 
 
-def select_threshold(known_scores, unknown_scores, unknown_labels, thresholds, maximum_false_reject_rate):
+def select_threshold(known_scores, unknown_scores, unknown_labels, thresholds, maximum_false_reject_rate,
+                     *, known_labels=None, maximum_class_false_reject_rate=None):
     if not 0 <= maximum_false_reject_rate <= 1:
         raise ValueError("Invalid known false-rejection limit")
     curve = [rejection_metrics(known_scores, unknown_scores, unknown_labels, float(value)) for value in thresholds]
+    if maximum_class_false_reject_rate is not None:
+        labels = np.asarray(known_labels)
+        if labels.shape != np.asarray(known_scores).shape or not 0 <= maximum_class_false_reject_rate <= 1:
+            raise ValueError("Invalid known labels or classwise false-rejection limit")
+        for row in curve:
+            row["maximum_known_class_false_reject_rate"] = max(
+                float((np.asarray(known_scores)[labels == label] < row["threshold"]).mean()) for label in np.unique(labels))
     feasible = [row for row in curve if row["known_false_reject_rate"] <= maximum_false_reject_rate]
+    if maximum_class_false_reject_rate is not None:
+        feasible = [row for row in feasible if row["maximum_known_class_false_reject_rate"] <= maximum_class_false_reject_rate]
     if not feasible:
         raise ValueError("No threshold satisfies the known false-rejection limit")
     return max(feasible, key=lambda row: (row["unknown_macro_recall"], -row["threshold"])), curve

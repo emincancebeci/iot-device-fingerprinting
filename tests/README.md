@@ -49,6 +49,13 @@ matrisinde kaldığı kontrol edilir. Bilinmeyen doğrulama grubunun yalnızca
 validation rolünde yüklenebilmesi, test sınıf/gün grubunun reddi, metaverinin
 model matrisine girmemesi ve mevcut sonuçların korunması da sınanır.
 
+[test_probability_calibration.py](test_probability_calibration.py), T=1'de
+kimliği, elle hesaplanabilen T=2 dönüşümünü, sınıf argmax'ının korunmasını,
+NLL/Brier/ECE formüllerini ve bilinen etiketli likelihood fit'ini sınar. Sınıf
+sırası, geçersiz skor/T, kronolojik kesim sınırı ve sınıf desteği kontrol edilir.
+Global bütçenin bir sınıfın tamamen reddedilmesini gizleyebileceği örnekle sınıf
+bazlı bütçe doğrulanır; mevcut modelin üzerine yazılmadan durma da sınanır.
+
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```

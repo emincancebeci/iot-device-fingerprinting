@@ -1,0 +1,14 @@
+{
+  "experiment": "calibration-v1",
+  "sources": ["configs/rf-protocol-v1.json", "configs/xgb-protocol-v1.json"],
+  "feature_schema": "window-features-v5-protocol",
+  "fit_calibration_cutoff_utc": "2016-09-23T08:00:00+00:00",
+  "selection_cutoff_utc": "2016-09-24T02:00:00+00:00",
+  "methods": ["raw", "temperature"],
+  "temperature_fit": "known_training_tail_multiclass_nll_log_temperature_bounds_minus3_plus3",
+  "threshold_grid_denominator": 100,
+  "maximum_selection_known_false_reject_rate": 0.05,
+  "maximum_selection_class_false_reject_rate": 0.05,
+  "selection_objective": "unknown_macro_recall_then_known_post_rejection_macro_f1_then_lowest_known_false_reject_rate_then_candidate_order",
+  "test_evaluated": false
+}
