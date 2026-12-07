@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 from timing_features import TIMING_FEATURES
 from protocol_features import PROTOCOL_FEATURES
+from dns_target_features import DNS_TARGET_FEATURES
 
 
 FEATURES = (
@@ -20,6 +21,8 @@ SCHEMAS = {
     "window-features-v4-timing": (FEATURES + TIMING_FEATURES, "timing-features", "timing-feature-validation.json"),
     "window-features-v5-protocol": (FEATURES + TIMING_FEATURES + PROTOCOL_FEATURES,
                                     "protocol-features", "protocol-feature-validation.json"),
+    "window-features-v6-dns-target": (FEATURES + TIMING_FEATURES + PROTOCOL_FEATURES + DNS_TARGET_FEATURES,
+                                      "dns-target-features", "dns-target-feature-validation.json"),
 }
 
 

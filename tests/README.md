@@ -34,6 +34,13 @@ oranların reddi, 22 sütunluk yükleyicide kimlik dışlama ve mevcut çıktıl
 üzerine yazılmadan durma davranışı da sınanır. API/servis kontrolleri yukarıdaki
 gelecek plandır; bu bileşenler henüz uygulanmadı.
 
+[test_dns_target_features.py](test_dns_target_features.py), elle hesaplanan
+hedef/port/sorgu/ad sayılarını, gelen-giden ayrımını, aynı MAC'i, pencere sınırını,
+tekrarlı ve farklı harf büyüklüğündeki adları ve çok sorulu paketleri kontrol eder.
+IPv4 fragment/truncated başlık, VLAN/LLC-SNAP, kapsam dışı IPv6/TCP DNS/mDNS,
+eksik/sıkıştırılmış DNS soruları, hatalı CSV sayıları, 26 sütunluk kimliksiz
+yükleyici ve çıktı/test erişim korumaları da sınanır.
+
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```

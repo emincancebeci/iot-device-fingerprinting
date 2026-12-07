@@ -26,11 +26,11 @@
 - Python ortamı `.venv/Scripts/python.exe`; paketler `requirements.txt` içinde sabit.
 - Temel test: `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
 - Bağımlılık kontrolü: `.\.venv\Scripts\python.exe -m pip check`
-- Son doğrulamada 14 test geçti. Ham veri, üretilmiş özellikler ve modeller Git dışında; yeni klonda yerel olduklarını varsayma.
+- Son doğrulamada 19 test geçti. Ham veri, üretilmiş özellikler ve modeller Git dışında; yeni klonda yerel olduklarını varsayma.
 - Sayısal özelliklerin kaynağı ve kuralları `docs/PROJECT_STATUS.md` içinde. Kaynak/hedefi aynı paket, toplamda bir; yön sütunlarının ikisinde sayılır.
 - Joblib/UBJ sınıf kodları ile cihaz adlarının eşlemesini koru. Yapılandırmadaki sınıf sırasını doğrudan olasılık sütunu sırası sanma.
 - Git sahiplik farkı varsa projeye özgü `git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje ...` kullanıldı; global ayarı kendiliğinden değiştirme.
 
 ## Devam noktası
 
-6 Aralık 2026 devamında zamanlamadan sonra ilk protokol oranları da tamamlandı: önceki sonuçlar korunarak 22 özellikli v5 şeması üretildi ve doğrulandı. Doğrulama Macro-F1 RF %90,95, XGBoost %91,15; zamanlama sürümüne göre artış küçük (+0,2270 / +0,2069 yüzde puanı). RF Dropcam F1'i %98,82 → %94,38 geriledi; nihai model seçilmedi. Nihai test açılmadı. Son kontrolde 14 test geçti. Sonraki açık devam talebinde DNS/hedef çeşitliliği adımını ele al; ayrıntılar `docs/PROJECT_STATUS.md` içinde. Bu kayıt yeni bir işe kendiliğinden başlama talimatı değildir.
+7 Aralık 2026 DNS/hedef ilk sürümü tamamlandı: 26 özellikli v6 şeması üretildi ve doğrulandı. Doğrulama Macro-F1 RF %90,94, XGBoost %90,77; önceki 22 özellikli v5'e (%90,95 / %91,15) göre toplam başarı artmadı. v6 ayrı deney olarak saklandı, eski bütün sonuçlar korundu; nihai model seçilmedi. Nihai test açılmadı. Son kontrolde 19 test geçti. Sonraki açık devam talebinde doğrulama raporlarından aday özellik/model paketini belirleyip yalnızca bilinmeyen doğrulama sınıflarıyla güven eşiği ve gerekiyorsa kalibrasyon deneyini tasarla; test sınıflarıyla eşik seçme. Ayrıntılar `docs/PROJECT_STATUS.md` içinde. Bu kayıt yeni bir işe kendiliğinden başlama talimatı değildir.

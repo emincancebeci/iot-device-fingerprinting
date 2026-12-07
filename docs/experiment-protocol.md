@@ -81,6 +81,49 @@ Komut eski yerel başlangıç/zamanlama verilerini ve modellerini gerektirir;
 bunlar Git'te bulunmaz. Nihai test dosyalarını açmak audit kontrolüyle engellenir.
 Yeni deney çıktıları mevcutsa ön kontrolde durur; mevcut çıktılar silinmemelidir.
 
+### DNS/hedef deneyi: rf-dns-target-v1 / xgb-dns-target-v1 (7 Aralık 2026)
+
+Sonuçlar görülmeden tanımlanan `window-features-v6-dns-target`, önceki 22
+özelliğe dört tamsayı ekler: `outbound_unique_ipv4_destinations`,
+`outbound_unique_transport_ports`, `outbound_dns_query_packets`,
+`outbound_unique_dns_names`. Yalnızca cihaz MAC'i kaynak olan trafik kullanılır.
+Kaynak/hedef MAC aynıysa bir kez sayılır; her pencerenin kümeleri yeniden başlar.
+Gelen trafik bu dört sütuna katkı yapmaz. Trafik yoksa değerler sıfırdır.
+
+- Hedef IPv4 sayısı, en dış geçerli asgari IPv4 başlığının hedef adreslerinin
+  çeşitliliğidir; broadcast/multicast dahil. Bu, fiziksel cihaz/sunucu sayısı
+  değildir. Fragment veya payload eksik olsa da tam IPv4 başlığı varsa sayılır.
+- Port çeşitliliği, parçalanmamış ve belirtilen IPv4 uzunluğu tamamen yakalanmış
+  paketlerdeki geçerli asgari TCP/UDP başlığından `(protokol, hedef port)` kümesidir.
+  TCP/443 ve UDP/443 iki farklı öğedir. Eksik TCP başlığı/UDP uzunluğu reddedilir.
+- DNS sorgu paketi: yukarıdaki koşulları sağlayan UDP hedef portu 53, DNS
+  `qr=0`, `opcode=0`, `tc=0`, en az bir tam soru. Soru bölümü sıkıştırılmamış
+  ve kanonik label kodlamasında olmalıdır (label ≤63, tam ad ≤255 bayt).
+  Eksik/geçersiz soru, compression pointer ve label içinde literal nokta içeren
+  adlar bu ilk sürümde sayılmaz. Yanıtlar ve boş soru bölümü sayılmaz.
+- Farklı DNS adları, kabul edilen sorguların soru adları küçük harfe çevrilip
+  sondaki nokta kaldırılarak pencere içinde sayılır. Aynı adın farklı qtype'ları
+  tek addır; bir pakette birden fazla soru olabilir. Kök adı tek boş ad olarak
+  sayılır. Paketin diğer DNS bölümleri için tam doğruluk/geçerlilik iddiası yoktur.
+
+IPv6 hedef/portları, TCP DNS, fragment/akış yeniden birleştirmesi, mDNS/5353,
+DoT/DoH kapsam dışıdır. IPv6 yalnızca önceki protokol oranında kalır.
+Sıfır, bütün DNS/iletişim etkinliğinin yokluğunu kanıtlamaz. IP, port ve DNS
+adı değerleri CSV/model girdisine yazılmaz; yalnızca sayılar kullanılır.
+Checksum doğrulaması yapılmaz. Ethernet/VLAN/LLC-SNAP kapsamı öncekiyle aynıdır.
+
+23/24 Eylül, bilinen sınıflar, minimum paket/sınır filtreleri ve model
+hiperparametreleri aynıdır. Ayar araması yapılmaz. Önceki 10/15/22 özellikli
+ayar/CSV/manifest/model/rapor SHA256 değerleri korunur. İlk 22 sütun ve seçilen
+örnekler aynı olmalıdır. Bağımsız doğrulayıcı ham byte-offset ayrıştırması ve
+ayrı kümelerle bütün yeni sayıları, ayrıca eski özellikleri tekrar kontrol eder.
+Test erişimi audit kontrolüyle engellenir; bilinmeyen eşik seçimi yapılmaz.
+
+Çalıştırma: `./.venv/Scripts/python.exe scripts/run-timing-experiment.py --dns-targets`.
+Önceki yerel veri/modeller gerekir. Yeni çıktılar varsa komut yazmadan durur;
+mevcut sonuçlar silinmemelidir. DNS sorguları ile hedef/port çeşitliliği birlikte
+eklenmiştir; bu çalışma dört sütunun tek tek nedensel etkisini ayırmaz.
+
 İlk deney için yukarıdaki kararlar sabitlendi. Daha geniş veriyle yeni bir deney düzenlenirse yapılandırma yeni bir sürümle kaydedilecek; test başarısına bakarak mevcut ayrım değiştirilmeyecek.
 
 ## Bilinen sınıflar

@@ -1,0 +1,24 @@
+[
+  {
+    "capture": "16-09-23",
+    "raw_packets": 947072,
+    "labelled_macs": 22,
+    "feature_schema": "window-features-v6-dns-target",
+    "feature_rows": 20652,
+    "features_sha256": "bd4a8730d8b9580a9a14997cf937600a43e8dd43f5524cbaed854707802d3487",
+    "checks": "raw-header counts/bytes in both directions, size histograms for min/max/population std, means, labels, UTC alignment, uniqueness, inventory coverage and direction totals; independent rational timestamp/gap histograms for all timing columns; independent raw Ethernet/VLAN/LLC-SNAP/IPv4 protocol counts and fraction normalization; independent outbound IPv4 destinations, TCP/UDP port sets, complete uncompressed UDP/53 query questions",
+    "raw_sha256": "486cd3c0df1b3ff0a0cec366237a55c2385b8e2e58260b2b82c2d2ca89205cb8",
+    "baseline_columns_identical": true
+  },
+  {
+    "capture": "16-09-24",
+    "raw_packets": 799235,
+    "labelled_macs": 18,
+    "feature_schema": "window-features-v6-dns-target",
+    "feature_rows": 19545,
+    "features_sha256": "afcdaddb7262feaa9a5c145490830ab1b28ec2badf008e8265688ad8abc3c51c",
+    "checks": "raw-header counts/bytes in both directions, size histograms for min/max/population std, means, labels, UTC alignment, uniqueness, inventory coverage and direction totals; independent rational timestamp/gap histograms for all timing columns; independent raw Ethernet/VLAN/LLC-SNAP/IPv4 protocol counts and fraction normalization; independent outbound IPv4 destinations, TCP/UDP port sets, complete uncompressed UDP/53 query questions",
+    "raw_sha256": "9c765415d4fd4782294a86837398f8834cc0f3e7aac4b999e8823534dc9013d4",
+    "baseline_columns_identical": true
+  }
+]

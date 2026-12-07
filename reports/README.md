@@ -1,5 +1,42 @@
 # Deney çıktıları
 
+## İlk DNS/hedef çeşitliliği: 7 Aralık 2026
+
+26 özellikli `window-features-v6-dns-target`, önceki 22 sütuna giden IPv4 hedef
+sayısı, TCP/UDP hedef port çeşitliliği, kabul edilen UDP/53 sorgu paketi sayısı
+ve farklı soru adı sayısı ekler. Ham kimlikler model girdisi değildir. IPv6,
+TCP/şifreli DNS, mDNS ve sıkıştırılmış sorular ilk kapsamın dışındadır;
+kesin kurallar [deney protokolünde](../docs/experiment-protocol.md).
+
+| Doğrulama F1 | RF protokol | RF DNS/hedef | XGB protokol | XGB DNS/hedef |
+| --- | ---: | ---: | ---: | ---: |
+| Macro-F1 | %90,95 | %90,94 | %91,15 | %90,77 |
+| Dropcam | %94,38 | %96,60 | %92,67 | %92,71 |
+| Amazon Echo | %90,73 | %91,26 | %91,13 | %89,41 |
+| Netatmo Welcome | %97,35 | %96,27 | %98,90 | %97,72 |
+| Belkin Wemo switch | %74,23 | %73,85 | %74,69 | %74,37 |
+| Belkin wemo motion sensor | %71,59 | %70,08 | %72,51 | %72,79 |
+
+**Toplam skor iyileşmedi:** Macro-F1 farkı RF −0,0083, XGB −0,3851 yüzde puanı.
+RF'de Echo → Dropcam hataları 156 → 87 azaldı; başka sınıflardaki düşüşler
+kazanımı dengeledi. XGB'de Echo → Dropcam 206 olarak kaldı. Bu dört sütunun
+tek tek nedensel etkisi ayrıştırılmadı. Sonuçlara göre ayar/altküme araması
+yapılmadı. v6 deney olarak korunur, v5 referansı değiştirilmedi; nihai model
+veya eşik seçilmedi. Küçük farklardan istatistiksel üstünlük sonucu çıkarılmadı.
+
+Aynı 11.455 eğitim / 11.450 doğrulama örneği, günler, sınıflar, filtreler ve
+hiperparametrelerle çalışıldı. 40.197 satır bağımsız ham paket/soru/küme hesabıyla
+doğrulandı; eski 22 sütun/satır sırası ve seçilen örnekler aynı. Önceki 10/15/22
+özellikli CSV/ayar/manifest/model/rapor SHA256 değerleri değişmedi. Joblib/UBJ
+yeniden yükleme ve sınıf eşlemesi doğrulandı. Test erişimi engellendi;
+bilinmeyen tespiti veya nihai test sonucu hesaplanmadı.
+
+Kanıtlar: [ham doğrulama](dns-target-feature-validation.json),
+[RF](rf-dns-target-v1.json), [XGBoost](xgb-dns-target-v1.json),
+[iki model CSV](dns-target-model-comparison.csv),
+[bütün sınıflarda farklar ve korunan dosyalar](dns-target-ablation-v1.json).
+Son kontrol: 19 test geçti; bağımlılık ve editör kontrolleri temiz.
+
 ## İlk protokol oranları: 6 Aralık 2026
 
 22 özellikli `window-features-v5-protocol` şeması önceki 15 özelliğe yedi oran

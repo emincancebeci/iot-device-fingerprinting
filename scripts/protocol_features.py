@@ -8,17 +8,22 @@ PROTOCOL_FEATURES = (
 )
 
 
-def protocol_bucket(ethernet):
+def outer_network(ethernet):
     payload = ethernet.payload
     if isinstance(ethernet, Dot3):
         if not (isinstance(payload, LLC) and (payload.dsap, payload.ssap, payload.ctrl) == (170, 170, 3)
                 and isinstance(payload.payload, SNAP) and payload.payload.OUI == 0):
-            return "other_l2_fraction"
+            return None, None
         kind, payload = payload.payload.code, payload.payload.payload
     else:
         kind = ethernet.type
     while isinstance(payload, (Dot1Q, Dot1AD)):
         kind, payload = payload.type, payload.payload
+    return kind, payload
+
+
+def protocol_bucket(ethernet):
+    kind, payload = outer_network(ethernet)
     if kind == 0x0806:
         return "arp_fraction"
     if kind == 0x86DD:

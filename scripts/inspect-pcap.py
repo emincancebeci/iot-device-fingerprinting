@@ -12,6 +12,7 @@ from scapy.layers.l2 import Dot3, Ether
 from scapy.utils import PcapReader
 from timing_features import TIMING_FEATURES, timing_statistics
 from protocol_features import PROTOCOL_FEATURES, protocol_bucket
+from dns_target_features import DNS_TARGET_FEATURES, TargetWindow, outbound_observation
 
 
 def load_labels(path):
@@ -52,6 +53,7 @@ def main():
     parser.add_argument("--features-csv", type=Path, help="Export labelled device/window features")
     parser.add_argument("--timing", action="store_true", help="Add v4 within-window timing features")
     parser.add_argument("--protocols", action="store_true", help="Add v5 protocol fractions (requires --timing)")
+    parser.add_argument("--dns-targets", action="store_true", help="Add v6 outbound DNS/target counts (requires --protocols)")
     parser.add_argument("--window-seconds", type=int, default=60)
     parser.add_argument("--device-list", type=Path, default=(
         Path(__file__).resolve().parents[1] / "data/metadata/List_Of_Devices.txt"
@@ -72,6 +74,8 @@ def main():
         parser.error("Feature export requires --all to avoid sample-limited windows")
     if args.protocols and not (args.timing and args.features_csv):
         parser.error("--protocols requires --timing and --features-csv")
+    if args.dns_targets and not args.protocols:
+        parser.error("--dns-targets requires --protocols")
 
     sent = Counter()
     received = Counter()
@@ -83,6 +87,7 @@ def main():
     size_stats = {}
     timestamps = defaultdict(list)
     protocols = defaultdict(Counter)
+    targets = defaultdict(TargetWindow)
     packets = 0
     without_ethernet = 0
     try:
@@ -99,6 +104,8 @@ def main():
                 received[ethernet.dst] += 1
                 window = int(packet.time // args.window_seconds)
                 bucket = protocol_bucket(ethernet) if args.protocols else None
+                if args.dns_targets and ethernet.src in labels:
+                    targets[ethernet.src, window].add(outbound_observation(ethernet))
                 for address in {ethernet.src, ethernet.dst}:
                     first_seen[address] = min(first_seen.get(address, packet.time), packet.time)
                     last_seen[address] = max(last_seen.get(address, packet.time), packet.time)
@@ -171,7 +178,8 @@ def main():
                     "sent_packets", "received_packets", "sent_bytes", "received_bytes",
                     "min_packet_bytes", "max_packet_bytes", "std_packet_bytes",
                 ] + (list(TIMING_FEATURES) if args.timing else [])
-                  + (list(PROTOCOL_FEATURES) if args.protocols else []))
+                  + (list(PROTOCOL_FEATURES) if args.protocols else [])
+                  + (list(DNS_TARGET_FEATURES) if args.dns_targets else []))
                 for address in sorted(window_bytes):
                     for window, size in sorted(window_bytes[address].items()):
                         count = windows[address][window]
@@ -183,7 +191,8 @@ def main():
                                          *directions[address, window], smallest, largest, deviation,
                                          *(timing_statistics(timestamps[address, window]) if args.timing else []),
                                          *([protocols[address, window][field] / count for field in PROTOCOL_FEATURES]
-                                           if args.protocols else [])])
+                                           if args.protocols else []),
+                                         *(targets[address, window].values() if args.dns_targets else [])])
         except OSError as error:
             parser.error(f"Cannot write features: {error}")
         print(f"Features saved: {args.features_csv}")

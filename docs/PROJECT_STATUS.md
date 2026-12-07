@@ -1,9 +1,10 @@
 # IoT cihaz tanıma: proje ve ilerleme dosyası
 
-**Durum tarihi:** 6 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü:** `aa2aa66`.
+**Durum tarihi:** 7 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü:** `aa2aa66`.
 Zamanlama geliştirmesi `5334b33` tabanı üzerinde yapıldı; kod, deney ayarları,
 doğrulama raporları ve bu devir notu birlikte sürümlenir. Ham veri ve modeller Git dışındadır.
-Protokol geliştirmesi `46a8729` tabanı üzerinde yapıldı; bu turda DNS/hedef çeşitliliği eklenmedi.
+6 Aralık protokol geliştirmesi `46a8729` tabanında yapıldı. 7 Aralık DNS/hedef
+geliştirmesi `6bda5f4` tabanında ayrı deney olarak yürütüldü; başarı artışı sağlamadı.
 
 Bu belge kullanıcı ve projeyi devralacak agent'lar için hazırlanmıştır. Ölçülmüş sonuçları, mevcut uygulamayı, açık işleri ve devam noktasını bir araya getirir. Yeni çalışma başlatma talimatı değildir.
 
@@ -19,10 +20,11 @@ Depo: https://github.com/emincancebeci/iot-device-fingerprinting
 - Başlangıç doğrulama Macro-F1: **RF %89,56**, **XGBoost %89,60**. Beş zamanlama özelliği eklenen yeni deneyde **RF %90,72**, **XGBoost %90,94**. Nihai test sonucu değildir.
 - Yeni 15 özellikli şemanın 23/24 Eylül'deki **40.197 satırı** ham veriden bağımsız doğrulandı; eski sütunlar ve seçilen örnekler aynı. Başlangıç dosyaları korunuyor.
 - Protokol oranları eklenen 22 özellikli v5 deneyinde doğrulama Macro-F1 **RF %90,95**, **XGBoost %91,15**. Aynı 40.197 satır bağımsız doğrulandı; ilk 15 sütun ve seçilen örnekler aynı. Artış küçük; RF Dropcam F1'i %98,82 → %94,38 geriledi. Eski 10/15 özellikli sonuçlar korundu.
+- 26 özellikli v6 DNS/hedef deneyinde doğrulama Macro-F1 **RF %90,94**, **XGBoost %90,77**. v5'e göre fark −0,0083 / −0,3851 yüzde puanı: **iyileşme yok**. Yeni 40.197 satır bağımsız doğrulandı; eski 22 sütun/örnekler ve önceki bütün deney çıktıları korundu. v6 daha iyi model olarak seçilmedi; en yüksek mevcut doğrulama Macro-F1 hâlâ v5'te.
 - Test rolündeki 25 Eylül dosyası eğitim/değerlendirme komutlarında açılmadı. Dosya daha önce veri envanteri ve özellik üretimi için işlendi; veri setinin hiç görülmediği iddia edilmemelidir.
 - Bilinmeyen doğrulama ve test sınıfları ayrıldı, ancak bilinmeyen cihaz eşiği veya başarısı henüz hesaplanmadı.
-- Son kontrolde **14 test geçti**, `pip check` sorun bildirmedi.
-- **Bir sonraki iş:** DNS/hedef çeşitliliği özelliklerini ayrı deneyde ele almak; henüz başlanmadı. Yeni işe kullanıcının devam talebiyle geçilmeli.
+- Son kontrolde **19 test geçti**, `pip check` sorun bildirmedi.
+- **Bir sonraki iş:** doğrulama raporlarından aday özellik/model paketini belirleyip yalnızca bilinmeyen doğrulama sınıflarıyla güven eşiği ve gerekirse kalibrasyon deneyini tasarlamak. Nihai test kapalı kalacak; yeni işe kullanıcının devam talebiyle geçilmeli.
 
 ## 2. Projenin amacı ve anlamı
 
@@ -48,7 +50,7 @@ Hedeflenen kullanıcı akışı:
 | Bileşen | Beklenen davranış | Mevcut durum |
 | --- | --- | --- |
 | PCAP işleme | Dosyayı cihaz/pencere düzeyinde inceleme | Çalışıyor |
-| Özellik çıkarma | Boyut, yön, zamanlama, protokol, DNS/hedef çeşitliliği | Boyut, yön, zamanlama ve ilk protokol oranları tamam; DNS/hedef çeşitliliği bekliyor |
+| Özellik çıkarma | Boyut, yön, zamanlama, protokol, DNS/hedef çeşitliliği | İlk sürümler tamam; IPv4/UDP DNS kapsamlı v6 denendi, toplam skor iyileşmedi |
 | RF ve XGBoost | Aynı deney düzeninde karşılaştırma | İlk doğrulama karşılaştırması tamam |
 | Bilinmeyen cihaz | Güven skoru, eşik, uyarı | Sınıflar ayrıldı; yöntem/deney bekliyor |
 | FastAPI | Yükleme, analiz takibi, cihaz/tahmin/uyarı sorguları | Dizin iskeleti |
@@ -132,9 +134,31 @@ fragmentlerde de IPv4 başlığı kullanılır. İç tünel protokolü sayılmaz
 ilk sürümde tek gruptur; taşıma katmanı ayrıştırılmaz. Diğer L2 ve başlığı
 eksik/geçersiz IPv4 paketleri diğer gruba girer. ARP/IPv6, EtherType ile tanınır.
 Bu kontroller checksum/geçerlilik denetimi değildir. DNS ve hedef çeşitliliği
-henüz eklenmedi. Ayrıntılı tanım [deney protokolünde](experiment-protocol.md).
+bu 22 sütunlu sürüme dahil değildir. Ayrıntılı tanım [deney protokolünde](experiment-protocol.md).
 Yeni yerel CSV adları `16-09-23-protocol-features.csv` ve
 `16-09-24-protocol-features.csv`; önceki tabloların üzerine yazılmaz.
+
+`window-features-v6-dns-target` önceki 22 sütuna dört tamsayı ekler:
+
+| Yeni özellik | Pencere içi tanım |
+| --- | --- |
+| outbound_unique_ipv4_destinations | Giden trafikte en dış IPv4 hedef adreslerinin sayısı |
+| outbound_unique_transport_ports | Tam, parçalanmamış giden IPv4 TCP/UDP paketlerinde farklı (protokol, hedef port) sayısı |
+| outbound_dns_query_packets | UDP hedef portu 53'te kabul edilen DNS sorgu paketlerinin sayısı |
+| outbound_unique_dns_names | Bu sorgularda farklı soru adı sayısı; küçük harf, son nokta hariç |
+
+MAC kaynakta olmalıdır; gelen trafik eklenmez. Aynı MAC kaynak/hedefteyse tek
+katkı yapar. Kümeler her pencerede sıfırlanır. IP/port/DNS adı değerleri değil
+yalnızca sayıları dışa aktarılır. Yeni CSV'ler `16-09-23-dns-target-features.csv`
+ve `16-09-24-dns-target-features.csv` adlarını kullanır.
+
+İlk DNS kapsamı IPv4, tam UDP/53, `qr=0`, `opcode=0`, `tc=0` ve en az bir
+tam, sıkıştırılmamış/kanonik sorudur. Bir paketin çok sorusu olabilir; yinelenen
+ad ve farklı qtype'lar tek ad sayılır. Kök soru adı tek boş addır. Fragment,
+IPv6, TCP DNS, mDNS, DoT/DoH ve sıkıştırılmış sorular kapsam dışıdır. Hedef IP
+sayısı fragment/tam başlıklı eksik payload için de hesaplanır; port/sorgu
+için tüm IPv4 datagramı yakalanmış olmalıdır. Sıfır, tüm DNS etkinliğinin
+yokluğunu kanıtlamaz. Tam kabul kuralları [deney protokolünde](experiment-protocol.md).
 
 - Baytlar yalnızca payload veya wire length değildir; dosyada gerçekten yakalanan Ethernet çerçevesinin uzunluğudur.
 - Pencereler Unix zamanına hizalı, başlangıç dahil ve bitiş hariçtir. 60. saniye sonraki pencereye girer.
@@ -264,6 +288,47 @@ Ayarlar: [RF](../configs/rf-protocol-v1.json), [XGBoost](../configs/xgb-protocol
 Yerel modeller `models/rf-protocol-v1.joblib`, `models/xgb-protocol-v1.joblib`,
 `models/xgb-protocol-v1.ubj` dosyalarıdır; Git dışında tutulur.
 
+### DNS/hedef çeşitliliği deneyi (7 Aralık 2026)
+
+| Doğrulama ölçütü | RF: protokol → DNS/hedef | XGBoost: protokol → DNS/hedef |
+| --- | ---: | ---: |
+| Macro-F1 | %90,95 → %90,94 | %91,15 → %90,77 |
+| Macro-F1 farkı (yüzde puanı) | −0,0083 | −0,3851 |
+| Dropcam F1 | %94,38 → %96,60 | %92,67 → %92,71 |
+| Amazon Echo F1 | %90,73 → %91,26 | %91,13 → %89,41 |
+| Netatmo Welcome F1 | %97,35 → %96,27 | %98,90 → %97,72 |
+| Belkin Wemo switch F1 | %74,23 → %73,85 | %74,69 → %74,37 |
+| Belkin wemo motion sensor F1 | %71,59 → %70,08 | %72,51 → %72,79 |
+
+Yeni dört sütun toplam skoru iyileştirmedi; RF farkı çok küçükken XGBoost geriledi.
+RF Echo → Dropcam hataları 156 → 87 azaldı, ancak diğer sınıflardaki gerilemeler
+bu kazanımı dengeledi. XGBoost'ta Echo → Dropcam 206 olarak kaldı. Tek tek
+sütunların etkisi ayrıştırılmadı; gerilemenin hangi özelliğe bağlı olduğu kesin
+olarak söylenemez. Bu sonuçlara göre ayar veya yeni özellik altkümesi denenmedi.
+v6 ayrı deney olarak saklanıyor; önceki v5 referansı korunuyor. Nihai model
+seçilmedi, bilinmeyen güven eşiği veya nihai test sonucu hesaplanmadı.
+
+Aynı 11.455 eğitim / 11.450 doğrulama örneği, sınıflar, günler, filtreler ve
+hiperparametreler kullanıldı. İlk 22 sütun, satır sırası, seçilen anahtar/etiketler
+ve eski özellik matrisi birebir kontrol edildi. 23/24 Eylül'deki 40.197 satırın
+tamamı bağımsız ham byte-offset/soru/küme hesabından geçti. Önceki 10/15/22
+özellikli CSV/ayar/manifest/model/rapor SHA256 değerleri değişmedi. Yeni Joblib/UBJ
+yeniden yükleme ve sınıf eşlemesi kontrolleri başarılı. Test erişimi engellendi.
+
+23 Eylül'ün tüm etiketli 20.652 satırında yeni sütunlar sıfırdan farklı veri
+taşıyor: hedef IP 19.652, port 18.165, DNS sorgusu ve adları 2.190 pencerede
+pozitif. Bu bütün etiketli cihazların kontrolüdür, yalnızca seçilen sekiz sınıfın
+başarı metriği değildir. Veri tek ağdan olduğu için çeşitlilik sayılarının başka
+ağlara genellenmesi kanıtlanmadı; DNS kapsam dışı durumlarında sıfır gözlem olabilir.
+
+Kanıtlar: [ham doğrulama](../reports/dns-target-feature-validation.json),
+[RF](../reports/rf-dns-target-v1.json), [XGBoost](../reports/xgb-dns-target-v1.json),
+[iki model CSV](../reports/dns-target-model-comparison.csv),
+[v5'e göre bütün sınıf farkları ve korunan dosyalar](../reports/dns-target-ablation-v1.json).
+Ayarlar: [RF](../configs/rf-dns-target-v1.json), [XGBoost](../configs/xgb-dns-target-v1.json).
+Yerel modeller `models/rf-dns-target-v1.joblib`, `models/xgb-dns-target-v1.joblib`,
+`models/xgb-dns-target-v1.ubj`; Git dışında tutulur.
+
 ## 8. Nelerde iyi ilerliyoruz?
 
 1. **Çalışan uçtan uca ML başlangıcı var:** gerçek PCAP → cihaz/pencere → özellik → eğitim → doğrulama → kaydedilmiş model.
@@ -278,11 +343,11 @@ Yerel modeller `models/rf-protocol-v1.joblib`, `models/xgb-protocol-v1.joblib`,
 - Bir ağdan yalnızca üç ardışık kayıt kullanılıyor. Çoğu cihaz/model sınıfında tek fiziksel örnek var; başka örneklere/ağlara genelleme kanıtlanmadı.
 - Pencereler zamansal olarak ilişkili. Binlerce pencere binlerce bağımsız fiziksel deney demek değildir.
 - Doğrulama günü geliştirme için tekrar kullanıldıkça ona uyum riski artar. Bütün denemeler kaydedilmeli; nihai test model/eşik seçiminde kullanılmamalı.
-- Zamanlama ve ilk protokol oranları 23/24 Eylül için eklendi; DNS ve hedef çeşitliliği özellikleri henüz yok. IPv6 tek gruptur; tüm taşıma protokollerinin ayrımı yapılmaz. Başlangıç 10 ve zamanlama 15 özellikli sürümler korunuyor.
+- Zamanlama, ilk protokol oranları ve dar kapsamlı IPv4 DNS/hedef özellikleri 23/24 Eylül için eklendi. IPv6 tek gruptur; IPv6 hedefleri, TCP/şifreli DNS, mDNS ve sıkıştırılmış sorular ayrıştırılmaz. Eski 10/15/22 özellikli sonuçlar korunuyor; v6 iyileşme sağlamadı.
 - Bilinmeyen cihaz eşiği, olasılık kalibrasyonu ve gerçek yanlış alarm oranı henüz ölçülmedi. Düşük güven tek başına güvenilir açık küme tanıma garantisi değildir.
 - API, veri tabanı, arka plan analiz işçisi, panel, token koruması ve Docker Compose henüz çalışır halde değildir.
 - Son rapor, sunum ve demo videosu hazırlanmadı. Mevcut belge, bitirme raporunun yerine geçmez.
-- On dört test ve ham veri doğrulamaları önemli kontrollerdir; her olası dosya/kenar durumunun hatasız olduğunun garantisi değildir.
+- On dokuz test ve ham veri doğrulamaları önemli kontrollerdir; her olası dosya/kenar durumunun hatasız olduğunun garantisi değildir.
 
 ## 10. Kod haritası
 
@@ -292,16 +357,18 @@ Yerel modeller `models/rf-protocol-v1.joblib`, `models/xgb-protocol-v1.joblib`,
 | [validate-features.py](../scripts/validate-features.py) | Ham başlıklardan bağımsız özellik kontrolü |
 | [download-unsw.ps1](../scripts/download-unsw.ps1) | Veri indirme, boyut ve yerel SHA256 kaydı |
 | [compare-captures.py](../scripts/compare-captures.py) | Günler arası cihaz/pencere yoğunluğu |
-| [training_data.py](../scripts/training_data.py) | Şema başına sabit 10/15/22 özellik, SHA256 kontrolü, sınıf/filtre/zaman ayrımı |
+| [training_data.py](../scripts/training_data.py) | Şema başına sabit 10/15/22/26 özellik, SHA256 kontrolü, sınıf/filtre/zaman ayrımı |
 | [timing_features.py](../scripts/timing_features.py) | Pencere içi sıralı zaman farkı istatistikleri |
 | [protocol_features.py](../scripts/protocol_features.py) | En dış protokol grubunun cihaz/pencere içi oranları |
-| [run-timing-experiment.py](../scripts/run-timing-experiment.py) | Test erişimini engelleyerek ayrı üretim/doğrulama/eğitim/karşılaştırma; `--protocols` ile v5 |
+| [dns_target_features.py](../scripts/dns_target_features.py) | Giden IPv4 hedef/port çeşitliliği, DNS sorgu/ad sayıları |
+| [raw_dns_targets.py](../scripts/raw_dns_targets.py) | Bağımsız ham byte-offset DNS/hedef okuyucusu |
+| [run-timing-experiment.py](../scripts/run-timing-experiment.py) | Test erişimini engelleyerek ayrı üretim/doğrulama/eğitim/karşılaştırma; `--protocols` v5, `--dns-targets` v6 |
 | [train-baseline.py](../scripts/train-baseline.py) | Eğitim, doğrulama, referans, model ve rapor kaydı |
 | [model_helpers.py](../scripts/model_helpers.py) | RF/XGBoost üretimi, sınıf kodlama ve adlara dönüş |
 | [compare-models.py](../scripts/compare-models.py) | Aynı deney koşullarını doğrulayarak rapor karşılaştırma |
 | [configs/](../configs/) | Dondurulmuş başlangıç deneyleri |
 | [reports/](../reports/) | Küçük envanterler, metrikler, doğrulama kayıtları |
-| [tests/](../tests/) | 14 otomatik test |
+| [tests/](../tests/) | 19 otomatik test |
 | [backend/](../backend/), [frontend/](../frontend/) | Gelecek API/panel için dizin iskeleti |
 | [ml/](../ml/) | Gelecekte ortak paket; şu an gerçek eğitim kodu scripts altında |
 
@@ -361,21 +428,22 @@ git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje status --short
 
 ## 13. Kaldığımız yer ve sonraki oturum
 
-**Şu an durulan nokta:** İlk protokol oranları adımı tamamlandı. 22 özellikli RF/XGBoost
-doğrulama karşılaştırması ve bağımsız ham veri kontrolleri başarılı; 14 test geçti,
+**Şu an durulan nokta:** DNS/hedef çeşitliliği ilk sürümü tamamlandı. 26 özellikli RF/XGBoost
+doğrulama karşılaştırması ve bağımsız ham veri kontrolleri başarılı; 19 test geçti,
 `pip check` ve editör tanılamaları sorun bildirmedi. Eski sonuçlar korunuyor.
-Nihai test kapalı. Sonraki ayrı adım DNS/hedef çeşitliliğidir. Toplamdaki küçük
-artışa rağmen RF Dropcam ve bazı diğer sınıflar geriledi; eski sonuçlar saklandı,
-nihai model seçilmedi.
+Nihai test kapalı. v6 toplam skoru iyileştirmedi; v5 referansı ve bütün eski
+sonuçlar korundu. Sonraki açık devam talebinde doğrulama raporlarından aday
+özellik/model paketi belirlenip yalnızca bilinmeyen doğrulama sınıflarıyla
+güven eşiği/kalibrasyon deneyi tasarlanmalı. Nihai model/eşik henüz seçilmedi.
 
 Önerilen devam sırası:
 
-1. Depo durumu, yerel veriler ve 14 test kontrol edilir. Bu belge ile deney protokolü okunur.
+1. Depo durumu, yerel veriler ve 19 test kontrol edilir. Bu belge ile deney protokolü okunur.
 2. Tamamlandı: pencere içi zamanlama tanımı; sıralama, tek paket/eşit zaman ve aynı MAC kontrolleri.
 3. Tamamlandı: elle hesaplanabilir örnekler ve ham zaman damgalarından bağımsız kontrol.
 4. Tamamlandı: ayrı v4 şeması, 15 sütunluk izin listesi ve yeni CSV/manifest/ayarlar.
 5. Tamamlandı: RF/XGBoost karşılaştırması; iki modelde de doğrulama Macro-F1 ve Belkin F1 arttı.
-6. İlk protokol oranları tamamlandı. Sonraki aşamalarda DNS/hedef çeşitliliği, ardından bilinmeyen doğrulama sınıflarıyla güven eşiği ve gerekli kalibrasyon ele alınır.
+6. İlk protokol ve DNS/hedef deneyleri tamamlandı; DNS/hedef toplam skoru artırmadı. Sonraki aşamada aday paket belirlenip bilinmeyen doğrulama sınıflarıyla güven eşiği ve gerekli kalibrasyon ele alınır. Test sınıfları eşik seçimine katılmaz.
 7. Model/özellik/karar paketi ortak modüle taşınıp API, PostgreSQL, işçi ve panel geliştirilir. Kullanıcı yüklemesi eğitim değil, kayıtlı modelle analiz yapmalıdır.
 8. Seçimler dondurulunca nihai test ve bilinmeyen test sınıfları değerlendirilir; ardından Docker, teslim raporu ve sunum tamamlanır.
 

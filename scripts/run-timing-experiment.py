@@ -19,15 +19,22 @@ def digest(path):
 
 def main():
     parser = argparse.ArgumentParser(description="Run an additive feature experiment without opening final test files")
-    parser.add_argument("--protocols", action="store_true", help="Compare v5 protocols against the preserved v4 timing run")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--protocols", action="store_true", help="Compare v5 protocols against the preserved v4 timing run")
+    mode.add_argument("--dns-targets", action="store_true", help="Compare v6 DNS/targets against the preserved v5 protocol run")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
-    family = "protocol" if args.protocols else "timing"
-    schema = "window-features-v5-protocol" if args.protocols else "window-features-v4-timing"
+    family = "dns-target" if args.dns_targets else ("protocol" if args.protocols else "timing")
+    schema = {"timing": "window-features-v4-timing", "protocol": "window-features-v5-protocol",
+              "dns-target": "window-features-v6-dns-target"}[family]
     fields, suffix, manifest_name = SCHEMAS[schema]
     previous_suffix = "timing-features" if args.protocols else "features"
     sources = ("rf-timing-v1.json", "xgb-timing-v1.json") if args.protocols else ("baseline.json", "xgboost-baseline.json")
     references = ("rf-timing-v1", "xgb-timing-v1") if args.protocols else ("rf-baseline-v1", "xgb-baseline-v1")
+    if args.dns_targets:
+        previous_suffix = "protocol-features"
+        sources = ("rf-protocol-v1.json", "xgb-protocol-v1.json")
+        references = ("rf-protocol-v1", "xgb-protocol-v1")
     destinations = [root / "reports" / manifest_name, root / f"reports/{family}-model-comparison.csv",
                     root / f"reports/{family}-ablation-v1.json"]
     destinations += [root / f"data/processed/{capture}-{suffix}.csv" for capture in ("16-09-23", "16-09-24")]
@@ -51,13 +58,14 @@ def main():
         "data/processed/16-09-23-features.csv", "data/processed/16-09-24-features.csv",
         "models/rf-baseline-v1.joblib", "models/xgb-baseline-v1.joblib", "models/xgb-baseline-v1.ubj",
     )]
-    if args.protocols:
+    previous_families = ("timing", "protocol") if args.dns_targets else (("timing",) if args.protocols else ())
+    for previous in previous_families:
         protected += [root / name for name in (
-            "configs/rf-timing-v1.json", "configs/xgb-timing-v1.json", "reports/timing-feature-validation.json",
-            "reports/rf-timing-v1.json", "reports/xgb-timing-v1.json", "reports/timing-model-comparison.csv",
-            "reports/timing-ablation-v1.json", "data/processed/16-09-23-timing-features.csv",
-            "data/processed/16-09-24-timing-features.csv", "models/rf-timing-v1.joblib",
-            "models/xgb-timing-v1.joblib", "models/xgb-timing-v1.ubj",
+            f"configs/rf-{previous}-v1.json", f"configs/xgb-{previous}-v1.json", f"reports/{previous}-feature-validation.json",
+            f"reports/rf-{previous}-v1.json", f"reports/xgb-{previous}-v1.json", f"reports/{previous}-model-comparison.csv",
+            f"reports/{previous}-ablation-v1.json", f"data/processed/16-09-23-{previous}-features.csv",
+            f"data/processed/16-09-24-{previous}-features.csv", f"models/rf-{previous}-v1.joblib",
+            f"models/xgb-{previous}-v1.joblib", f"models/xgb-{previous}-v1.ubj",
         )]
     before = {str(path.relative_to(root)): digest(path) for path in protected}
     configurations = []
@@ -80,8 +88,10 @@ def main():
         if output.exists():
             raise FileExistsError(output)
         sys.argv = ["inspect-pcap.py", str(raw), "--all", "--timing", "--features-csv", str(output)]
-        if args.protocols:
+        if args.protocols or args.dns_targets:
             sys.argv.append("--protocols")
+        if args.dns_targets:
+            sys.argv.append("--dns-targets")
         print(f"Extracting {capture} {family} features...", flush=True)
         with contextlib.redirect_stdout(io.StringIO()):
             runpy.run_path(str(root / "scripts/inspect-pcap.py"), run_name="__main__")

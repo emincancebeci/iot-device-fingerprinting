@@ -11,6 +11,8 @@ from pathlib import Path
 from scapy.utils import RawPcapReader
 from timing_features import TIMING_FEATURES
 from protocol_features import PROTOCOL_FEATURES
+from dns_target_features import DNS_TARGET_FEATURES
+from raw_dns_targets import raw_outbound_observation
 
 
 def raw_protocol_bucket(data):
@@ -46,6 +48,7 @@ def validate(capture, features, inventory):
     size_statistics = {}
     timing_actual = {}
     protocol_actual = {}
+    target_actual = {}
     with features.open(encoding="utf-8", newline="") as source:
         rows = csv.DictReader(source)
         timing = set(TIMING_FEATURES).issubset(rows.fieldnames)
@@ -54,6 +57,9 @@ def validate(capture, features, inventory):
         protocols = set(PROTOCOL_FEATURES).issubset(rows.fieldnames)
         if (set(PROTOCOL_FEATURES) & set(rows.fieldnames) and not protocols) or (protocols and not timing):
             raise ValueError("Incomplete protocol schema")
+        dns_targets = set(DNS_TARGET_FEATURES).issubset(rows.fieldnames)
+        if (set(DNS_TARGET_FEATURES) & set(rows.fieldnames) and not dns_targets) or (dns_targets and not protocols):
+            raise ValueError("Incomplete DNS/target schema")
         for row in rows:
             mac = row["mac"]
             width = int(row["window_seconds"])
@@ -91,11 +97,17 @@ def validate(capture, features, inventory):
                 if not all(math.isfinite(value) and 0 <= value <= 1 for value in values) or not math.isclose(math.fsum(values), 1, abs_tol=1e-12):
                     raise ValueError("Protocol fractions must be finite, in [0, 1], and sum to one")
                 protocol_actual[key] = values
+            if dns_targets:
+                values = [int(row[field]) for field in DNS_TARGET_FEATURES]
+                if any(value < 0 for value in values) or any(value > directional[0] for value in values[:3]):
+                    raise ValueError("Invalid outbound DNS/target counts")
+                target_actual[key] = values
 
     expected = defaultdict(lambda: [0, 0, 0, 0, 0, 0])
     histograms = defaultdict(Counter)
     timestamp_counts = defaultdict(Counter)
     protocol_counts = defaultdict(Counter)
+    target_expected = defaultdict(lambda: [set(), set(), 0, set()])
     packets = 0
     with RawPcapReader(str(capture)) as reader:
         for data, metadata in reader:
@@ -105,6 +117,7 @@ def validate(capture, features, inventory):
                 raise ValueError("Validation expects complete Ethernet headers")
             destination, source = data[:6].hex(":"), data[6:12].hex(":")
             bucket = raw_protocol_bucket(data) if protocols else None
+            observation = raw_outbound_observation(data) if dns_targets and source in devices else None
             for mac in {destination, source} & devices.keys():
                 width = int(devices[mac]["window_seconds"])
                 if hasattr(metadata, "sec"):
@@ -124,11 +137,25 @@ def validate(capture, features, inventory):
                 if mac == source:
                     expected[mac, window][2] += 1
                     expected[mac, window][4] += len(data)
+                    if observation is not None:
+                        destination_ip, port, names = observation
+                        state = target_expected[mac, window]
+                        if destination_ip is not None:
+                            state[0].add(destination_ip)
+                        if port is not None:
+                            state[1].add(port)
+                        if names is not None:
+                            state[2] += 1
+                            state[3].update(names)
                 if mac == destination:
                     expected[mac, window][3] += 1
                     expected[mac, window][5] += len(data)
     if actual != dict(expected):
         raise ValueError("Features differ from raw packet/window aggregation")
+    for key, values in target_actual.items():
+        ips, ports, queries, names = target_expected[key]
+        if values != [len(ips), len(ports), queries, len(names)]:
+            raise ValueError("DNS/target counts differ from independent raw headers/questions")
     for key, counts in protocol_counts.items():
         if not all(math.isclose(value, counts[field] / expected[key][0], rel_tol=0, abs_tol=1e-12)
                    for field, value in zip(PROTOCOL_FEATURES, protocol_actual[key])):
@@ -164,12 +191,14 @@ def validate(capture, features, inventory):
         if sent != int(row["sent"]) or received != int(row["received"]):
             raise ValueError("Direction totals differ from inventory")
     return {"capture": capture.stem, "raw_packets": packets, "labelled_macs": len(devices),
-            "feature_schema": "window-features-v5-protocol" if protocols else (
-                "window-features-v4-timing" if timing else "window-features-v3-size"),
+            "feature_schema": "window-features-v6-dns-target" if dns_targets else (
+                "window-features-v5-protocol" if protocols else (
+                    "window-features-v4-timing" if timing else "window-features-v3-size")),
             "feature_rows": len(actual), "features_sha256": hashlib.sha256(features.read_bytes()).hexdigest(),
             "checks": "raw-header counts/bytes in both directions, size histograms for min/max/population std, means, labels, UTC alignment, uniqueness, inventory coverage and direction totals" +
                       ("; independent rational timestamp/gap histograms for all timing columns" if timing else "") +
-                      ("; independent raw Ethernet/VLAN/LLC-SNAP/IPv4 protocol counts and fraction normalization" if protocols else "")}
+                      ("; independent raw Ethernet/VLAN/LLC-SNAP/IPv4 protocol counts and fraction normalization" if protocols else "") +
+                      ("; independent outbound IPv4 destinations, TCP/UDP port sets, complete uncompressed UDP/53 query questions" if dns_targets else "")}
 
 
 if __name__ == "__main__":
