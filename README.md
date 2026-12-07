@@ -8,7 +8,7 @@ GitHub: https://github.com/emincancebeci/iot-device-fingerprinting
 
 ## İlk model sonucu
 
-Random Forest ilk kez eğitildi: 8 bilinen cihaz/model sınıfı, 10 sayısal özellik; 23 Eylül'de 11.455 eğitim ve 24 Eylül'de 11.450 doğrulama penceresi. **Doğrulama Macro-F1: %89,56; doğruluk: %89,72.** Bu bir test sonucu değildir. 25 Eylül dosyası eğitim/değerlendirme komutunda açılmadı; bilinmeyen cihaz başarısı henüz ölçülmedi.
+Random Forest ilk kez eğitildi: 8 bilinen cihaz/model sınıfı, 10 sayısal özellik; 23 Eylül'de 11.455 eğitim ve 24 Eylül'de 11.450 doğrulama penceresi. **Doğrulama Macro-F1: %89,56; doğruluk: %89,72.** Bu bir test sonucu değildir. 25 Eylül dosyası eğitim/değerlendirme komutunda açılmadı; bu ilk deneyde bilinmeyen cihaz başarısı ölçülmedi.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -30,7 +30,9 @@ Aynı 11.455 eğitim ve 11.450 doğrulama penceresi, aynı 10 özellik ve aynı 
 
 ## Durum
 
-Üç günlük veri edinme, cihaz eşleme ve bağımsız özellik doğrulaması tamamlandı. Önceki sonuçlar korunarak zamanlama, protokol ve dar kapsamlı IPv4 DNS/hedef çeşitliliği ayrı deneylerle eklendi. En yüksek mevcut doğrulama Macro-F1, 22 özellikli v5'te RF %90,95 / XGBoost %91,15. Yeni 26 özellikli v6, RF %90,94 / XGBoost %90,77 ile toplam başarıyı artırmadı; daha iyi model olarak seçilmedi. RF Dropcam F1'i %94,38 → %96,60 artarken Belkin ve Netatmo sınıfları geriledi. Bunlar nihai test veya bilinmeyen tespit sonuçları değildir. [DNS/hedef karşılaştırması](reports/dns-target-ablation-v1.json), [önceki protokol karşılaştırması](reports/protocol-ablation-v1.json), [şema/deney kuralları](docs/experiment-protocol.md) ve [devam noktası](docs/PROJECT_STATUS.md) kayıtlı. Son kontrolde 19 test geçti. Bilinmeyen cihaz eşiği, API ve web paneli henüz uygulanmadı.
+Üç günlük veri edinme, cihaz eşleme ve bağımsız özellik doğrulaması tamamlandı. En yüksek mevcut bilinen doğrulama Macro-F1, 22 özellikli v5'te RF %90,95 / XGBoost %91,15. 26 özellikli DNS/hedef v6 deneyi toplam başarıyı artırmadı; eski çıktılar korundu. [Özellik karşılaştırmaları](reports/dns-target-ablation-v1.json), [şema/deney kuralları](docs/experiment-protocol.md) ve [devam noktası](docs/PROJECT_STATUS.md) kayıtlı. Bu değerler nihai test veya bilinmeyen tespit sonucu değildir.
+
+İlk açık-küme deneyinde RF + **0,56 eşik**, doğrulama kaydının ilk yarısında geçici aday seçildi. Sonraki yarıda iki bilinmeyen sınıfın macro recall'ı **%97,24**, precision **%59,35**, F1 **%74,03**; bilinen yanlış ret **%7,20** ile seçimdeki %5 bütçesini aştı. Echo yanlış ret %30,74. Bu sonraki yarı daha önce özellik geliştirmesinde kullanıldı; bağımsız/nihai test değildir. Eşik yeniden ayarlanmadı; karar dondurulmadı. [Rapor](reports/open-set-v1.json), [geçici karar](reports/open-set-v1-decision.json) ve [eşik eğrisi](reports/open-set-v1-thresholds.csv) kayıtlı. Son kontrolde **24 test** geçti. Kalibrasyon, API ve web paneli henüz uygulanmadı; nihai test kapalıdır.
 
 İlk küçük Python okuyucusu hazır: [inspect-pcap.py](scripts/inspect-pcap.py), varsayılan olarak ilk 1.000 paketin kaynak/hedef MAC sayılarını gösterir ve resmî listedeki cihaz adlarıyla eşleştirir. Bu adlar gerçek veri etiketleridir; model tahmini değildir.
 

@@ -1,5 +1,54 @@
 # Deney çıktıları
 
+## İlk açık-küme eşik karşılaştırması: 7 Aralık 2026
+
+`open-set-v1` ortak 22 özellikli RF/XGB modellerini yeniden eğitmeden karşılaştırır.
+Skor kalibrasyonsuz maksimum sınıf çıktısıdır; `skor < eşik` bilinmeyen demektir.
+Model/etiket kodlayıcısıyla olasılık sütunu eşlemesi doğrulandı, bilinen tüm
+doğrulama tahminleri önceki raporları tekrar üretti. Tasarım bilinmeyen skorları
+görülmeden [sabitlendi](../configs/open-set-v1.json).
+
+24 Eylül kaydında `2016-09-24T02:00:00+00:00` öncesi 5.717 bilinen + 608
+bilinmeyen pencereyle seçim, sonrası 5.733 + 613 pencereyle sabit karar kontrolü
+yapıldı. İki bilinmeyen HP Printer / TP-Link Smart plug'tır; toplam destekleri
+849 / 372. Bilinmeyen test sınıfları ve 25 Eylül açılmadı; ham PCAP okunmadı.
+Sonraki yarı bu turda eşik/model seçimine katılmadı, ancak önceki özellik
+geliştirmesinde kullanıldı: bağımsız veya hiç görülmemiş test değildir.
+
+İlk yarıda %5 bilinen yanlış ret sınırını sağlayan 101 eşik arasında bilinmeyen
+sınıfların macro recall'ı en yükseğe çıkarıldı; eşitse düşük eşik seçildi.
+Model yine yalnız ilk yarıdan seçildi: geçici aday **RF + 0,56**, XGB eşiği 0,62.
+RF seçim yanlış ret %4,81, bilinmeyen macro recall %96,36; XGB %4,85 / %10,66.
+
+| Sonraki doğrulama yarısı | RF (0,56) | XGBoost (0,62) |
+| --- | ---: | ---: |
+| Bilinen yanlış ret | **%7,20 (413/5733)** | %4,36 (250/5733) |
+| Bilinmeyen macro recall | %97,24 | %11,08 |
+| Bilinmeyen precision | %59,35 | %25,60 |
+| Bilinmeyen F1 | %74,03 | %18,12 |
+| HP Printer recall | %100 | %18,29 |
+| TP-Link Smart plug recall | %94,48 | %3,87 |
+| Bilinen Macro-F1, ret öncesi → sonrası | %89,39 → %90,44 | %89,57 → %88,88 |
+| Dokuz çıkışlı sistem Macro-F1 | %88,55 | %78,61 |
+
+**RF'nin sonraki-yarı ret bütçesi aşıldı.** Echo'da 221/719 (%30,74), Belkin
+switch/motion'da %12,91/%13,31 yanlış ret var. XGB bilinenlerde global %5'i
+sağlasa da bilinmeyenleri az yakalıyor; Belkin retleri %16,88/%17,09.
+Sonraki yarıya göre eşik değiştirilmedi; karar geçici, nihai test için dondurulmadı.
+Kalibrasyonun bunu düzelteceği ölçülmedi. Sonraki ayrı deney taslağı
+[devir notunda](../docs/PROJECT_STATUS.md) kayıtlıdır.
+
+Ret sonrası bilinen F1 bütün bilinenleri içerir; reddedilen örnekler çıkarılmaz.
+Yanlış sınıf tahminini bilinmeyene çevirmek precision'ı artırabilir; bu, düşük ret
+veya sistem doğruluğu garantisi değildir. Sistem matrisi sekiz bilinen ve tek
+bilinmeyen çıkışıyla bütün pencereleri içerir. Precision bu veri karışımına bağlı;
+iki bilinmeyen sınıf/tek ağdan saha genellemesi yapılamaz. Nihai test kapalıdır.
+
+Kanıtlar: [rapor](open-set-v1.json), [seçim eğrisi](open-set-v1-thresholds.csv),
+[geçici karar](open-set-v1-decision.json), [deney protokolü](../docs/experiment-protocol.md).
+Önceki model/CSV/ayar/manifest/raporlar hash ile korundu. 24 test, bağımlılık
+kontrolü ve editör tanılamaları başarılı.
+
 ## İlk DNS/hedef çeşitliliği: 7 Aralık 2026
 
 26 özellikli `window-features-v6-dns-target`, önceki 22 sütuna giden IPv4 hedef

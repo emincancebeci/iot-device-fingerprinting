@@ -41,9 +41,14 @@ def load_config(path):
     return config
 
 
-def load_split(root, config, role):
+def load_split(root, config, role, *, class_group="known_classes", include_window_starts=False):
     if role not in {"train", "validation"}:
         raise ValueError("The baseline runner must not open the test capture")
+    if class_group not in {"known_classes", "unknown_validation_classes"} or (
+        class_group == "unknown_validation_classes" and role != "validation"
+    ):
+        raise ValueError("Only known development data or unknown validation classes may be loaded")
+    classes = config[class_group]
     capture = config["captures"][role]
     fields, suffix, manifest_name = SCHEMAS[config["feature_schema"]]
     path = root / "data/processed" / f"{capture}-{suffix}.csv"
@@ -66,8 +71,8 @@ def load_split(root, config, role):
         if key in keys:
             raise ValueError("Duplicate device/window")
         keys.add(key)
-        if row["device_label"] not in config["known_classes"]:
-            discarded["outside_known_classes"] += 1
+        if row["device_label"] not in classes:
+            discarded["outside_known_classes" if class_group == "known_classes" else "outside_selected_classes"] += 1
         elif config["drop_boundary_windows"] and row["window_start_utc"] in bounds:
             discarded["boundary"] += 1
         elif int(row["packet_count"]) < config["minimum_packets"]:
@@ -75,8 +80,8 @@ def load_split(root, config, role):
         else:
             selected.append(row)
     counts = Counter(row["device_label"] for row in selected)
-    if set(counts) != set(config["known_classes"]):
-        raise ValueError("Every known class needs data in each development split")
+    if set(counts) != set(classes):
+        raise ValueError("Every selected class needs data in its development split")
     matrix = np.array([[float(row[field]) for field in fields] for row in selected])
     if not np.isfinite(matrix).all() or (matrix < 0).any():
         raise ValueError("Features must be finite and nonnegative")
@@ -84,6 +89,8 @@ def load_split(root, config, role):
     summary = {"capture": capture, "sha256": digest, "rows": len(selected), "class_counts": dict(counts),
                "discarded": dict(discarded), "first_window_utc": min(row["window_start_utc"] for row in selected),
                "last_window_utc": max(row["window_start_utc"] for row in selected)}
+    if include_window_starts:
+        summary["window_starts_utc"] = [row["window_start_utc"] for row in selected]
     return matrix, labels, {(row["mac"], row["window_start_utc"]) for row in selected}, summary
 
 

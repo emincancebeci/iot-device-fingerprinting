@@ -19,3 +19,11 @@ giden IPv4/DNS çeşitlilik sayısı ekleyen 26 özellikli v6 deneyidir. Sınıf
 filtre ve model ayarları korunur; IP/port/alan adı kimlikleri modele verilmez.
 IPv6 hedefleri, TCP DNS, mDNS, sıkıştırılmış sorular ve şifreli DNS bu ilk
 kapsamın dışındadır. Tam tanım deney protokolünde kayıtlıdır.
+
+[open-set-v1.json](open-set-v1.json), ortak 22 özellikli iki modeli ilk
+maksimum-skor açık-küme deneyinde karşılaştırır. Eşik/model seçimi 24 Eylül
+kaydının ilk yarısındadır; kesim, %5 bilinen yanlış ret bütçesi, 0,01 eşik adımı
+ve eşitlik kuralları önceden sabittir. Sonraki yarıda tekrar seçim yapılmaz.
+HP Printer / TP-Link Smart plug dışındaki bilinmeyenler kullanılmaz. Bu ayrı
+deney mevcut model ağırlıklarını değiştirmez; ilk geçici karar nihai test için
+dondurulmuş paket değildir. Kalibrasyon yoktur; skor doğruluk olasılığı sayılmaz.

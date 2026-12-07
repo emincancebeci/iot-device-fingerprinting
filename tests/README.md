@@ -41,6 +41,14 @@ IPv4 fragment/truncated başlık, VLAN/LLC-SNAP, kapsam dışı IPv6/TCP DNS/mDN
 eksik/sıkıştırılmış DNS soruları, hatalı CSV sayıları, 26 sütunluk kimliksiz
 yükleyici ve çıktı/test erişim korumaları da sınanır.
 
+[test_open_set.py](test_open_set.py), RF/XGB olasılık sütunlarının gerçek sınıf
+sırası/kodlayıcıyla eşlenmesini, eşit skorda kabulü, elle hesaplanmış ret bütçesi
+ve precision/recall/F1'i, daha düşük eşikle eşitlik bozmayı ve aşırı güvenli
+bilinmeyenlerin yakalanamamasını sınar. Ret sonrası bütün örneklerin sistem
+matrisinde kaldığı kontrol edilir. Bilinmeyen doğrulama grubunun yalnızca
+validation rolünde yüklenebilmesi, test sınıf/gün grubunun reddi, metaverinin
+model matrisine girmemesi ve mevcut sonuçların korunması da sınanır.
+
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```

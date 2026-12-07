@@ -26,11 +26,11 @@
 - Python ortamı `.venv/Scripts/python.exe`; paketler `requirements.txt` içinde sabit.
 - Temel test: `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
 - Bağımlılık kontrolü: `.\.venv\Scripts\python.exe -m pip check`
-- Son doğrulamada 19 test geçti. Ham veri, üretilmiş özellikler ve modeller Git dışında; yeni klonda yerel olduklarını varsayma.
+- Son doğrulamada 24 test geçti. Ham veri, üretilmiş özellikler ve modeller Git dışında; yeni klonda yerel olduklarını varsayma.
 - Sayısal özelliklerin kaynağı ve kuralları `docs/PROJECT_STATUS.md` içinde. Kaynak/hedefi aynı paket, toplamda bir; yön sütunlarının ikisinde sayılır.
 - Joblib/UBJ sınıf kodları ile cihaz adlarının eşlemesini koru. Yapılandırmadaki sınıf sırasını doğrudan olasılık sütunu sırası sanma.
 - Git sahiplik farkı varsa projeye özgü `git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje ...` kullanıldı; global ayarı kendiliğinden değiştirme.
 
 ## Devam noktası
 
-7 Aralık 2026 DNS/hedef ilk sürümü tamamlandı: 26 özellikli v6 şeması üretildi ve doğrulandı. Doğrulama Macro-F1 RF %90,94, XGBoost %90,77; önceki 22 özellikli v5'e (%90,95 / %91,15) göre toplam başarı artmadı. v6 ayrı deney olarak saklandı, eski bütün sonuçlar korundu; nihai model seçilmedi. Nihai test açılmadı. Son kontrolde 19 test geçti. Sonraki açık devam talebinde doğrulama raporlarından aday özellik/model paketini belirleyip yalnızca bilinmeyen doğrulama sınıflarıyla güven eşiği ve gerekiyorsa kalibrasyon deneyini tasarla; test sınıflarıyla eşik seçme. Ayrıntılar `docs/PROJECT_STATUS.md` içinde. Bu kayıt yeni bir işe kendiliğinden başlama talimatı değildir.
+7 Aralık 2026 `open-set-v1` tamamlandı: ortak 22 özellikli v5 RF/XGB paketleri, yalnız bilinenler ve HP Printer / TP-Link Smart plug ile karşılaştırıldı. İlk doğrulama yarısında RF + 0,56 eşik geçici aday seçildi (%4,81 yanlış ret). Sonraki yarıda bilinmeyen macro recall %97,24, precision %59,35, F1 %74,03; bilinen yanlış ret %7,20 ile seçimdeki %5 bütçesini aştı. Echo yanlış ret %30,74. Sonraki yarı daha önce özellik geliştirmesinde kullanıldı; bağımsız/nihai test değildir. Eşik bu yarıya göre yeniden seçilmedi. Nihai test kapalı, nihai karar dondurulmadı; kalibrasyon henüz denenmedi. Eski sonuçlar korundu, 24 test geçti. Sonraki açık devam talebinde `docs/PROJECT_STATUS.md` içindeki ayrı kalibrasyon/ret deneyi taslağını değerlendir; test günü/sınıflarını açma, v1 sonuçlarını değiştirme. Bu kayıt yeni işe kendiliğinden başlama talimatı değildir.

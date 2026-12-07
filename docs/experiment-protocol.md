@@ -124,6 +124,61 @@ Test erişimi audit kontrolüyle engellenir; bilinmeyen eşik seçimi yapılmaz.
 mevcut sonuçlar silinmemelidir. DNS sorguları ile hedef/port çeşitliliği birlikte
 eklenmiştir; bu çalışma dört sütunun tek tek nedensel etkisini ayırmaz.
 
+### İlk açık-küme deneyi: open-set-v1 (7 Aralık 2026)
+
+[open-set-v1.json](../configs/open-set-v1.json) bilinmeyen skorları görülmeden
+sabitlendi. İki aday, bilinen doğrulamada kendi ailelerinde en yüksek Macro-F1'e
+sahip ortak 22 özellikli `rf-protocol-v1` ve `xgb-protocol-v1` paketleridir.
+v6 toplam başarıyı artırmadığı için bu ilk karşılaştırmaya alınmadı. Modeller
+yeniden eğitilmez veya kalibre edilmez; eski paketler/özellikler korunur.
+
+Skor maksimum sınıf olasılık çıktısıdır; **kalibre edilmiş doğruluk olasılığı
+değildir**. Modelin kendi `classes_` sırası ve XGBoost kodlayıcısı kullanılır;
+yapılandırmanın sınıf sırası olasılık sütunu sırası sayılmaz. Karar, `skor < eşik`
+ise `__unknown__`, aksi halde argmax sınıfıdır. Eşiğe eşit skor kabul edilir.
+
+Yalnızca 24 Eylül özellik dosyasındaki sekiz bilinen sınıf ve ayrılmış HP Printer /
+TP-Link Smart plug kullanılır. Minimum 5 paket ve dosya sınırlarını çıkarma aynı
+kalır. Netatmo weather station / Triby Speaker eşik seçimine katılmaz. Test günü
+ve bu sınıfları yükleme talepleri kod tarafından reddedilir; ayrıca 25 Eylül
+dosya erişimi audit kontrolüyle engellenir. Ham PCAP yeniden okunmaz.
+
+24 Eylül kaydı iki **zamansal doğrulama** bölümüdür; kesim
+`2016-09-24T02:00:00+00:00`. Öncesi eşik/model seçimi, sonrası sabit kararla
+sonraki-yarı kontrolüdür. Her sınıfın iki bölümde de desteği zorunludur; eksikse
+komut durur. Bu sonraki yarı daha önce özellik/model geliştirmesinde kullanıldı;
+bağımsız veya hiç görülmemiş test değildir. Komşu pencereler bağımsız fiziksel
+deney sayılmaz. Nihai test 25 Eylül hâlâ kapalıdır.
+
+Önceden sabitlenen ilk seçim kuralı:
+
+1. Eşik 0,00–1,00 arası 0,01 adımlı 101 değerle taranır.
+2. Seçim bölümünde bilinenleri yanlış reddetme oranı en fazla **%5** olmalıdır.
+   Bu ilk deney için varsayılan bütçedir; doğrulanmış ürün/SLA hedefi değildir.
+   Sınır tüm bilinen pencereler içindir; sınıf bazında daha yüksek ret olabilir.
+3. Uygun eşikler arasında iki bilinmeyen sınıfın recall ortalaması en yüksek
+   olan seçilir. Eşitse daha düşük eşik seçilir. Dengesiz sınıf sayıları böylece
+   tek başına baskın olamaz. İki tür dışındaki bilinmeyenlere genelleme iddiası yoktur.
+4. Aday model yine yalnızca seçim bölümünde en yüksek bilinmeyen macro recall,
+   sonra ret sonrası bütün bilinen örneklerde Macro-F1, sonra düşük yanlış ret
+   oranıyla seçilir. Tam eşitlikte yapılandırmadaki ilk aday seçilir.
+5. Sonraki-yarı ölçütlerine bakılmadan aday/eşik belirlenir; bu yarıda yeniden
+   eşik veya model seçimi yapılmaz. %5 sınırının burada sağlanacağı garanti değildir.
+
+Her bölüm için bilinmeyen precision/recall/F1, sınıf bazlı bilinmeyen recall,
+bilinenlerin yanlış ret oranı/sınıf dökümü, ret öncesi ve sonrası bilinen
+Macro-F1 ile dokuz çıkışlı sistem karışıklık matrisi raporlanır. İki bilinmeyen
+gerçek tür sistem ölçütünde tek `__unknown__` grubuna birleşir; kabul edilen
+bilinmeyenler hatadır. Reddedilen bilinenler paydadan çıkarılmaz. Precision bu
+verideki bilinen/bilinmeyen karışımına bağlıdır; saha alarm kesinliği garantisi değildir.
+
+Komut: `./.venv/Scripts/python.exe scripts/evaluate-open-set.py`.
+Çıktılar ayrı rapor, seçim bölümüne ait eşik eğrisi CSV ve SHA256/özellik/sınıf
+eşlemesini içeren geçici karar JSON'udur. Mevcut çıktılar varsa yazmadan durur.
+Eski bütün model/CSV/ayar/rapor/manifestler hash ile korunur. Karar ilk adaydır;
+nihai test için dondurulmuş model/eşik paketi olarak sunulmaz. Bu turda
+kalibrasyon denenmez; ölçülen sınırlara göre sonraki ayrı deney değerlendirilebilir.
+
 İlk deney için yukarıdaki kararlar sabitlendi. Daha geniş veriyle yeni bir deney düzenlenirse yapılandırma yeni bir sürümle kaydedilecek; test başarısına bakarak mevcut ayrım değiştirilmeyecek.
 
 ## Bilinen sınıflar

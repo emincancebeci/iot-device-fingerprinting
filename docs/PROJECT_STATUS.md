@@ -5,6 +5,8 @@ Zamanlama geliştirmesi `5334b33` tabanı üzerinde yapıldı; kod, deney ayarla
 doğrulama raporları ve bu devir notu birlikte sürümlenir. Ham veri ve modeller Git dışındadır.
 6 Aralık protokol geliştirmesi `46a8729` tabanında yapıldı. 7 Aralık DNS/hedef
 geliştirmesi `6bda5f4` tabanında ayrı deney olarak yürütüldü; başarı artışı sağlamadı.
+İlk açık-küme eşik deneyi `8cc1ecd` tabanında yapıldı; seçilen RF/eşik geçici
+adaydır, sonraki doğrulama yarısında yanlış ret bütçesi aşıldı.
 
 Bu belge kullanıcı ve projeyi devralacak agent'lar için hazırlanmıştır. Ölçülmüş sonuçları, mevcut uygulamayı, açık işleri ve devam noktasını bir araya getirir. Yeni çalışma başlatma talimatı değildir.
 
@@ -22,9 +24,9 @@ Depo: https://github.com/emincancebeci/iot-device-fingerprinting
 - Protokol oranları eklenen 22 özellikli v5 deneyinde doğrulama Macro-F1 **RF %90,95**, **XGBoost %91,15**. Aynı 40.197 satır bağımsız doğrulandı; ilk 15 sütun ve seçilen örnekler aynı. Artış küçük; RF Dropcam F1'i %98,82 → %94,38 geriledi. Eski 10/15 özellikli sonuçlar korundu.
 - 26 özellikli v6 DNS/hedef deneyinde doğrulama Macro-F1 **RF %90,94**, **XGBoost %90,77**. v5'e göre fark −0,0083 / −0,3851 yüzde puanı: **iyileşme yok**. Yeni 40.197 satır bağımsız doğrulandı; eski 22 sütun/örnekler ve önceki bütün deney çıktıları korundu. v6 daha iyi model olarak seçilmedi; en yüksek mevcut doğrulama Macro-F1 hâlâ v5'te.
 - Test rolündeki 25 Eylül dosyası eğitim/değerlendirme komutlarında açılmadı. Dosya daha önce veri envanteri ve özellik üretimi için işlendi; veri setinin hiç görülmediği iddia edilmemelidir.
-- Bilinmeyen doğrulama ve test sınıfları ayrıldı, ancak bilinmeyen cihaz eşiği veya başarısı henüz hesaplanmadı.
-- Son kontrolde **19 test geçti**, `pip check` sorun bildirmedi.
-- **Bir sonraki iş:** doğrulama raporlarından aday özellik/model paketini belirleyip yalnızca bilinmeyen doğrulama sınıflarıyla güven eşiği ve gerekirse kalibrasyon deneyini tasarlamak. Nihai test kapalı kalacak; yeni işe kullanıcının devam talebiyle geçilmeli.
+- İlk bilinmeyen deneyi `open-set-v1`: ortak 22 özellikli RF ve XGBoost, yalnız HP Printer / TP-Link Smart plug ile karşılaştırıldı. İlk doğrulama yarısında seçilen **RF + 0,56 eşik** geçici aday. Sonraki yarıda bilinmeyen macro recall **%97,24**, precision **%59,35**, F1 **%74,03**; bilinen yanlış ret **%7,20**, seçimdeki %5 bütçesini aştı. Echo yanlış ret %30,74. Nihai karar dondurulmadı; bu bağımsız test değildir.
+- Son kontrolde **24 test geçti**, `pip check` sorun bildirmedi.
+- **Bir sonraki iş:** sonraki-yarı sonuçlarına yeniden eşik uydurmadan, zamansal kayma/sınıf bazlı yanlış ret ve kalibrasyon için ayrı sürümlü deney tasarlamak. 23 Eylül içinde bilinenlere ait ayrı kalibrasyon bölümü gerekebilir; başarı artışı garanti değildir. Nihai test kapalı kalacak; yeni işe kullanıcının devam talebiyle geçilmeli.
 
 ## 2. Projenin amacı ve anlamı
 
@@ -52,7 +54,7 @@ Hedeflenen kullanıcı akışı:
 | PCAP işleme | Dosyayı cihaz/pencere düzeyinde inceleme | Çalışıyor |
 | Özellik çıkarma | Boyut, yön, zamanlama, protokol, DNS/hedef çeşitliliği | İlk sürümler tamam; IPv4/UDP DNS kapsamlı v6 denendi, toplam skor iyileşmedi |
 | RF ve XGBoost | Aynı deney düzeninde karşılaştırma | İlk doğrulama karşılaştırması tamam |
-| Bilinmeyen cihaz | Güven skoru, eşik, uyarı | Sınıflar ayrıldı; yöntem/deney bekliyor |
+| Bilinmeyen cihaz | Güven skoru, eşik, uyarı | İlk maksimum-skor deneyi tamam; RF geçici aday, sonraki-yarı yanlış ret bütçesi aşıldı; API/uyarı akışı yok |
 | FastAPI | Yükleme, analiz takibi, cihaz/tahmin/uyarı sorguları | Dizin iskeleti |
 | PostgreSQL | Cihaz, analiz, tahmin ve uyarı kayıtları | Tasarım notları var; uygulanmadı |
 | React/Vite panel | Listeler, filtreler, grafikler | Dizin iskeleti |
@@ -189,7 +191,10 @@ Her iki modelde 60 saniye, minimum 5 paket ve dosyanın ilk/son penceresini çı
 
 **Bilinmeyen test için ayrılanlar:** Netatmo weather station, Triby Speaker.
 
-Bu dört sınıfın tüm kayıtları mevcut model eğitiminden dışarıdadır. Henüz hiçbirine güven eşiği uygulanıp bilinmeyen tespit başarısı raporlanmadı. Sonraki adımda yalnızca bilinmeyen doğrulama sınıflarıyla eşik geliştirilmelidir; bilinmeyen test sınıflarıyla eşik seçilmemelidir.
+Bu dört sınıfın tüm kayıtları mevcut model eğitiminden dışarıdadır. `open-set-v1`
+yalnızca HP Printer / TP-Link Smart plug'ın 24 Eylül pencereleriyle eşik geliştirdi;
+bilinmeyen test sınıfları bu deneyde yüklenmedi. Nihai test ve bilinmeyen test
+başarısı hâlâ ölçülmedi; bu sınıflarla eşik seçilmemelidir.
 
 RF 200 ağaç, yaprakta minimum 2 örnek, `balanced_subsample`, tohum 42 kullanır. XGBoost 200 boosting turu, derinlik 6, öğrenme oranı 0,1, CPU histogram yöntemi ve tohum 42 kullanır; dengeli örnek ağırlıkları eğitim etiketlerinden hesaplanır. 200 RF ağacı ve 200 boosting turu eşit kapasite değildir. Bu, iki model ailesinin tek başlangıç ayarlarıyla karşılaştırmasıdır; optimize edilmiş en iyi modellerin yarışı değildir.
 
@@ -329,6 +334,85 @@ Ayarlar: [RF](../configs/rf-dns-target-v1.json), [XGBoost](../configs/xgb-dns-ta
 Yerel modeller `models/rf-dns-target-v1.joblib`, `models/xgb-dns-target-v1.joblib`,
 `models/xgb-dns-target-v1.ubj`; Git dışında tutulur.
 
+### İlk bilinmeyen/eşik deneyi: open-set-v1 (7 Aralık 2026)
+
+Ortak v5 (22 özellik) RF/XGB modelleri yeniden eğitilmeden kullanıldı. Maksimum
+sınıf skoruna `skor < eşik` reddi uygulandı; kalibrasyon yok. Sütun-ad eşlemesi
+modelin `classes_` dizisi ve XGBoost kodlayıcısıyla doğrulandı; konfigürasyon
+sırası varsayılmadı. Bütün bilinen doğrulama tahminleri eski model sonuçlarını
+tekrar üretti. Bilinmeyen sınıflar ağırlık/etiket kodlayıcısı eğitimine katılmadı.
+
+24 Eylül kaydı `2016-09-24T02:00:00+00:00` kesiminde iki zamansal doğrulama
+bölümüne ayrıldı: önceki 5.717 bilinen + 608 bilinmeyen pencere eşik/model
+seçimi, sonraki 5.733 bilinen + 613 bilinmeyen pencere sabit kararla kontroldür.
+HP Printer toplam 849 (417/432), TP-Link Smart plug 372 (191/181) penceredir.
+Bilinenlerde ve bilinmeyenlerde paket/sınır filtreleri aynıdır. Bilinmeyen test
+sınıfları ve 25 Eylül dosyaları yüklenmedi; ham PCAP yeniden okunmadı.
+
+Önceden sabitlenen 101 eşik (0–1, adım 0,01) arasında seçim bölümünde bilinen
+yanlış ret ≤%5 olacak şekilde iki bilinmeyen sınıfın recall ortalaması en yükseğe
+çıkarıldı. Eşik eşitliğinde düşük değer seçildi. Aday model yalnızca seçim
+bölümünün bilinmeyen macro recall, ret sonrası bilinen Macro-F1 ve yanlış ret
+ölçütleriyle seçildi; sonraki-yarı sonuçlarına bakılarak seçim değiştirilmedi.
+RF 0,56 seçildi; XGB için eşik 0,62. Karar **geçici**, nihai test için dondurulmadı.
+
+| Seçim bölümü ölçütü | RF (0,56) | XGBoost (0,62) |
+| --- | ---: | ---: |
+| Bilinen yanlış ret | %4,81 (275/5717) | %4,85 (277/5717) |
+| Bilinmeyen macro recall | %96,36 | %10,66 |
+| Bilinmeyen precision / F1 | %68,32 / %80,35 | %23,06 / %17,15 |
+
+| Sonraki doğrulama yarısı | RF (0,56) | XGBoost (0,62) |
+| --- | ---: | ---: |
+| Bilinen yanlış ret | **%7,20 (413/5733)** | %4,36 (250/5733) |
+| Bilinmeyen macro recall | %97,24 | %11,08 |
+| Bilinmeyen pencere recall (toplam) | %98,37 (603/613) | %14,03 (86/613) |
+| Bilinmeyen precision | %59,35 | %25,60 |
+| Bilinmeyen F1 | %74,03 | %18,12 |
+| HP Printer recall | %100 (432/432) | %18,29 (79/432) |
+| TP-Link Smart plug recall | %94,48 (171/181) | %3,87 (7/181) |
+| Bilinen Macro-F1, ret öncesi → sonrası | %89,39 → %90,44 | %89,57 → %88,88 |
+| Dokuz çıkışlı sistem Macro-F1 | %88,55 | %78,61 |
+
+**Sınır aşımı:** RF seçimde %5 bütçesini sağladı ama sonraki yarıda sağlayamadı.
+Amazon Echo'nun 221/719 penceresi (%30,74) yanlış bilinmeyen oldu; Belkin switch
+91/705 (%12,91), motion 95/714 (%13,31). XGB'de global bütçe sağlansa da Belkin
+retleri %16,88/%17,09 ve bilinmeyen yakalama düşüktür. Bu bulgu, maksimum
+skorun tek başına güvenilir açık-küme garantisi olmadığını gösterir; kalibrasyon
+etkisi henüz ölçülmedi. Sonraki yarıya göre eşik yeniden ayarlanmadı.
+
+Ret sonrası bilinen Macro-F1, bütün bilinen pencereleri içerir; reddedilenler
+paydadan çıkarılmadı. Yanlış sınıf tahminlerinin bilinmeyene dönmesi bazı sınıf
+precision'larını yükseltebildiği için F1 artışı düşük yanlış ret garantisi değildir.
+Sistem ölçütü sekiz bilinen + tek bilinmeyen çıkışıyla tüm pencereleri kapsar;
+kabul edilen bilinmeyenler ve reddedilen bilinenler hatadır.
+
+**Bağımsızlık sınırı:** Sonraki yarı bu turda eşik/model seçimine katılmadı,
+fakat daha önce özellik/model geliştirmesinde kullanıldı; bağımsız veya hiç
+görülmemiş nihai test değildir. İki bilinmeyen tür ve tek ağla sınırlıdır.
+Precision bu örnek karışımına bağlıdır; saha alarm kesinliği garantisi değildir.
+Mutlak zaman yalnızca zamansal bölme metaverisidir, model girdisi değildir.
+Önceki bütün model/CSV/ayar/manifest/raporlar hash ile korundu; 24 test geçti.
+
+Kanıtlar: [sabit tasarım](../configs/open-set-v1.json),
+[rapor](../reports/open-set-v1.json), [seçim eşik eğrisi](../reports/open-set-v1-thresholds.csv),
+[geçici karar ve sınıf eşlemesi](../reports/open-set-v1-decision.json).
+Komut: `./.venv/Scripts/python.exe scripts/evaluate-open-set.py`.
+Mevcut çıktı varsa yazmadan durur; aynı adla sonuçlar yeniden üretilmemelidir.
+
+#### Sonraki kalibrasyon/ret deneyi için taslak — henüz çalıştırılmadı
+
+- Önce zamansal ve sınıf bazlı ret sorununu, ayrıca skor dağılımı/kalibrasyonunu
+  ayrı ölçütlerle incele. Kalibrasyonun bilinmeyen tespitini düzelteceğini varsayma.
+- Kalibrasyon eğitimi gerekirse yalnız bilinen 23 Eylül verisi içinde zamansal
+  ayrı fit/kalibrasyon bölümleri tanımla; yeni model/deney adları kullan. Mevcut
+  tam-gün modelleri değiştirme, iki modelde aynı veri/özellik kurallarını koru.
+- Yeni bütçe/kuralı skorları görmeden sabitle; bu turdaki sonraki yarının da
+  geliştirmede görüldüğünü kaydet. Ona tekrar ayarlanmış sonucu bağımsız başarı
+  diye sunma. 25 Eylül ve bilinmeyen test türlerini açma.
+- Eşik/model/kalibrasyon kararı ancak bu sınırlılıklar değerlendirilince
+  dondurulmalı; `open-set-v1` karar JSON'u şimdilik geçici aday olarak kalır.
+
 ## 8. Nelerde iyi ilerliyoruz?
 
 1. **Çalışan uçtan uca ML başlangıcı var:** gerçek PCAP → cihaz/pencere → özellik → eğitim → doğrulama → kaydedilmiş model.
@@ -344,10 +428,10 @@ Yerel modeller `models/rf-dns-target-v1.joblib`, `models/xgb-dns-target-v1.jobli
 - Pencereler zamansal olarak ilişkili. Binlerce pencere binlerce bağımsız fiziksel deney demek değildir.
 - Doğrulama günü geliştirme için tekrar kullanıldıkça ona uyum riski artar. Bütün denemeler kaydedilmeli; nihai test model/eşik seçiminde kullanılmamalı.
 - Zamanlama, ilk protokol oranları ve dar kapsamlı IPv4 DNS/hedef özellikleri 23/24 Eylül için eklendi. IPv6 tek gruptur; IPv6 hedefleri, TCP/şifreli DNS, mDNS ve sıkıştırılmış sorular ayrıştırılmaz. Eski 10/15/22 özellikli sonuçlar korunuyor; v6 iyileşme sağlamadı.
-- Bilinmeyen cihaz eşiği, olasılık kalibrasyonu ve gerçek yanlış alarm oranı henüz ölçülmedi. Düşük güven tek başına güvenilir açık küme tanıma garantisi değildir.
+- İlk bilinmeyen eşik/yanlış ret ölçümü doğrulamada yapıldı; RF'nin sonraki-yarı ret oranı %7,20 ile seçimdeki %5 bütçesini aştı. Kalibrasyon, bağımsız test ve saha yanlış alarm oranı ölçülmedi; düşük güven güvenilir açık-küme garantisi değildir.
 - API, veri tabanı, arka plan analiz işçisi, panel, token koruması ve Docker Compose henüz çalışır halde değildir.
 - Son rapor, sunum ve demo videosu hazırlanmadı. Mevcut belge, bitirme raporunun yerine geçmez.
-- On dokuz test ve ham veri doğrulamaları önemli kontrollerdir; her olası dosya/kenar durumunun hatasız olduğunun garantisi değildir.
+- Yirmi dört test ve ham veri doğrulamaları önemli kontrollerdir; her olası dosya/kenar durumunun hatasız olduğunun garantisi değildir.
 
 ## 10. Kod haritası
 
@@ -365,10 +449,12 @@ Yerel modeller `models/rf-dns-target-v1.joblib`, `models/xgb-dns-target-v1.jobli
 | [run-timing-experiment.py](../scripts/run-timing-experiment.py) | Test erişimini engelleyerek ayrı üretim/doğrulama/eğitim/karşılaştırma; `--protocols` v5, `--dns-targets` v6 |
 | [train-baseline.py](../scripts/train-baseline.py) | Eğitim, doğrulama, referans, model ve rapor kaydı |
 | [model_helpers.py](../scripts/model_helpers.py) | RF/XGBoost üretimi, sınıf kodlama ve adlara dönüş |
+| [open_set.py](../scripts/open_set.py) | Sınıf-skor eşlemesi, sıkı eşik reddi, bütün örneklerde ölçütler |
+| [evaluate-open-set.py](../scripts/evaluate-open-set.py) | Yalnız doğrulamada kronolojik eşik/model seçimi ve sonraki-yarı kontrolü |
 | [compare-models.py](../scripts/compare-models.py) | Aynı deney koşullarını doğrulayarak rapor karşılaştırma |
 | [configs/](../configs/) | Dondurulmuş başlangıç deneyleri |
 | [reports/](../reports/) | Küçük envanterler, metrikler, doğrulama kayıtları |
-| [tests/](../tests/) | 19 otomatik test |
+| [tests/](../tests/) | 24 otomatik test |
 | [backend/](../backend/), [frontend/](../frontend/) | Gelecek API/panel için dizin iskeleti |
 | [ml/](../ml/) | Gelecekte ortak paket; şu an gerçek eğitim kodu scripts altında |
 
@@ -428,22 +514,22 @@ git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje status --short
 
 ## 13. Kaldığımız yer ve sonraki oturum
 
-**Şu an durulan nokta:** DNS/hedef çeşitliliği ilk sürümü tamamlandı. 26 özellikli RF/XGBoost
-doğrulama karşılaştırması ve bağımsız ham veri kontrolleri başarılı; 19 test geçti,
-`pip check` ve editör tanılamaları sorun bildirmedi. Eski sonuçlar korunuyor.
-Nihai test kapalı. v6 toplam skoru iyileştirmedi; v5 referansı ve bütün eski
-sonuçlar korundu. Sonraki açık devam talebinde doğrulama raporlarından aday
-özellik/model paketi belirlenip yalnızca bilinmeyen doğrulama sınıflarıyla
-güven eşiği/kalibrasyon deneyi tasarlanmalı. Nihai model/eşik henüz seçilmedi.
+**Şu an durulan nokta:** İlk açık-küme `open-set-v1` tamamlandı. v5 RF + 0,56
+eşik ilk doğrulama yarısında geçici aday seçildi; sonraki yarıda bilinmeyen macro
+recall %97,24 ama bilinen yanlış ret %7,20 ile %5 bütçesini aştı. Echo ret %30,74.
+Sonraki yarı bağımsız test değildir; ona göre eşik yeniden seçilmedi. Kalibrasyon
+henüz denenmedi. Eski sonuçlar korundu; 24 test, `pip check` ve editör kontrolleri
+temiz. Nihai test kapalı, nihai model/eşik dondurulmadı. Sonraki açık devam talebinde
+yukarıdaki ayrı sürümlü kalibrasyon/ret taslağını değerlendir; yeni işe kendiliğinden başlama.
 
 Önerilen devam sırası:
 
-1. Depo durumu, yerel veriler ve 19 test kontrol edilir. Bu belge ile deney protokolü okunur.
+1. Depo durumu, yerel veriler ve 24 test kontrol edilir. Bu belge ile deney protokolü okunur.
 2. Tamamlandı: pencere içi zamanlama tanımı; sıralama, tek paket/eşit zaman ve aynı MAC kontrolleri.
 3. Tamamlandı: elle hesaplanabilir örnekler ve ham zaman damgalarından bağımsız kontrol.
 4. Tamamlandı: ayrı v4 şeması, 15 sütunluk izin listesi ve yeni CSV/manifest/ayarlar.
 5. Tamamlandı: RF/XGBoost karşılaştırması; iki modelde de doğrulama Macro-F1 ve Belkin F1 arttı.
-6. İlk protokol ve DNS/hedef deneyleri tamamlandı; DNS/hedef toplam skoru artırmadı. Sonraki aşamada aday paket belirlenip bilinmeyen doğrulama sınıflarıyla güven eşiği ve gerekli kalibrasyon ele alınır. Test sınıfları eşik seçimine katılmaz.
+6. İlk protokol/DNS/hedef ve açık-küme eşik deneyi tamamlandı. DNS/hedef toplam skoru artırmadı; RF 0,56 geçici adayın sonraki-yarı yanlış ret bütçesi aşıldı. Ayrı kalibrasyon/ret deneyi tasarlanmalı; test sınıfları eşik seçimine katılmaz.
 7. Model/özellik/karar paketi ortak modüle taşınıp API, PostgreSQL, işçi ve panel geliştirilir. Kullanıcı yüklemesi eğitim değil, kayıtlı modelle analiz yapmalıdır.
 8. Seçimler dondurulunca nihai test ve bilinmeyen test sınıfları değerlendirilir; ardından Docker, teslim raporu ve sunum tamamlanır.
 
