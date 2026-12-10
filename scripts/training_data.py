@@ -16,6 +16,8 @@ FEATURES = (
     "sent_bytes", "received_bytes", "min_packet_bytes", "max_packet_bytes", "std_packet_bytes",
 )
 
+CAPTURES = {"train": "16-09-23", "validation": "16-09-24", "test": "16-09-25"}
+
 SCHEMAS = {
     "window-features-v3-size": (FEATURES, "features", "window-feature-validation.json"),
     "window-features-v4-timing": (FEATURES + TIMING_FEATURES, "timing-features", "timing-feature-validation.json"),
@@ -34,8 +36,8 @@ def load_config(path):
         raise ValueError("Class groups must be unique and disjoint")
     if config["feature_schema"] not in SCHEMAS or tuple(config["features"]) != SCHEMAS[config["feature_schema"]][0]:
         raise ValueError("Only the fixed numeric feature allowlist is permitted")
-    if len(set(config["captures"].values())) != 3:
-        raise ValueError("Train, validation and test captures must be distinct")
+    if config["captures"] != CAPTURES:
+        raise ValueError("Capture roles differ from the fixed development protocol")
     if config["window_seconds"] != 60 or config["minimum_packets"] < 1:
         raise ValueError("Invalid window or packet configuration")
     return config
@@ -44,6 +46,8 @@ def load_config(path):
 def load_split(root, config, role, *, class_group="known_classes", include_window_starts=False):
     if role not in {"train", "validation"}:
         raise ValueError("The baseline runner must not open the test capture")
+    if config["captures"] != CAPTURES:
+        raise ValueError("Capture roles differ from the fixed development protocol")
     if class_group not in {"known_classes", "unknown_validation_classes"} or (
         class_group == "unknown_validation_classes" and role != "validation"
     ):

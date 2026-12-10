@@ -1,0 +1,299 @@
+{
+  "validation_macro_f1_replayed": {
+    "rf-baseline-v1": 0.8956118352894459,
+    "rf-dns-target-v1": 0.9094195307841992,
+    "rf-protocol-v1": 0.9095020528048054,
+    "rf-timing-v1": 0.907231878447065,
+    "xgb-dns-target-v1": 0.9076537268907712,
+    "xgb-protocol-v1": 0.9115043205143817,
+    "xgb-timing-v1": 0.9094356484432883,
+    "xgb-baseline-v1": 0.8959781432230157
+  },
+  "open_set_candidates_replayed": 2,
+  "calibration_candidates_replayed": 4,
+  "echo": {
+    "selection": {
+      "rows": 719,
+      "rejected": 12,
+      "raw_rejected_at_same_threshold": 9,
+      "rejected_profile": {
+        "count": 12,
+        "argmax_counts": {
+          "Amazon Echo": 12
+        },
+        "median_max_score": 0.39401579746869864,
+        "median_echo_score": 0.39401579746869864,
+        "median_top_two_margin": 0.21088683451606755,
+        "feature_medians": {
+          "packet_count": 201.5,
+          "captured_bytes": 20668.0,
+          "mean_packet_bytes": 109.78406079696015,
+          "sent_packets": 113.5,
+          "received_packets": 87.0,
+          "sent_bytes": 9677.0,
+          "received_bytes": 10956.0,
+          "min_packet_bytes": 42.0,
+          "max_packet_bytes": 229.0,
+          "std_packet_bytes": 36.110509827507045,
+          "active_duration_seconds": 58.368699,
+          "min_iat_seconds": 4.45e-05,
+          "max_iat_seconds": 3.690733,
+          "mean_iat_seconds": 0.28778861343012707,
+          "std_iat_seconds": 0.557009340310636,
+          "ipv4_tcp_fraction": 0.20996450177491127,
+          "ipv4_udp_fraction": 0.31257600385286854,
+          "ipv4_icmp_fraction": 0.4337528158031537,
+          "ipv4_other_fraction": 0.01837336704593342,
+          "arp_fraction": 0.05956251847472657,
+          "ipv6_fraction": 0.0,
+          "other_l2_fraction": 0.0
+        }
+      },
+      "accepted_correct_profile": {
+        "count": 707,
+        "argmax_counts": {
+          "Amazon Echo": 707
+        },
+        "median_max_score": 0.9999999992592428,
+        "median_echo_score": 0.9999999992592428,
+        "median_top_two_margin": 0.9999999991534203,
+        "feature_medians": {
+          "packet_count": 21.0,
+          "captured_bytes": 2120.0,
+          "mean_packet_bytes": 99.36842105263158,
+          "sent_packets": 13.0,
+          "received_packets": 9.0,
+          "sent_bytes": 1516.0,
+          "received_bytes": 610.0,
+          "min_packet_bytes": 42.0,
+          "max_packet_bytes": 201.0,
+          "std_packet_bytes": 55.56554158617286,
+          "active_duration_seconds": 50.777003,
+          "min_iat_seconds": 0.00011,
+          "max_iat_seconds": 17.017984,
+          "mean_iat_seconds": 2.29730615,
+          "std_iat_seconds": 4.113466004586053,
+          "ipv4_tcp_fraction": 0.4444444444444444,
+          "ipv4_udp_fraction": 0.2962962962962963,
+          "ipv4_icmp_fraction": 0.0,
+          "ipv4_other_fraction": 0.0,
+          "arp_fraction": 0.11764705882352941,
+          "ipv6_fraction": 0.0,
+          "other_l2_fraction": 0.0
+        }
+      },
+      "accepted_wrong_profile": {
+        "count": 0,
+        "argmax_counts": {}
+      },
+      "hourly_utc": {
+        "2016-09-23T14": {
+          "support": 59,
+          "rejected": 0
+        },
+        "2016-09-23T15": {
+          "support": 60,
+          "rejected": 0
+        },
+        "2016-09-23T16": {
+          "support": 60,
+          "rejected": 0
+        },
+        "2016-09-23T17": {
+          "support": 60,
+          "rejected": 0
+        },
+        "2016-09-23T18": {
+          "support": 60,
+          "rejected": 1
+        },
+        "2016-09-23T19": {
+          "support": 60,
+          "rejected": 0
+        },
+        "2016-09-23T20": {
+          "support": 60,
+          "rejected": 1
+        },
+        "2016-09-23T21": {
+          "support": 60,
+          "rejected": 8
+        },
+        "2016-09-23T22": {
+          "support": 60,
+          "rejected": 1
+        },
+        "2016-09-23T23": {
+          "support": 60,
+          "rejected": 1
+        },
+        "2016-09-24T00": {
+          "support": 60,
+          "rejected": 0
+        },
+        "2016-09-24T01": {
+          "support": 60,
+          "rejected": 0
+        }
+      }
+    },
+    "audit": {
+      "rows": 719,
+      "rejected": 222,
+      "raw_rejected_at_same_threshold": 212,
+      "rejected_profile": {
+        "count": 222,
+        "argmax_counts": {
+          "Netatmo Welcome": 216,
+          "Belkin wemo motion sensor": 1,
+          "Amazon Echo": 4,
+          "Belkin Wemo switch": 1
+        },
+        "median_max_score": 0.3844453776770251,
+        "median_echo_score": 8.641744632874263e-11,
+        "median_top_two_margin": 0.0372939431331851,
+        "feature_medians": {
+          "packet_count": 1248.0,
+          "captured_bytes": 1065219.5,
+          "mean_packet_bytes": 854.1314090963929,
+          "sent_packets": 393.0,
+          "received_packets": 853.0,
+          "sent_bytes": 26678.5,
+          "received_bytes": 1038760.0,
+          "min_packet_bytes": 42.0,
+          "max_packet_bytes": 1514.0,
+          "std_packet_bytes": 686.7785266955275,
+          "active_duration_seconds": 59.769322,
+          "min_iat_seconds": 5.8e-05,
+          "max_iat_seconds": 0.7918785,
+          "mean_iat_seconds": 0.047955171968885324,
+          "std_iat_seconds": 0.12626860812575266,
+          "ipv4_tcp_fraction": 0.9888357185782012,
+          "ipv4_udp_fraction": 0.006425706956795507,
+          "ipv4_icmp_fraction": 0.0,
+          "ipv4_other_fraction": 0.0,
+          "arp_fraction": 0.004743094860022459,
+          "ipv6_fraction": 0.0,
+          "other_l2_fraction": 0.0
+        }
+      },
+      "accepted_correct_profile": {
+        "count": 494,
+        "argmax_counts": {
+          "Amazon Echo": 494
+        },
+        "median_max_score": 0.9756698109366306,
+        "median_echo_score": 0.9756698109366306,
+        "median_top_two_margin": 0.9605113977583555,
+        "feature_medians": {
+          "packet_count": 22.0,
+          "captured_bytes": 2121.0,
+          "mean_packet_bytes": 98.30492424242425,
+          "sent_packets": 13.0,
+          "received_packets": 9.0,
+          "sent_bytes": 1498.5,
+          "received_bytes": 627.0,
+          "min_packet_bytes": 42.0,
+          "max_packet_bytes": 201.0,
+          "std_packet_bytes": 55.418997700449694,
+          "active_duration_seconds": 54.0517305,
+          "min_iat_seconds": 0.0001075,
+          "max_iat_seconds": 14.3810285,
+          "mean_iat_seconds": 2.4283576333333334,
+          "std_iat_seconds": 3.735980845023965,
+          "ipv4_tcp_fraction": 0.4444444444444444,
+          "ipv4_udp_fraction": 0.3157894736842105,
+          "ipv4_icmp_fraction": 0.0,
+          "ipv4_other_fraction": 0.0,
+          "arp_fraction": 0.11764705882352941,
+          "ipv6_fraction": 0.0,
+          "other_l2_fraction": 0.0
+        }
+      },
+      "accepted_wrong_profile": {
+        "count": 3,
+        "argmax_counts": {
+          "Belkin wemo motion sensor": 3
+        },
+        "median_max_score": 0.6240851915033402,
+        "median_echo_score": 0.012797418927815602,
+        "median_top_two_margin": 0.43719893325673337,
+        "feature_medians": {
+          "packet_count": 168.0,
+          "captured_bytes": 93914.0,
+          "mean_packet_bytes": 719.9056603773585,
+          "sent_packets": 76.0,
+          "received_packets": 92.0,
+          "sent_bytes": 6157.0,
+          "received_bytes": 87757.0,
+          "min_packet_bytes": 42.0,
+          "max_packet_bytes": 1514.0,
+          "std_packet_bytes": 700.7759453347139,
+          "active_duration_seconds": 46.782244,
+          "min_iat_seconds": 5.9e-05,
+          "max_iat_seconds": 23.717779,
+          "mean_iat_seconds": 0.2801331976047904,
+          "std_iat_seconds": 1.649857180487025,
+          "ipv4_tcp_fraction": 0.8962264150943396,
+          "ipv4_udp_fraction": 0.07547169811320754,
+          "ipv4_icmp_fraction": 0.0,
+          "ipv4_other_fraction": 0.0,
+          "arp_fraction": 0.018867924528301886,
+          "ipv6_fraction": 0.0,
+          "other_l2_fraction": 0.0
+        }
+      },
+      "hourly_utc": {
+        "2016-09-24T02": {
+          "support": 60,
+          "rejected": 52
+        },
+        "2016-09-24T03": {
+          "support": 60,
+          "rejected": 58
+        },
+        "2016-09-24T04": {
+          "support": 60,
+          "rejected": 60
+        },
+        "2016-09-24T05": {
+          "support": 60,
+          "rejected": 48
+        },
+        "2016-09-24T06": {
+          "support": 60,
+          "rejected": 0
+        },
+        "2016-09-24T07": {
+          "support": 60,
+          "rejected": 2
+        },
+        "2016-09-24T08": {
+          "support": 60,
+          "rejected": 0
+        },
+        "2016-09-24T09": {
+          "support": 60,
+          "rejected": 0
+        },
+        "2016-09-24T10": {
+          "support": 60,
+          "rejected": 1
+        },
+        "2016-09-24T11": {
+          "support": 60,
+          "rejected": 0
+        },
+        "2016-09-24T12": {
+          "support": 60,
+          "rejected": 1
+        },
+        "2016-09-24T13": {
+          "support": 59,
+          "rejected": 0
+        }
+      }
+    }
+  },
+  "test_evaluated": false
+}

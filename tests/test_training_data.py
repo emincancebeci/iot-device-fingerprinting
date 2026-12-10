@@ -59,6 +59,18 @@ class TrainingDataTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_config(path)
 
+    def test_swapped_test_capture_is_rejected_before_reading_any_files(self):
+        root = Path(__file__).resolve().parents[1]
+        config = load_config(root / "configs/baseline.json")
+        config["captures"].update(validation="16-09-25", test="16-09-24")
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "swapped.json"
+            path.write_text(json.dumps(config))
+            with self.assertRaisesRegex(ValueError, "Capture roles"):
+                load_config(path)
+            with self.assertRaisesRegex(ValueError, "Capture roles"):
+                load_split(Path(directory), config, "validation")
+
 
 if __name__ == "__main__":
     unittest.main()
