@@ -17,3 +17,14 @@ class EchoRobustnessTest(unittest.TestCase):
         matrix, names = MODULE["volume_normalized"](source, fields)
         self.assertEqual(names, ["retained", "sent_packet_direction_share", "sent_byte_direction_share"])
         np.testing.assert_allclose(matrix, [[9, 0.4, 0.25], [8, 0, 0]])
+
+    def test_directional_size_replaces_pooled_sizes_and_handles_empty_direction(self):
+        fields = [*MODULE["VOLUME"], "mean_packet_bytes", "min_packet_bytes",
+                  "max_packet_bytes", "std_packet_bytes", "ipv4_tcp_fraction"]
+        source = np.array([[5, 100, 2, 3, 40, 60, 20, 20, 20, 0, 1],
+                           [2, 100, 0, 2, 0, 100, 50, 50, 50, 0, 1]])
+        matrix, names = MODULE["directional_size_view"](source, fields)
+        self.assertEqual(names, ["ipv4_tcp_fraction", "sent_packet_direction_share",
+                                 "sent_byte_direction_share", "mean_sent_packet_bytes",
+                                 "mean_received_packet_bytes"])
+        np.testing.assert_allclose(matrix, [[1, 0.4, 0.4, 20, 20], [1, 0, 0, 0, 50]])

@@ -236,6 +236,36 @@ Komut: `./.venv/Scripts/python.exe scripts/evaluate-calibration.py`.
 İki yeni Joblib, bir XGBoost UBJ, ayrı rapor/karar/eşik CSV'si üretir. Çıktılardan
 biri mevcutsa yazmadan durur. Önceki model/CSV/ayar/manifest/raporlar hash ile korunur.
 
+### Echo dayanıklılığı: echo-robustness-v1
+
+Doğrudan hacim bilgisinin etkisini incelemek için tek aday görünüm:
+`window-view-v7-direction-shares`. v5'teki altı ham paket/bayt toplamının
+yerine giden paket ve baytların ilgili yön toplamındaki payı kullanılır.
+Payda sıfırsa sonuç sıfırdır; boyut istatistikleri, zamanlama ve protokol oranları
+değişmez. Bu nedenle görünüm hacimden bağımsız sayılmaz; sadece doğrudan altı
+toplamı kaldırır. CSV ve eski modeller değiştirilmez.
+
+RF ve XGB aynı v5 kaynak satırları, hiperparametreler, kronolojik fit/kalibrasyon
+ve seçim/kontrol ayrımlarıyla karşılaştırılır. Kontroller kayıtlı temperature
+modelleridir; yeni görünümde iki aile yeniden fit ve kalibre edilir. Eşikler
+önceki global ve sınıf başı %5 bütçeleriyle yalnız ilk yarıda seçilir. Sonraki
+yarıda Echo'nun ret öncesi doğruluğu, doğru kabulü, yanlış reti ve bilinmeyen
+yakalama değeri birlikte raporlanır. Yüksek hacim tanımı tanısaldır: 23 Eylül
+Echo maksimum paket sayısını aşan pencereler. Adayın tasarımına önceki Echo
+teşhisi yön verdiği için sonraki yarı bağımsız kanıt değildir. Nihai test kapalı.
+
+### Yön bazlı paket boyutu: echo-robustness-v2
+
+Yoğun Echo trafiği teşhisinden sonra tek yeni aday: v7'deki dört birleştirilmiş
+paket boyutu istatistiği yerine giden ve gelen yön başına ortalama paket boyutu
+(yön baytı / yön paketi, boş yön için 0). Diğer v7 özellikleri sabit; yeni
+`window-view-v8-directional-size` 16 sütundur. Her iki modelde fit,
+kalibrasyon, eşik seçimi ve filtreler v1 ile aynı. Kayıtlı 22 özellikli
+kontroller ve önceki v7 karşılaştırma için korunur. Yoğun Echo doğru kabulü,
+bilinen macro-F1, sınıf bazlı yanlış ret ve bilinmeyen macro recall birlikte
+incelenir; yoğun grupta kazanım olmadan veya genel metriklerde gerileme varken
+aday alınmaz. Sonraki yarı geliştirmede görülmüştür; test kapalıdır.
+
 İlk deney için yukarıdaki kararlar sabitlendi. Daha geniş veriyle yeni bir deney düzenlenirse yapılandırma yeni bir sürümle kaydedilecek; test başarısına bakarak mevcut ayrım değiştirilmeyecek.
 
 ## Bilinen sınıflar

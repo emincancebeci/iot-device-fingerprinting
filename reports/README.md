@@ -1,5 +1,34 @@
 # Deney çıktıları
 
+## Echo yön bazlı boyut deneyi
+
+[echo-robustness-v2.json](echo-robustness-v2.json), aynı kronolojik bölümler
+ve ret bütçelerinde 16 özellikli yön bazlı boyut görünümünü karşılaştırır.
+Yoğun Echo grubunda doğru kabul artmadı; bilinmeyen macro recall iki ailede
+de düştü. Aday seçilmedi. Çalıştırma:
+`./.venv/Scripts/python.exe scripts/evaluate-echo-robustness.py --directional-size`.
+
+## Echo dayanıklılık deneyi: 10 Aralık 2026
+
+[echo-robustness-v1.json](echo-robustness-v1.json), 22 özellikli kayıtlı
+kalibre kontrolleri 18 özellikli yön payı görünümüyle karşılaştırır. Eğitimdeki
+Echo paket sayısı maksimumunu aşan 216 sonraki-yarı penceresini dört koşul da
+yanlış sınıflandırdı. Yeni görünüm seçilmedi; nihai test kapalı.
+
+## Echo teşhisi ve geriye dönük kontrol: 10 Aralık 2026
+
+[Echo incelemesi](echo-review-v1.json) mevcut model ve 0,50 eşiğiyle ilk ve
+sonraki doğrulama yarılarının skorlarını, sınıf tahminlerini, özellik
+medyanlarını ve UTC saatlik ret sayılarını kaydeder. Sonraki yarıda 222
+reddin 216'sında eşik öncesi tahmin Netatmo Welcome; 218 ret 02:00–06:00
+UTC aralığında. Reddedilen ve doğru kabul edilen grupların medyan paket
+sayıları 1.248 ve 22'dir. Ayrıntılar [devir notunda](../docs/PROJECT_STATUS.md).
+
+`./.venv/Scripts/python.exe scripts/review-development.py` kaydedilmiş sekiz
+modelin doğrulama sonuçlarını ve iki ret deneyinin sonuçlarını yeniden üretir.
+Mevcut teşhis JSON'u varsa üzerine yazmadan karşılaştırır. Eğitim, eşik
+değişikliği veya nihai test yapılmaz; yerel model ve özellik dosyaları gerekir.
+
 ## Temperature ve sınıf bazlı ret: 7 Aralık 2026
 
 `calibration-v1` eski sonuçları koruyarak yeni iki model eğitti: 23 Eylül ilk
@@ -43,8 +72,8 @@ Kanıtlar: [sabit tasarım](../configs/calibration-v1.json), [rapor](calibration
 [seçim eğrileri](calibration-v1-thresholds.csv), [geçici karar](calibration-v1-decision.json),
 [tam kapsam ve metrik tanımları](../docs/experiment-protocol.md).
 Joblib/UBJ yeniden yükleme ve sınıf eşlemesi doğrulandı. UBJ ham temel modeldir;
-temperature ve etiket eşlemesi ayrıca uygulanır. 30 test, bağımlılık ve editör
-kontrolleri başarılı. Sonraki açık devam noktası hedefli Echo hata/ret analizidir.
+temperature ve etiket eşlemesi ayrıca uygulanır. Bu deney çalıştırıldığında
+30 test, bağımlılık ve editör kontrolleri başarılıydı.
 
 ## İlk açık-küme eşik karşılaştırması: 7 Aralık 2026
 

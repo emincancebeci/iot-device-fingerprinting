@@ -1,4 +1,5 @@
 """Compare a volume-normalized feature view with the saved calibration-v1 controls."""
+import argparse
 import hashlib
 import json
 import sys
@@ -50,12 +51,32 @@ def summarize(known, unknown, kp, up, columns, km, um, threshold, high, classes)
     return result
 
 
+def directional_size_view(matrix, fields):
+    normalized, names = volume_normalized(matrix, fields)
+    pooled_sizes = {"mean_packet_bytes", "min_packet_bytes", "max_packet_bytes", "std_packet_bytes"}
+    retained = [name for name in names if name not in pooled_sizes]
+    means = []
+    for direction in ("sent", "received"):
+        counts = matrix[:, fields.index(f"{direction}_packets")]
+        sizes = matrix[:, fields.index(f"{direction}_bytes")]
+        means.append(np.divide(sizes, counts, out=np.zeros_like(counts, dtype=float), where=counts > 0))
+    return np.column_stack([normalized[:, [names.index(name) for name in retained]], *means]), [
+        *retained, "mean_sent_packet_bytes", "mean_received_packet_bytes"]
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--directional-size", action="store_true", help="Run the separately versioned v2 experiment")
+    args = parser.parse_args()
     def deny_test(event, args):
         if event == "open" and "16-09-25" in str(args[0]):
             raise PermissionError("Final test excluded")
     sys.addaudithook(deny_test)
-    output = ROOT / "reports/echo-robustness-v1.json"
+    experiment = "echo-robustness-v2" if args.directional_size else "echo-robustness-v1"
+    output = ROOT / "reports" / f"{experiment}.json"
+    transform = directional_size_view if args.directional_size else volume_normalized
+    schema = "window-view-v8-directional-size" if args.directional_size else SCHEMA
+    candidate_mode = "directional_size" if args.directional_size else "direction_shares"
     reference = read_json(ROOT / "reports/calibration-v1.json")
     study = reference["study"]
     cfg = load_config(ROOT / study["sources"][0])
@@ -71,13 +92,13 @@ def main():
     count_column = fields.index("packet_count")
     max_echo = float(train[0][train[1] == ECHO, count_column].max())
     high = known[0][:, count_column] > max_echo
-    x_train, view_fields = volume_normalized(train[0], fields)
-    x_known, _ = volume_normalized(known[0], fields)
-    x_unknown, _ = volume_normalized(unknown[0], fields)
-    report = {"experiment": "echo-robustness-v1", "source_study": study,
+    x_train, view_fields = transform(train[0], fields)
+    x_known, _ = transform(known[0], fields)
+    x_unknown, _ = transform(unknown[0], fields)
+    report = {"experiment": experiment, "source_study": study,
               "source_artifacts": {name: data[3]["sha256"] for name, data in
                                    (("train", train), ("validation", known))},
-              "candidate_schema": SCHEMA, "candidate_features": view_fields, "test_evaluated": False,
+              "candidate_schema": schema, "candidate_features": view_fields, "test_evaluated": False,
               "training_echo_max_packets": max_echo, "results": {}}
     for source, base in zip(study["sources"], reference["bases"], strict=True):
         config = load_config(ROOT / source)
@@ -93,7 +114,7 @@ def main():
         temperature = fit_temperature(cal, train[1][~fit], columns)
         for mode, estimator, encoding, v_known, v_unknown, temp in (
             ("control", bundle["model"], bundle["label_encoder"], known[0], unknown[0], bundle["temperature"]),
-            ("direction_shares", model, encoder, x_known, x_unknown, temperature),
+            (candidate_mode, model, encoder, x_known, x_unknown, temperature),
         ):
             kp, columns = class_probabilities(estimator, v_known, encoding, classes)
             up, ucols = class_probabilities(estimator, v_unknown, encoding, classes)
