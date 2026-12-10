@@ -34,7 +34,26 @@ Aynı 11.455 eğitim ve 11.450 doğrulama penceresi, aynı 10 özellik ve aynı 
 
 İlk açık-küme ve ardından ayrı temperature kalibrasyonu denendi. Yeni 18 saat fit / 6 saat bilinen kalibrasyonu düzeninde **RF-temperature (T≈1,203, eşik 0,50)** ilk doğrulama yarısında geçici aday seçildi. Sonraki yarıda iki bilinmeyen sınıfın macro recall'ı **%96,89**, precision **%70,51**, F1 **%81,97**; global yanlış ret **%4,38**, ancak Echo sınıfında **%30,88** ile sınıf bazlı %5 bütçe başarısız. Aynı yeni RF ağırlıklarında ham kontrolün global reti %3,98; önceki v1'e farkın tamamı kalibrasyon değildir, fit/ret kuralı da değişti. Kalibrasyon bilinen skor ölçülerini iyileştirdi ama Echo sorununu çözmedi. [Yeni rapor](reports/calibration-v1.json), [geçici karar](reports/calibration-v1-decision.json) ve [önceki v1](reports/open-set-v1.json) korunuyor. Sonraki yarı daha önce geliştirmede kullanıldı; bağımsız/nihai test değildir. Eşik yeniden ayarlanmadı, karar dondurulmadı. **30 test** geçti; API ve web paneli henüz yok, nihai test kapalıdır.
 
-İlk küçük Python okuyucusu hazır: [inspect-pcap.py](scripts/inspect-pcap.py), varsayılan olarak ilk 1.000 paketin kaynak/hedef MAC sayılarını gösterir ve resmî listedeki cihaz adlarıyla eşleştirir. Bu adlar gerçek veri etiketleridir; model tahmini değildir.
+### Yerel PCAP tahmin demosu
+
+[analyze-capture.py](scripts/analyze-capture.py), Ethernet PCAP/PCAPNG kaydındaki
+unicast adreslerini cihaz listesi olmadan 60 saniyelik pencerelere ayırır.
+Kayıtlı, yerel RF-temperature paketi gerekir; komut model eğitmez.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/analyze-capture.py .\ornek.pcap --output .\analiz.json
+```
+
+`--output` verilmezse JSON standart çıktıya yazılır; mevcut dosyanın üzerine
+yazılmaz. İlk/son çıkarılan zaman pencereleri `boundary_window`, içteki beşten
+az paketli pencereler `insufficient_data` olarak gösterilir; bunlar model
+tarafından puanlanmaz. Diğerlerinde `known` veya `unknown_candidate` döner.
+Karar pencere düzeyinde ve geçicidir; skor kesinlik garantisi, bilinmeyen
+kararı da saldırı uyarısı değildir. MAC ve zaman yalnız çıktı metaverisidir.
+Bu komut tek başına nihai test için kullanılmaz. Aynı akışı HTTP üzerinden
+denemek için [yerel FastAPI çalıştırma ve yükleme örneği](backend/README.md).
+
+İlk küçük Python okuyucusu [inspect-pcap.py](scripts/inspect-pcap.py), varsayılan olarak ilk 1.000 paketin kaynak/hedef MAC sayılarını gösterir ve resmî listedeki cihaz adlarıyla eşleştirir. Bu adlar gerçek veri etiketleridir; model tahmini değildir.
 
 ## İlk okuyucuyu çalıştırma
 

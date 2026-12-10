@@ -6,6 +6,13 @@ Web paneli → token korumalı API → analiz kaydı → ayrı analiz işçisi �
 
 Eğitim çevrimdışı komutlarla yapılacak; kullanıcı yüklemeleri modeli yeniden eğitmeyecek.
 
+İlk yerel dikey kesit [analyze-capture.py](../scripts/analyze-capture.py):
+PCAP → mevcut v5 özellik çıkarımı → kayıtlı geçici RF-temperature → pencere
+kararlarını içeren JSON. Etiket listesi gerekmez; çıktıdaki MAC ve zaman
+modele verilmez. İlk [yerel API](../backend/README.md), bearer token korumalı
+yüklemeyi bu komutu çağıran tek arka plan işçisine bağlar. İşler ve sonuçlar
+süreç belleğindedir; ayrı işçi servisi ve kalıcı veri tabanı henüz yoktur.
+
 ## Sorumluluklar
 
 - Backend HTTP istekleri ve veritabanı işlemlerini yönetir.

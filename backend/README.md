@@ -7,4 +7,31 @@ Planlanan teknoloji: FastAPI, SQLAlchemy, PostgreSQL.
 - [app/db/](app/db/): tablolar ve veritabanı erişimi.
 - [app/services/](app/services/): analiz işi yönetimi ve işçi entegrasyonu.
 
-Bu klasör şu anda bir iskelettir; sunucu henüz çalıştırılabilir değildir. Özellik çıkarma kodu burada kopyalanmayacak; [ortak ML paketinden](../ml/) kullanılacaktır.
+## Yerel API'yi çalıştırma
+
+Repo kökünden, yerel model paketi hazırken:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:IOT_API_TOKEN = 'kendi-uzun-rastgele-tokenin'
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+```
+
+Ayrı terminalde aynı token ile ham PCAP/PCAPNG dosyasını gönder:
+
+```powershell
+$headers = @{ Authorization = 'Bearer kendi-uzun-rastgele-tokenin'; 'X-Capture-Name' = 'ornek.pcap' }
+$job = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/analyses -Headers $headers -ContentType 'application/octet-stream' -InFile .\ornek.pcap
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/analyses/$($job.id)" -Headers $headers
+# Durum completed olduğunda:
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/analyses/$($job.id)/result" -Headers $headers
+```
+
+POST, `202` ve analiz kimliği döndürür. Durumlar `queued`, `running`,
+`completed`, `failed`; sonuç tamamlanmadan sonuç ucu `409` döndürür.
+Tek arka plan işçisi [mevcut analiz komutunu](../scripts/analyze-capture.py)
+çalıştırır. Yükleme üst sınırı 512 MiB; yüklenmekte olanlar dahil aynı anda en
+çok dört iş kabul edilir. Geçici PCAP iş bitince silinir. Son sekiz biten iş
+süreç belleğinde saklanır; yeniden başlatmada kaybolur. Yalnız tek Uvicorn
+süreciyle yerelde çalıştırılır; PostgreSQL, ayrı işçi servisi ve panel henüz yoktur.
+Sonuçlar geçici model kararlarıdır; eğitim yapılmaz.
