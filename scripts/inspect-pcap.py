@@ -51,6 +51,7 @@ def main():
     scope.add_argument("--all", action="store_true", help="Read the entire capture")
     parser.add_argument("--csv", type=Path, help="Save address counts and UTC times")
     parser.add_argument("--features-csv", type=Path, help="Export labelled device/window features")
+    parser.add_argument("--unlabelled", action="store_true", help="Export all observed unicast addresses without a device list")
     parser.add_argument("--timing", action="store_true", help="Add v4 within-window timing features")
     parser.add_argument("--protocols", action="store_true", help="Add v5 protocol fractions (requires --timing)")
     parser.add_argument("--dns-targets", action="store_true", help="Add v6 outbound DNS/target counts (requires --protocols)")
@@ -72,6 +73,10 @@ def main():
         parser.error("Inventory and features must use different output files")
     if args.features_csv and not args.all:
         parser.error("Feature export requires --all to avoid sample-limited windows")
+    if args.unlabelled and not args.features_csv:
+        parser.error("--unlabelled requires --features-csv")
+    if args.unlabelled and args.dns_targets:
+        parser.error("--unlabelled does not support --dns-targets")
     if args.protocols and not (args.timing and args.features_csv):
         parser.error("--protocols requires --timing and --features-csv")
     if args.dns_targets and not args.protocols:
@@ -91,7 +96,7 @@ def main():
     packets = 0
     without_ethernet = 0
     try:
-        labels = load_labels(args.device_list)
+        labels = {} if args.unlabelled else load_labels(args.device_list)
         with PcapReader(str(args.pcap)) as reader:
             reader_name = type(reader).__name__
             for packet in islice(reader, None if args.all else args.limit):
@@ -110,7 +115,8 @@ def main():
                     first_seen[address] = min(first_seen.get(address, packet.time), packet.time)
                     last_seen[address] = max(last_seen.get(address, packet.time), packet.time)
                     windows[address][window] += 1
-                    if args.features_csv and address in labels:
+                    include = not (int(address[:2], 16) & 1) if args.unlabelled else address in labels
+                    if args.features_csv and include:
                         if args.protocols:
                             protocols[address, window][bucket] += 1
                         if args.timing:
@@ -186,7 +192,7 @@ def main():
                         start = datetime.fromtimestamp(window * args.window_seconds, UTC).isoformat()
                         smallest, largest, sum_squares = size_stats[address, window]
                         deviation = math.sqrt(count * sum_squares - size * size) / count
-                        writer.writerow([args.pcap.stem, address, labels[address], start,
+                        writer.writerow([args.pcap.stem, address, labels.get(address, ""), start,
                                          args.window_seconds, count, size, size / count,
                                          *directions[address, window], smallest, largest, deviation,
                                          *(timing_statistics(timestamps[address, window]) if args.timing else []),
