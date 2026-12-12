@@ -1,6 +1,6 @@
 # IoT cihaz tanıma: proje ve ilerleme dosyası
 
-**Durum tarihi:** 10 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü:** `aa2aa66`.
+**Durum tarihi:** 12 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü:** `aa2aa66`.
 Zamanlama geliştirmesi `5334b33` tabanı üzerinde yapıldı; kod, deney ayarları,
 doğrulama raporları ve bu devir notu birlikte sürümlenir. Ham veri ve modeller Git dışındadır.
 6 Aralık protokol geliştirmesi `46a8729` tabanında yapıldı. 7 Aralık DNS/hedef
@@ -17,7 +17,7 @@ Depo: https://github.com/emincancebeci/iot-device-fingerprinting
 ## 1. Devralan kişi için kısa özet
 
 - Proje, ağ trafiğinden IoT cihaz/model sınıfı tanıma ve eğitimde görülmeyen cihazları belirleme sistemidir.
-- Mevcut ürün, dosyadan çalışan Python komutlarıdır. Web uygulaması henüz yoktur.
+- Yerel Python komutları, FastAPI ve ilk React/Vite paneli çalışıyor.
 - UNSW'nin 2016 günlük kayıtlarından 23, 24, 25 Eylül dosyaları indirildi ve incelendi: toplam **2.283.957 paket**.
 - 60 saniyelik cihaz pencereleri için 10 sayısal özellik çıkarıldı; **59.733 satır** ham paketlerden yeniden hesaplanarak doğrulandı.
 - 8 bilinen sınıfla Random Forest ve XGBoost eğitildi. Her ikisi de 11.455 eğitim, 11.450 doğrulama penceresi kullandı.
@@ -35,7 +35,8 @@ Depo: https://github.com/emincancebeci/iot-device-fingerprinting
 - Yerel PCAP tahmin demosu çalışıyor: cihaz listesi olmadan v5 özelliklerini çıkarır ve kayıtlı geçici RF-temperature ile pencere kararlarını JSON'a yazar. 24 Eylül ham kaydından üretilen 20.079 unicast pencere içindeki 11.450 puanlanan bilinen pencerenin skor ve kararları kayıtlı v5 CSV yoluyla birebir eşleşti. Bu bir entegrasyon kontrolüdür; yeni model eğitimi, eşik seçimi veya başarı ölçümü değildir.
 - [Yerel FastAPI ve arka plan işçisi](../backend/README.md) token korumalı PCAP yükleme, durum ve JSON sonuç uçlarını sunuyor. Gerçek kayıtlı modelle sentetik bir PCAP yerel HTTP üzerinden tamamlandı. Bu entegrasyon kontrolüdür; yeni model başarısı ölçülmedi.
 - Yerel SQLite son sekiz biten işi ve sonuçları saklıyor. Gerçek model ve sentetik PCAP ile aynı sonuç yeniden başlatma öncesi ve sonrası birebir döndü. Yarım kalan işler yeniden çalıştırılmadan kesildi olarak işaretlenir.
-- **Bir sonraki iş:** API sonuçlarını panelde göstermek. PostgreSQL ve ayrı işçi servisi daha sonra ele alınabilir. Yeni etiketli Echo verisi edinilirse kapsama açığı ayrı incelenebilir. Nihai test kapalı.
+- İlk [yerel panel](../frontend/README.md) PCAP yükler, analiz durumunu izler, kayıtlı kimliği yeniden açar ve pencere sonuçlarını filtreler. Tarayıcıda sentetik PCAP ve gerçek kayıtlı modelle doğrulandı; bu bir entegrasyon kontrolüdür.
+- **Bir sonraki iş:** cihaz ayrıntıları/özetleri veya paketlenmiş yerel çalışma akışı. PostgreSQL ve ayrı işçi servisi henüz yoktur. Nihai test kapalı.
 
 ## 2. Projenin amacı ve anlamı
 
@@ -66,7 +67,7 @@ Hedeflenen kullanıcı akışı:
 | Bilinmeyen cihaz | Güven skoru, eşik, uyarı | İlk eşik ve temperature kalibrasyon deneyi tamam; global RF ret sınırı sağlansa da Echo sınıf sınırı aşılır; karar geçici, API/uyarı akışı yok |
 | FastAPI | Yükleme, analiz takibi, cihaz/tahmin/uyarı sorguları | Token korumalı yerel yükleme, durum ve pencere sonucu hazır; ayrı cihaz/uyarı uçları yok |
 | PostgreSQL | Cihaz, analiz, tahmin ve uyarı kayıtları | Tasarım notları var; uygulanmadı |
-| React/Vite panel | Listeler, filtreler, grafikler | Dizin iskeleti |
+| React/Vite panel | Listeler, filtreler, grafikler | Yerel yükleme, durum, özet ve filtreli pencere listesi hazır; cihaz ayrıntısı/grafik yok |
 | Docker Compose | Belgelenmiş tek komutla yerel kurulum | Henüz yok |
 | Rapor/sunum | Yöntem, deneyler, sınırlılıklar, demo | Teknik notlar var; nihai teslim belgeleri yok |
 | Drift | Cihaz davranışının zamanla sapmasını izleme | İsteğe bağlı; başlanmadı |
@@ -581,7 +582,7 @@ doğrulama pencerelerine aittir; bağımsız test değildir. Ayrı etiketli yoğ
 - Doğrulama günü geliştirme için tekrar kullanıldıkça ona uyum riski artar. Bütün denemeler kaydedilmeli; nihai test model/eşik seçiminde kullanılmamalı.
 - Zamanlama, ilk protokol oranları ve dar kapsamlı IPv4 DNS/hedef özellikleri 23/24 Eylül için eklendi. IPv6 tek gruptur; IPv6 hedefleri, TCP/şifreli DNS, mDNS ve sıkıştırılmış sorular ayrıştırılmaz. Eski 10/15/22 özellikli sonuçlar korunuyor; v6 iyileşme sağlamadı.
 - İlk eşik ve temperature kalibrasyonu doğrulamada incelendi; yeni seçilen RF global yanlış reti %4,38 olsa da Echo %30,88 ile sınıf bütçesini aştı. Kalibrasyon bu sorunu çözmedi. Bağımsız test ve saha yanlış alarm oranı ölçülmedi; düşük güven güvenilir açık-küme garantisi değildir.
-- Yerel API tek süreçte tek arka plan işçisiyle çalışır. SQLite son sekiz biten işi saklar; yarım işler otomatik tekrar çalıştırılmaz. PostgreSQL, ayrı işçi servisi, panel ve Docker Compose henüz yoktur.
+- Yerel API tek süreçte tek arka plan işçisiyle çalışır. SQLite son sekiz biten işi saklar; yarım işler otomatik tekrar çalıştırılmaz. İlk panel yereldir; PostgreSQL, ayrı işçi servisi ve Docker Compose henüz yoktur.
 - Son rapor, sunum ve demo videosu hazırlanmadı. Mevcut belge, bitirme raporunun yerine geçmez.
 - Otuz test ve ham veri doğrulamaları önemli kontrollerdir; her olası dosya/kenar durumunun hatasız olduğunun garantisi değildir.
 
@@ -612,7 +613,7 @@ doğrulama pencerelerine aittir; bağımsız test değildir. Ayrı etiketli yoğ
 | [configs/](../configs/) | Dondurulmuş başlangıç deneyleri |
 | [reports/](../reports/) | Küçük envanterler, metrikler, doğrulama kayıtları |
 | [tests/](../tests/) | 38 otomatik test |
-| [backend/](../backend/), [frontend/](../frontend/) | Gelecek API/panel için dizin iskeleti |
+| [backend/](../backend/), [frontend/](../frontend/) | Yerel FastAPI, SQLite ve React/Vite paneli |
 | [ml/](../ml/) | Gelecekte ortak paket; şu an gerçek eğitim kodu scripts altında |
 
 Planlanan uygulama mimarisi [architecture.md](architecture.md) içindedir; oradaki işçi/API/veritabanı anlatımı uygulanmış özellik sanılmamalıdır.
@@ -691,7 +692,7 @@ veya PostgreSQL/ayrı işçi akışı ele alınabilir.
 4. Tamamlandı: ayrı v4 şeması, 15 sütunluk izin listesi ve yeni CSV/manifest/ayarlar.
 5. Tamamlandı: RF/XGBoost karşılaştırması; iki modelde de doğrulama Macro-F1 ve Belkin F1 arttı.
 6. İlk protokol/DNS/hedef, açık-küme, kalibrasyon, Echo teşhisi ve yön payları deneyi tamamlandı. Yoğun Echo hattındaki hata sürüyor; nihai karar dondurulmadı.
-7. Yerel PCAP → kayıtlı model → JSON yolu token korumalı API ve süreç içi tek işçiye bağlandı. Yerel SQLite saklama eklendi; PostgreSQL, ayrı işçi servisi ve panel henüz geliştirilmedi. Kullanıcı yüklemesi eğitim değil, kayıtlı modelle analiz yapar.
+7. Yerel PCAP → kayıtlı model → JSON yolu token korumalı API, yerel SQLite ve ilk React/Vite paneline bağlandı. PostgreSQL ve ayrı işçi servisi henüz geliştirilmedi. Kullanıcı yüklemesi eğitim değil, kayıtlı modelle analiz yapar.
 8. Seçimler dondurulunca nihai test ve bilinmeyen test sınıfları değerlendirilir; ardından Docker, teslim raporu ve sunum tamamlanır.
 
 Bu sıra yeni bir 25 günlük takvim değildir. Zamanlama/protokol özellikleri sonuç seçmek için test dosyası üzerinde denenmemelidir. Nihai test daha sonra tek seferlik değerlendirme olarak kullanılmalı; sonuçlarına göre ayar değiştirilirse artık aynı dosya bağımsız nihai test diye sunulmamalıdır.

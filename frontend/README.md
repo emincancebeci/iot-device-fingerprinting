@@ -1,13 +1,21 @@
-# Frontend
+# Yerel React/Vite paneli
 
-Planlanan teknoloji: React, Vite, Recharts.
+1. [Yerel API'yi](../backend/README.md) kendi tokenınla aç (`127.0.0.1:8000`).
+2. Depo kökünden paneli başlat:
 
-İlk ekranlar:
+```powershell
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run dev
+```
 
-1. PCAP yükleme ve analiz durumu.
-2. Cihaz listesi: cihaz kimliği, tahmin edilen sınıf, güven skoru, son görülme.
-3. Cihaz ayrıntısı: pencere bazında tahmin geçmişi.
-4. Bilinmeyen cihaz uyarıları ve tür/güven/tarih filtreleri.
-5. Tür dağılımı ve uyarı zaman çizelgesi.
+Vite'ın yazdığı yerel adresi aç (varsayılan `http://127.0.0.1:5173`).
+Aynı API tokenı ile PCAP/PCAPNG yükle veya kayıtlı bir analiz kimliğini sorgula.
+İstemci analiz durumunu otomatik izler. Özet benzersiz MAC sayısını ve pencere
+kararlarını gösterir. Tablo karar, MAC veya sınıfa göre filtrelenir; zaman
+sütunu UTC'dir. Token yalnız sayfa belleğinde kalır.
 
-Uygulama henüz oluşturulmadı; paket sürümleri gerçek geliştirme ortamı kontrol edildikten sonra seçilecek.
+Paketlemek için `npm.cmd --prefix frontend run build`, yerelde paketi önizlemek
+için `npm.cmd --prefix frontend run preview`. Her iki Vite çalıştırma biçimi de
+`/api` isteklerini yerel API'ye iletir. Bulut dağıtımı yapılmamıştır.
+
+Bilinmeyen, pencere düzeyinde geçici bir **aday kararıdır**, saldırı tespiti değildir.

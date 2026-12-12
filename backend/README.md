@@ -39,5 +39,6 @@ kimliklerle sorgulanabilir. Varsayılan dosya Git dışında tutulan
 Yüklemesi tamamlanmamış kayıtlar başlangıçta silinir. Önceki süreçte sırada
 veya çalışıyor görünen işler `failed` / `analysis_interrupted` olarak işaretlenir,
 kendiliğinden yeniden çalıştırılmaz. Yalnız tek Uvicorn süreciyle yerelde
-çalıştırılır; PostgreSQL, ayrı işçi servisi ve panel henüz yoktur. Sonuçlar
-geçici model kararlarıdır; eğitim yapılmaz.
+çalıştırılır; PostgreSQL ve ayrı işçi servisi henüz yoktur. Sonuçlar geçici
+model kararlarıdır; eğitim yapılmaz. Tarayıcıdan kullanım için
+[yerel panel](../frontend/README.md) çalıştırılabilir.
