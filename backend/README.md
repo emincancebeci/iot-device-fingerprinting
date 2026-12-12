@@ -31,7 +31,13 @@ POST, `202` ve analiz kimliği döndürür. Durumlar `queued`, `running`,
 `completed`, `failed`; sonuç tamamlanmadan sonuç ucu `409` döndürür.
 Tek arka plan işçisi [mevcut analiz komutunu](../scripts/analyze-capture.py)
 çalıştırır. Yükleme üst sınırı 512 MiB; yüklenmekte olanlar dahil aynı anda en
-çok dört iş kabul edilir. Geçici PCAP iş bitince silinir. Son sekiz biten iş
-süreç belleğinde saklanır; yeniden başlatmada kaybolur. Yalnız tek Uvicorn
-süreciyle yerelde çalıştırılır; PostgreSQL, ayrı işçi servisi ve panel henüz yoktur.
-Sonuçlar geçici model kararlarıdır; eğitim yapılmaz.
+çok dört iş kabul edilir. Geçici PCAP normal iş bitiminde silinir. Son sekiz
+biten iş SQLite'ta kalır; aynı veritabanıyla yeniden başlatılınca önceki
+kimliklerle sorgulanabilir. Varsayılan dosya Git dışında tutulan
+`data/interim/analyses.sqlite3`; `IOT_ANALYSIS_DB` ile başka bir yol seçilebilir.
+
+Yüklemesi tamamlanmamış kayıtlar başlangıçta silinir. Önceki süreçte sırada
+veya çalışıyor görünen işler `failed` / `analysis_interrupted` olarak işaretlenir,
+kendiliğinden yeniden çalıştırılmaz. Yalnız tek Uvicorn süreciyle yerelde
+çalıştırılır; PostgreSQL, ayrı işçi servisi ve panel henüz yoktur. Sonuçlar
+geçici model kararlarıdır; eğitim yapılmaz.

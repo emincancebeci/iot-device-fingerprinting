@@ -8,11 +8,12 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from secrets import compare_digest
 from tempfile import TemporaryDirectory
-from threading import Lock
 from uuid import UUID, uuid4
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+
+from .analysis_store import AnalysisStore
 
 ROOT = Path(__file__).resolve().parents[2]
 CAPTURE_MAGIC = {bytes.fromhex(value) for value in (
@@ -28,17 +29,16 @@ def run_analysis(capture: Path) -> str:
     return output.read_text(encoding="utf-8")
 
 
-def create_app(*, token=None, max_upload_bytes=512 * 1024 * 1024, analyze=run_analysis):
-    jobs = {}
-    lock = Lock()
-    max_pending, max_results = 4, 8
-
+def create_app(*, token=None, max_upload_bytes=512 * 1024 * 1024, analyze=run_analysis, db_path=None):
     @asynccontextmanager
     async def lifespan(app):
         secret = token if token is not None else os.getenv("IOT_API_TOKEN")
         if not secret or not secret.strip():
             raise RuntimeError("Set IOT_API_TOKEN before starting the API")
         app.state.token_digest = hashlib.sha256(secret.encode()).digest()
+        path = db_path or os.getenv("IOT_ANALYSIS_DB") or ROOT / "data/interim/analyses.sqlite3"
+        app.state.store = AnalysisStore(Path(path), max_pending=4, max_results=8)
+        app.state.store.initialize()
         with ThreadPoolExecutor(max_workers=1, thread_name_prefix="capture-analysis") as worker:
             app.state.worker = worker
             yield
@@ -51,19 +51,10 @@ def create_app(*, token=None, max_upload_bytes=512 * 1024 * 1024, analyze=run_an
 
     app = FastAPI(title="IoT Capture Analysis", lifespan=lifespan, dependencies=[Depends(authorize)])
 
-    def finish(job_id, status, result=None):
-        with lock:
-            jobs.pop(job_id)
-            jobs[job_id] = {"status": status, "result": result}
-            completed = [key for key, job in jobs.items() if job["status"] in {"completed", "failed"}]
-            for key in completed[:-max_results]:
-                del jobs[key]
-
-    def work(job_id, capture, directory):
-        with lock:
-            jobs[job_id] = {"status": "running"}
+    def work(store, job_id, capture, directory):
         result = None
         try:
+            store.set_status(job_id, "running")
             result = analyze(capture)
         except Exception:
             LOGGER.exception("Capture analysis failed for job %s", job_id)
@@ -71,7 +62,7 @@ def create_app(*, token=None, max_upload_bytes=512 * 1024 * 1024, analyze=run_an
             try:
                 directory.cleanup()
             finally:
-                finish(job_id, "completed" if result is not None else "failed", result)
+                store.finish(job_id, result)
 
     @app.post("/analyses", status_code=202)
     async def submit(request: Request, response: Response, x_capture_name: str = Header()):
@@ -80,10 +71,9 @@ def create_app(*, token=None, max_upload_bytes=512 * 1024 * 1024, analyze=run_an
         if "16-09-25" in x_capture_name:
             raise HTTPException(400, "The reserved test capture is excluded")
         job_id = uuid4()
-        with lock:
-            if sum(job["status"] in {"uploading", "queued", "running"} for job in jobs.values()) >= max_pending:
-                raise HTTPException(429, "Analysis queue is full")
-            jobs[job_id] = {"status": "uploading"}
+        store = request.app.state.store
+        if not store.reserve(job_id):
+            raise HTTPException(429, "Analysis queue is full")
 
         directory = None
         submitted = False
@@ -100,37 +90,36 @@ def create_app(*, token=None, max_upload_bytes=512 * 1024 * 1024, analyze=run_an
                 stream.seek(0)
                 if stream.read(4) not in CAPTURE_MAGIC:
                     raise HTTPException(400, "Expected a PCAP or PCAPNG capture")
-            with lock:
-                jobs[job_id] = {"status": "queued"}
-            request.app.state.worker.submit(work, job_id, capture, directory)
+            store.set_status(job_id, "queued")
+            request.app.state.worker.submit(work, store, job_id, capture, directory)
             submitted = True
         finally:
             if not submitted:
-                with lock:
-                    jobs.pop(job_id, None)
-                if directory is not None:
-                    directory.cleanup()
+                try:
+                    store.discard(job_id)
+                finally:
+                    if directory is not None:
+                        directory.cleanup()
         response.headers["Location"] = f"/analyses/{job_id}"
         return {"id": str(job_id), "status": "queued"}
 
-    def get_job(job_id):
-        with lock:
-            job = jobs.get(job_id)
-        if job is None or job["status"] == "uploading":
+    def get_job(request, job_id, *, include_result=False):
+        job = request.app.state.store.get(job_id, include_result=include_result)
+        if job is None:
             raise HTTPException(404, "Analysis not found")
         return job
 
     @app.get("/analyses/{job_id}")
-    def status(job_id: UUID):
-        job = get_job(job_id)
+    def status(job_id: UUID, request: Request):
+        job = get_job(request, job_id)
         result = {"id": str(job_id), "status": job["status"]}
         if job["status"] == "failed":
-            result["error"] = "capture_analysis_failed"
+            result["error"] = job["error"]
         return result
 
     @app.get("/analyses/{job_id}/result")
-    def result(job_id: UUID):
-        job = get_job(job_id)
+    def result(job_id: UUID, request: Request):
+        job = get_job(request, job_id, include_result=True)
         if job["status"] != "completed":
             raise HTTPException(409, "Analysis result is unavailable")
         return Response(job["result"], media_type="application/json")

@@ -26,14 +26,14 @@
 - Python ortamı `.venv/Scripts/python.exe`; paketler `requirements.txt` içinde sabit.
 - Temel test: `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
 - Bağımlılık kontrolü: `.\.venv\Scripts\python.exe -m pip check`
-- Son doğrulamada 37 test geçti. Ham veri, üretilmiş özellikler ve modeller Git dışında; yeni klonda yerel olduklarını varsayma.
+- Son doğrulamada 38 test geçti. Ham veri, üretilmiş özellikler ve modeller Git dışında; yeni klonda yerel olduklarını varsayma.
 - Sayısal özelliklerin kaynağı ve kuralları `docs/PROJECT_STATUS.md` içinde. Kaynak/hedefi aynı paket, toplamda bir; yön sütunlarının ikisinde sayılır.
 - Joblib/UBJ sınıf kodları ile cihaz adlarının eşlemesini koru. Yapılandırmadaki sınıf sırasını doğrudan olasılık sütunu sırası sanma.
 - Git sahiplik farkı varsa projeye özgü `git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje ...` kullanıldı; global ayarı kendiliğinden değiştirme.
 
 ## Devam noktası
 
-Yerel token korumalı FastAPI yükleme → tek arka plan işçisi → durum ve JSON sonuç hattı çalışıyor. Uvicorn ve gerçek kayıtlı modelle sentetik PCAP üzerinden doğrulandı; 37 test geçti. İşler/sonuçlar süreç belleğinde, PostgreSQL/ayrı işçi servisi/panel yok. Çalıştırma `backend/README.md` içinde. Model, eşik ve nihai test ayrımı değişmedi.
+Yerel token korumalı FastAPI yükleme → tek arka plan işçisi → durum ve JSON sonuç hattı çalışıyor. SQLite son sekiz biten işi yeniden başlatma sonrasında saklar; yarım işler `analysis_interrupted` olur. Gerçek kayıtlı model ve sentetik PCAP ile yeniden başlatma doğrulandı; 38 test geçti. PostgreSQL/ayrı işçi servisi/panel yok. Çalıştırma `backend/README.md` içinde. Model, eşik ve nihai test ayrımı değişmedi.
 
 `echo-robustness-v2`: yön başına ortalama paket boyutu, yoğun 216 Echo penceresinde doğru kabulü artırmadı. Bilinmeyen macro recall iki ailede geriledi, aday seçilmedi; model/eşik ve nihai test ayrımı değişmedi. Ayrı etiketli yoğun veri gelene kadar entegrasyon sürdürülür.
 

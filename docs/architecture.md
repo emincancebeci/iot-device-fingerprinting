@@ -10,8 +10,10 @@ Eğitim çevrimdışı komutlarla yapılacak; kullanıcı yüklemeleri modeli ye
 PCAP → mevcut v5 özellik çıkarımı → kayıtlı geçici RF-temperature → pencere
 kararlarını içeren JSON. Etiket listesi gerekmez; çıktıdaki MAC ve zaman
 modele verilmez. İlk [yerel API](../backend/README.md), bearer token korumalı
-yüklemeyi bu komutu çağıran tek arka plan işçisine bağlar. İşler ve sonuçlar
-süreç belleğindedir; ayrı işçi servisi ve kalıcı veri tabanı henüz yoktur.
+yüklemeyi bu komutu çağıran tek arka plan işçisine bağlar. İş durumları ve
+son sekiz sonuç yerel SQLite dosyasında tutulur. Yeniden başlatmada tamamlanan
+işlere erişilir; yarım kalan işler yeniden çalıştırılmadan başarısız olarak
+işaretlenir. PostgreSQL ve ayrı işçi servisi henüz yoktur.
 
 ## Sorumluluklar
 

@@ -29,12 +29,13 @@ Depo: https://github.com/emincancebeci/iot-device-fingerprinting
 - İlk bilinmeyen deneyi `open-set-v1`: ortak 22 özellikli RF ve XGBoost, yalnız HP Printer / TP-Link Smart plug ile karşılaştırıldı. İlk doğrulama yarısında seçilen **RF + 0,56 eşik** geçici aday. Sonraki yarıda bilinmeyen macro recall **%97,24**, precision **%59,35**, F1 **%74,03**; bilinen yanlış ret **%7,20**, seçimdeki %5 bütçesini aştı. Echo yanlış ret %30,74. Nihai karar dondurulmadı; bu bağımsız test değildir.
 - `calibration-v1`: aynı 22 özellikte 23 Eylül ilk 18 saat fit / son 6 saat bilinen kalibrasyonu yapıldı; ham/temperature kontrolleri karşılaştırıldı. Seçimde **yeni RF + T≈1,203 + eşik 0,50** geçici aday oldu. Sonraki doğrulama yarısında bilinmeyen macro recall **%96,89**, precision **%70,51**, F1 **%81,97**, global yanlış ret **%4,38**; ancak Echo yanlış ret **%30,88**. Sınıf bazlı bütçe başarısız; karar dondurulmadı. Globalde v1'e fark yalnız kalibrasyona bağlanamaz: fit verisi/ret kuralı da değişti.
 - Echo teşhisi tamamlandı: 222 reddin 218'i 02:00–06:00 UTC aralığında, 216'sında eşik öncesi ilk tahmin Netatmo Welcome. Reddedilen grupta medyan 1.248 paket, doğru kabul edilen grupta 22 paket. Bu ilişki, kullanıcı etkinliğini veya tek bir özelliğin nedensel etkisini kanıtlamaz.
-- Son kontrolde **37 test geçti**, `pip check` sorun bildirmedi. Sekiz kapalı-küme modelinin, iki eşik deneyinin ve ilk Echo dayanıklılık deneyinin sonuçları daha önce yeniden üretildi.
+- Son kontrolde **38 test geçti**, `pip check` sorun bildirmedi. Sekiz kapalı-küme modelinin, iki eşik deneyinin ve ilk Echo dayanıklılık deneyinin sonuçları daha önce yeniden üretildi.
 - Echo dayanıklılık deneyinde ham hacim toplamları yerine iki yön payı kullanıldı. Eğitimdeki Echo maksimumunu aşan 216 sonraki-yarı penceresinde iki ailede de doğru tahmin 0/216 kaldı. Yeni görünüm seçilmedi.
 - İkinci Echo deneyi, birleşik boyut istatistikleri yerine giden/gelen ortalama paket boyutlarını denedi. Yoğun 216 pencerede doğru kabul iki modelde de 0 kaldı, bilinmeyen macro recall geriledi. Aday seçilmedi.
 - Yerel PCAP tahmin demosu çalışıyor: cihaz listesi olmadan v5 özelliklerini çıkarır ve kayıtlı geçici RF-temperature ile pencere kararlarını JSON'a yazar. 24 Eylül ham kaydından üretilen 20.079 unicast pencere içindeki 11.450 puanlanan bilinen pencerenin skor ve kararları kayıtlı v5 CSV yoluyla birebir eşleşti. Bu bir entegrasyon kontrolüdür; yeni model eğitimi, eşik seçimi veya başarı ölçümü değildir.
 - [Yerel FastAPI ve arka plan işçisi](../backend/README.md) token korumalı PCAP yükleme, durum ve JSON sonuç uçlarını sunuyor. Gerçek kayıtlı modelle sentetik bir PCAP yerel HTTP üzerinden tamamlandı. Bu entegrasyon kontrolüdür; yeni model başarısı ölçülmedi.
-- **Bir sonraki iş:** API sonuçlarını panelde göstermek ve kalıcı analiz/veri tabanı akışını eklemek. Yeni etiketli Echo verisi edinilirse kapsama açığı ayrı ele alınabilir. Nihai test kapalı.
+- Yerel SQLite son sekiz biten işi ve sonuçları saklıyor. Gerçek model ve sentetik PCAP ile aynı sonuç yeniden başlatma öncesi ve sonrası birebir döndü. Yarım kalan işler yeniden çalıştırılmadan kesildi olarak işaretlenir.
+- **Bir sonraki iş:** API sonuçlarını panelde göstermek. PostgreSQL ve ayrı işçi servisi daha sonra ele alınabilir. Yeni etiketli Echo verisi edinilirse kapsama açığı ayrı incelenebilir. Nihai test kapalı.
 
 ## 2. Projenin amacı ve anlamı
 
@@ -580,7 +581,7 @@ doğrulama pencerelerine aittir; bağımsız test değildir. Ayrı etiketli yoğ
 - Doğrulama günü geliştirme için tekrar kullanıldıkça ona uyum riski artar. Bütün denemeler kaydedilmeli; nihai test model/eşik seçiminde kullanılmamalı.
 - Zamanlama, ilk protokol oranları ve dar kapsamlı IPv4 DNS/hedef özellikleri 23/24 Eylül için eklendi. IPv6 tek gruptur; IPv6 hedefleri, TCP/şifreli DNS, mDNS ve sıkıştırılmış sorular ayrıştırılmaz. Eski 10/15/22 özellikli sonuçlar korunuyor; v6 iyileşme sağlamadı.
 - İlk eşik ve temperature kalibrasyonu doğrulamada incelendi; yeni seçilen RF global yanlış reti %4,38 olsa da Echo %30,88 ile sınıf bütçesini aştı. Kalibrasyon bu sorunu çözmedi. Bağımsız test ve saha yanlış alarm oranı ölçülmedi; düşük güven güvenilir açık-küme garantisi değildir.
-- Yerel API tek süreçte tek arka plan işçisiyle çalışır. İşler ve sonuçlar bellekte, yeniden başlatmada kaybolur. PostgreSQL, ayrı işçi servisi, panel ve Docker Compose henüz yoktur.
+- Yerel API tek süreçte tek arka plan işçisiyle çalışır. SQLite son sekiz biten işi saklar; yarım işler otomatik tekrar çalıştırılmaz. PostgreSQL, ayrı işçi servisi, panel ve Docker Compose henüz yoktur.
 - Son rapor, sunum ve demo videosu hazırlanmadı. Mevcut belge, bitirme raporunun yerine geçmez.
 - Otuz test ve ham veri doğrulamaları önemli kontrollerdir; her olası dosya/kenar durumunun hatasız olduğunun garantisi değildir.
 
@@ -591,6 +592,7 @@ doğrulama pencerelerine aittir; bağımsız test değildir. Ayrı etiketli yoğ
 | [inspect-pcap.py](../scripts/inspect-pcap.py) | Etiket okuma, Ether/Dot3, cihaz envanteri ve pencere özellikleri |
 | [analyze-capture.py](../scripts/analyze-capture.py) | Yerel PCAP dosyasından kayıtlı modelle geçici pencere kararları |
 | [main.py](../backend/app/main.py) | Token korumalı yerel API ve arka plan analiz işi |
+| [analysis_store.py](../backend/app/analysis_store.py) | Yerel SQLite iş durumu ve sonuç saklama |
 | [validate-features.py](../scripts/validate-features.py) | Ham başlıklardan bağımsız özellik kontrolü |
 | [download-unsw.ps1](../scripts/download-unsw.ps1) | Veri indirme, boyut ve yerel SHA256 kaydı |
 | [compare-captures.py](../scripts/compare-captures.py) | Günler arası cihaz/pencere yoğunluğu |
@@ -609,7 +611,7 @@ doğrulama pencerelerine aittir; bağımsız test değildir. Ayrı etiketli yoğ
 | [compare-models.py](../scripts/compare-models.py) | Aynı deney koşullarını doğrulayarak rapor karşılaştırma |
 | [configs/](../configs/) | Dondurulmuş başlangıç deneyleri |
 | [reports/](../reports/) | Küçük envanterler, metrikler, doğrulama kayıtları |
-| [tests/](../tests/) | 37 otomatik test |
+| [tests/](../tests/) | 38 otomatik test |
 | [backend/](../backend/), [frontend/](../frontend/) | Gelecek API/panel için dizin iskeleti |
 | [ml/](../ml/) | Gelecekte ortak paket; şu an gerçek eğitim kodu scripts altında |
 
@@ -678,17 +680,18 @@ dondurulmadı. Kalibrasyon bilinen skor metriklerini iyileştirdi, Echo sorununu
 Echo teşhisi, iki dayanıklılık deneyi, yerel PCAP demosu ve API/işçi
 entegrasyonu tamamlandı. Yoğun TCP dönemindeki sınıflandırma hatası çözülmedi;
 API mevcut geçici kararı aynen kullanıyor. Eski sonuçlar korundu; nihai test
-kapalı. Sonraki açık devamda panel veya kalıcı iş/veri tabanı akışı ele alınabilir.
+kapalı. Yerel sonuç saklama SQLite ile eklendi. Sonraki açık devamda panel
+veya PostgreSQL/ayrı işçi akışı ele alınabilir.
 
 Önerilen devam sırası:
 
-1. Depo durumu, yerel veriler ve 37 test kontrol edilir. Bu belge ile deney protokolü okunur.
+1. Depo durumu, yerel veriler ve 38 test kontrol edilir. Bu belge ile deney protokolü okunur.
 2. Tamamlandı: pencere içi zamanlama tanımı; sıralama, tek paket/eşit zaman ve aynı MAC kontrolleri.
 3. Tamamlandı: elle hesaplanabilir örnekler ve ham zaman damgalarından bağımsız kontrol.
 4. Tamamlandı: ayrı v4 şeması, 15 sütunluk izin listesi ve yeni CSV/manifest/ayarlar.
 5. Tamamlandı: RF/XGBoost karşılaştırması; iki modelde de doğrulama Macro-F1 ve Belkin F1 arttı.
 6. İlk protokol/DNS/hedef, açık-küme, kalibrasyon, Echo teşhisi ve yön payları deneyi tamamlandı. Yoğun Echo hattındaki hata sürüyor; nihai karar dondurulmadı.
-7. Yerel PCAP → kayıtlı model → JSON yolu token korumalı API ve süreç içi tek işçiye bağlandı. PostgreSQL, ayrı işçi servisi ve panel henüz geliştirilmedi. Kullanıcı yüklemesi eğitim değil, kayıtlı modelle analiz yapar.
+7. Yerel PCAP → kayıtlı model → JSON yolu token korumalı API ve süreç içi tek işçiye bağlandı. Yerel SQLite saklama eklendi; PostgreSQL, ayrı işçi servisi ve panel henüz geliştirilmedi. Kullanıcı yüklemesi eğitim değil, kayıtlı modelle analiz yapar.
 8. Seçimler dondurulunca nihai test ve bilinmeyen test sınıfları değerlendirilir; ardından Docker, teslim raporu ve sunum tamamlanır.
 
 Bu sıra yeni bir 25 günlük takvim değildir. Zamanlama/protokol özellikleri sonuç seçmek için test dosyası üzerinde denenmemelidir. Nihai test daha sonra tek seferlik değerlendirme olarak kullanılmalı; sonuçlarına göre ayar değiştirilirse artık aynı dosya bağımsız nihai test diye sunulmamalıdır.

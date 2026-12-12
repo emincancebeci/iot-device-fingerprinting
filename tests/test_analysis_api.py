@@ -1,7 +1,10 @@
 import subprocess
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from threading import Event
 from time import monotonic, sleep
+from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
@@ -24,6 +27,11 @@ def wait_for_terminal(client, url):
 
 
 class AnalysisAPITest(unittest.TestCase):
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.db_path = Path(directory.name) / "analyses.sqlite3"
+
     def test_background_processing_auth_and_upload_validation(self):
         started, release = Event(), Event()
         captures = []
@@ -36,7 +44,8 @@ class AnalysisAPITest(unittest.TestCase):
             release.wait(5)
             return '{"windows": []}'
 
-        with TestClient(create_app(token="testing-token", max_upload_bytes=16, analyze=analyze)) as client:
+        with TestClient(create_app(token="testing-token", max_upload_bytes=16, analyze=analyze,
+                                   db_path=self.db_path)) as client:
             self.assertEqual(client.post("/analyses", content=PAYLOAD).status_code, 401)
             self.assertEqual(client.post("/analyses", headers=HEADERS, content=b"wrong").status_code, 400)
             oversized = iter([PAYLOAD, b"x" * 16])
@@ -62,7 +71,7 @@ class AnalysisAPITest(unittest.TestCase):
         def analyze(path):
             raise subprocess.CalledProcessError(2, "internal command")
 
-        with TestClient(create_app(token="testing-token", analyze=analyze)) as client:
+        with TestClient(create_app(token="testing-token", analyze=analyze, db_path=self.db_path)) as client:
             with self.assertLogs("backend.app.main", level="ERROR"):
                 queued = client.post("/analyses", headers=HEADERS, content=PAYLOAD)
                 self.assertEqual(queued.status_code, 202)
@@ -71,3 +80,28 @@ class AnalysisAPITest(unittest.TestCase):
             self.assertEqual(state["status"], "failed")
             self.assertEqual(state["error"], "capture_analysis_failed")
             self.assertEqual(client.get(path + "/result", headers=HEADERS).status_code, 409)
+
+    def test_restart_keeps_completed_results_and_marks_interrupted_jobs(self):
+        first = create_app(token="testing-token", analyze=lambda _: '{"windows": []}', db_path=self.db_path)
+        with TestClient(first) as client:
+            response = client.post("/analyses", headers=HEADERS, content=PAYLOAD)
+            self.assertEqual(response.status_code, 202)
+            path = response.headers["Location"]
+            self.assertEqual(wait_for_terminal(client, path)["status"], "completed")
+        store = first.state.store
+        interrupted = {state: uuid4() for state in ("uploading", "queued", "running")}
+        for state, job_id in interrupted.items():
+            self.assertTrue(store.reserve(job_id))
+            store.set_status(job_id, state)
+
+        def must_not_rerun(_):
+            self.fail("An interrupted capture was replayed")
+
+        with TestClient(create_app(token="testing-token", analyze=must_not_rerun, db_path=self.db_path)) as client:
+            self.assertEqual(client.get(path, headers=HEADERS).json()["status"], "completed")
+            self.assertEqual(client.get(path + "/result", headers=HEADERS).json(), {"windows": []})
+            self.assertEqual(client.get(f"/analyses/{interrupted['uploading']}", headers=HEADERS).status_code, 404)
+            for state in ("queued", "running"):
+                response = client.get(f"/analyses/{interrupted[state]}", headers=HEADERS)
+                self.assertEqual(response.json()["status"], "failed")
+                self.assertEqual(response.json()["error"], "analysis_interrupted")
