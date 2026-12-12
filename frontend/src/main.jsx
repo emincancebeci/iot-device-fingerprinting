@@ -35,7 +35,7 @@ async function request(path, token, options = {}) {
   throw new Error(messages[response.status] || "API yanıt vermedi. Yerel hizmeti kontrol et.");
 }
 
-function ResultTable({ windows }) {
+function ResultTable({ windows, ready, busy }) {
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
@@ -46,21 +46,18 @@ function ResultTable({ windows }) {
   }, [windows, filter, query]);
   const pageCount = Math.max(1, Math.ceil(selected.length / pageSize));
 
-  return <section className="card results" aria-labelledby="table-title">
-    <div className="section-head">
-      <div><h2 id="table-title">Pencere sonuçları</h2><p>Cihaz adresi, sınıf tahmini ve güven skoru</p></div>
-      <span className="count-label">{number.format(selected.length)} pencere</span>
-    </div>
+  return <section className="results" aria-label="Pencere tablosu">
     <div className="filters">
-      <label>Karar<select value={filter} onChange={(e) => { setFilter(e.target.value); setPage(0); }}>
+      <label htmlFor="decision-filter">Karar</label>
+      <select id="decision-filter" value={filter} onChange={(e) => { setFilter(e.target.value); setPage(0); }}>
         <option value="all">Tüm kararlar</option>
         {Object.entries(decisions).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-      </select></label>
-      <label>Cihaz veya sınıf ara<input value={query} placeholder="MAC adresi veya sınıf" onChange={(e) => {
+      </select>
+      <input aria-label="Cihaz veya sınıf ara" type="search" value={query} placeholder="MAC adresi veya sınıf ara" onChange={(e) => {
         setQuery(e.target.value); setPage(0);
-      }} /></label>
+      }} />
     </div>
-    <div className="table-scroll">
+    <div className="table-scroll" role="region" aria-label="Kaydırılabilir sonuç tablosu" tabIndex={0}>
       <table>
         <thead><tr><th>Cihaz (MAC)</th><th>Başlangıç (UTC)</th><th>Paket</th><th>Karar</th><th>Sınıf</th><th>Güven</th></tr></thead>
         <tbody>{selected.slice(page * pageSize, (page + 1) * pageSize).map((row) =>
@@ -72,15 +69,20 @@ function ResultTable({ windows }) {
             <td>{row.confidence === null ? "—" : `%${number.format(Math.round(row.confidence * 1000) / 10)}`}</td>
           </tr>)}
           {selected.length === 0 && <tr><td colSpan="6" className="empty-row">
-            {windows.length ? "Filtreye uyan pencere yok." : "Henüz görüntülenecek pencere yok."}
+            <strong>{busy ? "Sonuç bekleniyor" : ready
+              ? (windows.length ? "Filtreye uyan pencere yok." : "Bu kayıtta pencere bulunamadı.")
+              : "Açık analiz yok"}</strong>
+            {!ready && !busy && <p>Bir PCAP yükle veya kayıtlı bir analizi kimliğiyle aç.</p>}
           </td></tr>}
         </tbody>
       </table>
     </div>
-    {pageCount > 1 && <div className="pagination">
-      <button type="button" className="secondary" disabled={page === 0} onClick={() => setPage(page - 1)}>Önceki</button>
-      <span>{page + 1} / {pageCount}</span>
-      <button type="button" className="secondary" disabled={page + 1 >= pageCount} onClick={() => setPage(page + 1)}>Sonraki</button>
+    {!!selected.length && <div className="table-footer">
+      <span>{number.format(page * pageSize + 1)}–{number.format(Math.min((page + 1) * pageSize, selected.length))} / {number.format(selected.length)} pencere</span>
+      {pageCount > 1 && <div className="pagination">
+        <button type="button" className="secondary" disabled={page === 0} onClick={() => setPage(page - 1)}>Önceki</button>
+        <button type="button" className="secondary" disabled={page + 1 >= pageCount} onClick={() => setPage(page + 1)}>Sonraki</button>
+      </div>}
     </div>}
   </section>;
 }
@@ -170,49 +172,43 @@ function App() {
   }
 
   return <>
-    <header className="masthead">
-      <div className="shell masthead-inner">
-        <div className="brand"><span className="brand-icon" aria-hidden="true"><i /><i /><i /></span> IoT Trafik Analizi</div>
-        <span className="environment"><i /> Yerel analiz</span>
-      </div>
-    </header>
+    <header className="masthead"><span>IoT / Trafik analizi</span><span className="environment">Yerel oturum</span></header>
     <main className="shell">
-      <div className="intro">
-        <h1>Bir kaydı incele</h1>
-        <p>PCAP kaydını yükle ve cihaz tahminlerini pencere bazında incele.</p>
-      </div>
-      <div className="overview">
-        <section className="card capture" aria-labelledby="upload-title">
-          <div className="section-head"><div><h2 id="upload-title">PCAP yükle</h2><p>PCAP veya PCAPNG · En fazla 512 MiB</p></div></div>
+      <aside className="rail" aria-label="Analiz işlemleri">
+        <section aria-labelledby="upload-title">
+          <h2 id="upload-title">Yeni kayıt</h2>
           <form onSubmit={upload}>
             <label>API tokenı<input type="password" autoComplete="off" placeholder="Yerel API tokenını gir" value={token}
               disabled={busy} onChange={(e) => setToken(e.target.value)} /></label>
-            <label className="file-box"><span>PCAP dosyası</span><input type="file" accept=".pcap,.pcapng,.cap" disabled={busy}
+            <label><span>PCAP dosyası</span><input type="file" accept=".pcap,.pcapng,.cap" disabled={busy}
               onChange={(e) => setFile(e.target.files[0] ?? null)} /></label>
+            <small className="muted">PCAP / PCAPNG · En fazla 512 MiB</small>
             <button type="submit" disabled={busy}>{busy ? "Analiz sürüyor…" : "Analizi başlat"}</button>
           </form>
         </section>
-        <section className="card progress" aria-labelledby="status-title">
-          <div className="section-head"><div><h2 id="status-title">Analiz durumu</h2>
-            <p>Mevcut bir analizi kimliğiyle de açabilirsin.</p></div></div>
-          <div className={`status-banner ${busy ? "active" : ""}`} role="status">
-            <span aria-hidden="true" />{phases[phase] ?? "Analiz seçilmedi"}
-          </div>
+        <section className="progress" aria-labelledby="status-title">
+          <h2 id="status-title">Kayıtlı analiz</h2>
           <form className="lookup" onSubmit={openAnalysis}>
             <label>Analiz kimliği<input className="mono" value={lookup} disabled={busy} onChange={(e) => setLookup(e.target.value)}
               placeholder="Analiz kimliğini yapıştır" /></label>
             <button type="submit" className="secondary" disabled={busy}>Sorgula</button>
           </form>
+          <div className={`status-banner ${busy ? "active" : ""}`} role="status">
+            <span aria-hidden="true" />{phases[phase] ?? "Analiz seçilmedi"}
+          </div>
           {error && <p className="error" role="alert">{error}</p>}
-          {result && <p className="provisional">Geçici model: <span>{result.candidate}</span>. Bilinmeyen adayı bir saldırı tespiti değildir.</p>}
         </section>
-      </div>
-      <div className="summary" aria-label="Analiz özeti">
-        <div className="card metric"><span>Cihaz</span><strong>{result ? number.format(counts.devices) : "—"}</strong><small>Benzersiz MAC adresi</small></div>
-        <div className="card metric known-tone"><span>Bilinen</span><strong>{result ? number.format(counts.known) : "—"}</strong><small>Bilinen sınıfa atanan pencere</small></div>
-        <div className="card metric unknown-tone"><span>Bilinmeyen adayı</span><strong>{result ? number.format(counts.unknown) : "—"}</strong><small>Eşik altındaki pencere</small></div>
-      </div>
-      <ResultTable key={result?.id ?? "empty"} windows={windows} />
+      </aside>
+      <section className="workspace" aria-labelledby="table-title">
+        <h1 id="table-title">Pencere sonuçları</h1>
+        {result && <dl className="summary" aria-label="Analiz özeti">
+          <div><dt>Cihaz</dt><dd>{number.format(counts.devices)}</dd></div>
+          <div><dt>Bilinen pencere</dt><dd>{number.format(counts.known)}</dd></div>
+          <div><dt>Bilinmeyen aday penceresi</dt><dd>{number.format(counts.unknown)}</dd></div>
+        </dl>}
+        <ResultTable key={result?.id ?? "empty"} windows={windows} ready={Boolean(result)} busy={busy} />
+        {result && <p className="provisional">Geçici model: <span>{result.candidate}</span> · Bilinmeyen adayı saldırı tespiti değildir.</p>}
+      </section>
     </main>
   </>;
 }
