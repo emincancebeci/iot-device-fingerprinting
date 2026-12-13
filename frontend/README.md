@@ -1,5 +1,21 @@
 # Yerel React/Vite paneli
 
+## Tek komutla
+
+Depo kökünde, Python ortamı ve yerel model hazırken:
+
+```powershell
+.\scripts\start-local.ps1
+```
+
+Komut paneli derler ve API ile birlikte `http://127.0.0.1:8000/` adresinde
+tek süreçte sunar. Ayrı API çalışıyorsa önce onu durdur. `IOT_API_TOKEN`
+tanımlı değilse Git dışındaki `data/interim/local-panel-session.token`
+dosyasındaki token kullanılır; dosya yoksa oluşturulur. Sunucuyu
+durdurmak için terminalde Ctrl+C kullan.
+
+## Geliştirme modu
+
 1. [Yerel API'yi](../backend/README.md) kendi tokenınla aç (`127.0.0.1:8000`).
 2. Depo kökünden paneli başlat:
 

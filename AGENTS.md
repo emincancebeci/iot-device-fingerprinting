@@ -26,12 +26,14 @@
 - Python ortamı `.venv/Scripts/python.exe`; paketler `requirements.txt` içinde sabit.
 - Temel test: `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
 - Bağımlılık kontrolü: `.\.venv\Scripts\python.exe -m pip check`
-- Son doğrulamada 39 Python testi ve 2 JavaScript testi geçti. Ham veri, üretilmiş özellikler ve modeller Git dışında; yeni klonda yerel olduklarını varsayma.
+- Son doğrulamada 40 Python testi ve 2 JavaScript testi geçti. Ham veri, üretilmiş özellikler ve modeller Git dışında; yeni klonda yerel olduklarını varsayma.
 - Sayısal özelliklerin kaynağı ve kuralları `docs/PROJECT_STATUS.md` içinde. Kaynak/hedefi aynı paket, toplamda bir; yön sütunlarının ikisinde sayılır.
 - Joblib/UBJ sınıf kodları ile cihaz adlarının eşlemesini koru. Yapılandırmadaki sınıf sırasını doğrudan olasılık sütunu sırası sanma.
 - Git sahiplik farkı varsa projeye özgü `git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje ...` kullanıldı; global ayarı kendiliğinden değiştirme.
 
 ## Devam noktası
+
+Windows'ta `.\scripts\start-local.ps1` yerel paneli derler ve FastAPI ile aynı `127.0.0.1:8000` adresinde sunar. Tarayıcıda sentetik iki cihazlı PCAP ile doğrulandı. Ayrı geliştirme modu çalışır; bu bir Docker Compose kurulumu değildir. Model ve nihai test ayrımı değişmedi.
 
 React/Vite yerel panel [frontend/README.md](frontend/README.md) üzerinden çalışır: PCAP yükleme, durum takibi, analiz kimliğini yeniden açma, pencere tablosu ve filtreler hazır. MAC adresinden cihaz geçmişi ve özet açılır; dönüşte ana tablo filtreleri korunur. Gerçek geçici modelle sentetik iki cihazlı PCAP tarayıcıdan doğrulandı; iki JavaScript özet testi geçti. Token tarayıcı depolamasına yazılmaz. Sonraki açık devamda paketlenmiş yerel çalışma akışı ele alınabilir. Nihai test kapalıdır.
 

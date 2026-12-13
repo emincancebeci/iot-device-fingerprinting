@@ -9,6 +9,10 @@ Planlanan teknoloji: FastAPI, SQLAlchemy, PostgreSQL.
 
 ## Yerel API'yi çalıştırma
 
+API ve derlenmiş paneli birlikte açmak için [tek komutlu çalışma](../frontend/README.md#tek-komutla).
+Paketli modda tarayıcı aynı adresteki `/api/analyses` uçlarını kullanır;
+mevcut `/analyses` uçları da çalışmaya devam eder.
+
 Repo kökünden, yerel model paketi hazırken:
 
 ```powershell
