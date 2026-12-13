@@ -156,7 +156,7 @@ function App() {
         } else if (status.status === "failed") {
           setError(status.error === "analysis_interrupted"
             ? "Analiz sunucu yeniden başlatılırken kesildi. Yeniden yükleyebilirsin."
-            : "Analiz tamamlanamadı. PCAP dosyasını ve yerel modelin hazır olduğunu kontrol et.");
+            : "Analiz tamamlanamadı. Kaydın Ethernet PCAP/PCAPNG biçiminde ve yerel modelin hazır olduğunu kontrol et.");
           setJob(null);
         } else {
           timer = setTimeout(poll, 1500);

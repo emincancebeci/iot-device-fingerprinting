@@ -29,7 +29,7 @@ Depo: https://github.com/emincancebeci/iot-device-fingerprinting
 - İlk bilinmeyen deneyi `open-set-v1`: ortak 22 özellikli RF ve XGBoost, yalnız HP Printer / TP-Link Smart plug ile karşılaştırıldı. İlk doğrulama yarısında seçilen **RF + 0,56 eşik** geçici aday. Sonraki yarıda bilinmeyen macro recall **%97,24**, precision **%59,35**, F1 **%74,03**; bilinen yanlış ret **%7,20**, seçimdeki %5 bütçesini aştı. Echo yanlış ret %30,74. Nihai karar dondurulmadı; bu bağımsız test değildir.
 - `calibration-v1`: aynı 22 özellikte 23 Eylül ilk 18 saat fit / son 6 saat bilinen kalibrasyonu yapıldı; ham/temperature kontrolleri karşılaştırıldı. Seçimde **yeni RF + T≈1,203 + eşik 0,50** geçici aday oldu. Sonraki doğrulama yarısında bilinmeyen macro recall **%96,89**, precision **%70,51**, F1 **%81,97**, global yanlış ret **%4,38**; ancak Echo yanlış ret **%30,88**. Sınıf bazlı bütçe başarısız; karar dondurulmadı. Globalde v1'e fark yalnız kalibrasyona bağlanamaz: fit verisi/ret kuralı da değişti.
 - Echo teşhisi tamamlandı: 222 reddin 218'i 02:00–06:00 UTC aralığında, 216'sında eşik öncesi ilk tahmin Netatmo Welcome. Reddedilen grupta medyan 1.248 paket, doğru kabul edilen grupta 22 paket. Bu ilişki, kullanıcı etkinliğini veya tek bir özelliğin nedensel etkisini kanıtlamaz.
-- Son kontrolde **38 test geçti**, `pip check` sorun bildirmedi. Sekiz kapalı-küme modelinin, iki eşik deneyinin ve ilk Echo dayanıklılık deneyinin sonuçları daha önce yeniden üretildi.
+- Son kontrolde **39 Python testi ve 2 JavaScript testi geçti**, `pip check` sorun bildirmedi. Sekiz kapalı-küme modelinin, iki eşik deneyinin ve ilk Echo dayanıklılık deneyinin sonuçları daha önce yeniden üretildi.
 - Echo dayanıklılık deneyinde ham hacim toplamları yerine iki yön payı kullanıldı. Eğitimdeki Echo maksimumunu aşan 216 sonraki-yarı penceresinde iki ailede de doğru tahmin 0/216 kaldı. Yeni görünüm seçilmedi.
 - İkinci Echo deneyi, birleşik boyut istatistikleri yerine giden/gelen ortalama paket boyutlarını denedi. Yoğun 216 pencerede doğru kabul iki modelde de 0 kaldı, bilinmeyen macro recall geriledi. Aday seçilmedi.
 - Yerel PCAP tahmin demosu çalışıyor: cihaz listesi olmadan v5 özelliklerini çıkarır ve kayıtlı geçici RF-temperature ile pencere kararlarını JSON'a yazar. 24 Eylül ham kaydından üretilen 20.079 unicast pencere içindeki 11.450 puanlanan bilinen pencerenin skor ve kararları kayıtlı v5 CSV yoluyla birebir eşleşti. Bu bir entegrasyon kontrolüdür; yeni model eğitimi, eşik seçimi veya başarı ölçümü değildir.
@@ -37,6 +37,7 @@ Depo: https://github.com/emincancebeci/iot-device-fingerprinting
 - Yerel SQLite son sekiz biten işi ve sonuçları saklıyor. Gerçek model ve sentetik PCAP ile aynı sonuç yeniden başlatma öncesi ve sonrası birebir döndü. Yarım kalan işler yeniden çalıştırılmadan kesildi olarak işaretlenir.
 - İlk [yerel panel](../frontend/README.md) PCAP yükler, analiz durumunu izler, kayıtlı kimliği yeniden açar ve pencere sonuçlarını filtreler. Tarayıcıda sentetik PCAP ve gerçek kayıtlı modelle doğrulandı; bu bir entegrasyon kontrolüdür.
 - Panelde MAC adresinden cihaz geçmişi ve pencere özeti açılıyor. İki özet testi ve kayıtlı modelle sentetik iki cihazlı tarayıcı kontrolü geçti.
+- Hata kontrolünde yalnız IP paketleri içeren bir PCAP'ın boş başarılı sonuç verdiği görüldü. Etiketsiz analiz artık paket var ama Ethernet çerçevesi yoksa hata döndürür; Ethernet kaydı ve API hata durumları sentetik girdilerle doğrulandı.
 - **Bir sonraki iş:** paketlenmiş yerel çalışma akışı. PostgreSQL ve ayrı işçi servisi henüz yoktur. Nihai test kapalı.
 
 ## 2. Projenin amacı ve anlamı
@@ -613,7 +614,7 @@ doğrulama pencerelerine aittir; bağımsız test değildir. Ayrı etiketli yoğ
 | [compare-models.py](../scripts/compare-models.py) | Aynı deney koşullarını doğrulayarak rapor karşılaştırma |
 | [configs/](../configs/) | Dondurulmuş başlangıç deneyleri |
 | [reports/](../reports/) | Küçük envanterler, metrikler, doğrulama kayıtları |
-| [tests/](../tests/) | 38 otomatik test |
+| [tests/](../tests/) | 39 Python testi |
 | [backend/](../backend/), [frontend/](../frontend/) | Yerel FastAPI, SQLite ve React/Vite paneli |
 | [ml/](../ml/) | Gelecekte ortak paket; şu an gerçek eğitim kodu scripts altında |
 
@@ -687,7 +688,7 @@ veya PostgreSQL/ayrı işçi akışı ele alınabilir.
 
 Önerilen devam sırası:
 
-1. Depo durumu, yerel veriler ve 38 test kontrol edilir. Bu belge ile deney protokolü okunur.
+1. Depo durumu, yerel veriler, 39 Python testi ve 2 JavaScript testi kontrol edilir. Bu belge ile deney protokolü okunur.
 2. Tamamlandı: pencere içi zamanlama tanımı; sıralama, tek paket/eşit zaman ve aynı MAC kontrolleri.
 3. Tamamlandı: elle hesaplanabilir örnekler ve ham zaman damgalarından bağımsız kontrol.
 4. Tamamlandı: ayrı v4 şeması, 15 sütunluk izin listesi ve yeni CSV/manifest/ayarlar.

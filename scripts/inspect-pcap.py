@@ -137,6 +137,9 @@ def main():
     except (OSError, ValueError, Scapy_Exception) as error:
         parser.error(f"Cannot read capture or device list: {error}")
 
+    if args.unlabelled and packets > 0 and packets == without_ethernet:
+        parser.error("Capture has no Ethernet frames for device analysis")
+
     addresses = sorted(set(sent) | set(received))
     print(f"Reader: {reader_name}")
     print(f"Packets read: {packets} (limit: {'all' if args.all else args.limit})")

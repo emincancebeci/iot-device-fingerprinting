@@ -9,7 +9,8 @@ npm.cmd --prefix frontend run dev
 ```
 
 Vite'ın yazdığı yerel adresi aç (varsayılan `http://127.0.0.1:5173`).
-Aynı API tokenı ile PCAP/PCAPNG yükle veya kayıtlı bir analiz kimliğini sorgula.
+Aynı API tokenı ile Ethernet PCAP/PCAPNG yükle veya kayıtlı bir analiz kimliğini sorgula.
+Paket içeren ancak Ethernet çerçevesi bulunmayan kayıtlar analiz hatası döndürür.
 İstemci analiz durumunu otomatik izler. Özet benzersiz MAC sayısını ve pencere
 kararlarını gösterir. Tablo karar, MAC veya sınıfa göre filtrelenir; zaman
 sütunu UTC'dir. Token yalnız sayfa belleğinde kalır.

@@ -1,10 +1,12 @@
 import runpy
+import subprocess
 import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import numpy as np
+from scapy.layers.inet import IP, UDP
 from scapy.layers.l2 import Ether
 from scapy.utils import wrpcap
 
@@ -24,6 +26,19 @@ class FixtureModel:
 
 
 class CaptureAnalysisTest(unittest.TestCase):
+    def test_unlabelled_raw_ip_reports_unsupported_capture_instead_of_empty_results(self):
+        with TemporaryDirectory() as directory:
+            capture = Path(directory) / "raw-ip.pcap"
+            features = Path(directory) / "features.csv"
+            wrpcap(str(capture), [IP(src="192.0.2.1", dst="192.0.2.2") / UDP()])
+            result = subprocess.run([
+                sys.executable, str(ROOT / "scripts/inspect-pcap.py"), str(capture),
+                "--all", "--unlabelled", "--timing", "--protocols", "--features-csv", str(features),
+            ], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2, result.stdout)
+            self.assertIn("no Ethernet frames", result.stderr)
+            self.assertFalse(features.exists())
+
     def test_unlabelled_pcap_decisions_do_not_score_boundary_or_low_count(self):
         schema = "window-features-v5-protocol"
         decision = {"features": SCHEMAS[schema][0], "feature_schema": schema, "candidate": "fixture",
