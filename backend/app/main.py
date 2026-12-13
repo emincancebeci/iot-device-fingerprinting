@@ -10,8 +10,9 @@ from secrets import compare_digest
 from tempfile import TemporaryDirectory
 from uuid import UUID, uuid4
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.staticfiles import StaticFiles
 
 from .analysis_store import AnalysisStore
 
@@ -29,7 +30,8 @@ def run_analysis(capture: Path) -> str:
     return output.read_text(encoding="utf-8")
 
 
-def create_app(*, token=None, max_upload_bytes=512 * 1024 * 1024, analyze=run_analysis, db_path=None):
+def create_app(*, token=None, max_upload_bytes=512 * 1024 * 1024, analyze=run_analysis, db_path=None,
+               frontend_dir=None):
     @asynccontextmanager
     async def lifespan(app):
         secret = token if token is not None else os.getenv("IOT_API_TOKEN")
@@ -49,7 +51,8 @@ def create_app(*, token=None, max_upload_bytes=512 * 1024 * 1024, analyze=run_an
         ):
             raise HTTPException(401, "Invalid or missing bearer token", headers={"WWW-Authenticate": "Bearer"})
 
-    app = FastAPI(title="IoT Capture Analysis", lifespan=lifespan, dependencies=[Depends(authorize)])
+    app = FastAPI(title="IoT Capture Analysis", lifespan=lifespan)
+    api = APIRouter(dependencies=[Depends(authorize)])
 
     def work(store, job_id, capture, directory):
         result = None
@@ -64,7 +67,7 @@ def create_app(*, token=None, max_upload_bytes=512 * 1024 * 1024, analyze=run_an
             finally:
                 store.finish(job_id, result)
 
-    @app.post("/analyses", status_code=202)
+    @api.post("/analyses", status_code=202)
     async def submit(request: Request, response: Response, x_capture_name: str = Header()):
         if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "application/octet-stream":
             raise HTTPException(415, "Send the raw capture as application/octet-stream")
@@ -109,7 +112,7 @@ def create_app(*, token=None, max_upload_bytes=512 * 1024 * 1024, analyze=run_an
             raise HTTPException(404, "Analysis not found")
         return job
 
-    @app.get("/analyses/{job_id}")
+    @api.get("/analyses/{job_id}")
     def status(job_id: UUID, request: Request):
         job = get_job(request, job_id)
         result = {"id": str(job_id), "status": job["status"]}
@@ -117,14 +120,18 @@ def create_app(*, token=None, max_upload_bytes=512 * 1024 * 1024, analyze=run_an
             result["error"] = job["error"]
         return result
 
-    @app.get("/analyses/{job_id}/result")
+    @api.get("/analyses/{job_id}/result")
     def result(job_id: UUID, request: Request):
         job = get_job(request, job_id, include_result=True)
         if job["status"] != "completed":
             raise HTTPException(409, "Analysis result is unavailable")
         return Response(job["result"], media_type="application/json")
 
+    app.include_router(api)
+    if frontend_dir is not None:
+        app.include_router(api, prefix="/api", include_in_schema=False)
+        app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="panel")
     return app
 
 
-app = create_app()
+app = create_app(frontend_dir=ROOT / "frontend/dist" if os.getenv("IOT_SERVE_PANEL") == "1" else None)

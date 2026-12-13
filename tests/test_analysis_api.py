@@ -105,3 +105,18 @@ class AnalysisAPITest(unittest.TestCase):
                 response = client.get(f"/analyses/{interrupted[state]}", headers=HEADERS)
                 self.assertEqual(response.json()["status"], "failed")
                 self.assertEqual(response.json()["error"], "analysis_interrupted")
+
+    def test_packaged_panel_keeps_both_api_paths_authenticated(self):
+        dist = self.db_path.parent / "dist"
+        dist.mkdir()
+        (dist / "index.html").write_text("<h1>Panel fixture</h1>", encoding="utf-8")
+        with TestClient(create_app(token="testing-token", analyze=lambda _: '{"windows": []}',
+                                   db_path=self.db_path, frontend_dir=dist)) as client:
+            self.assertIn("Panel fixture", client.get("/").text)
+            self.assertEqual(client.post("/api/analyses", content=PAYLOAD).status_code, 401)
+            self.assertEqual(client.post("/analyses", content=PAYLOAD).status_code, 401)
+            queued = client.post("/api/analyses", headers=HEADERS, content=PAYLOAD)
+            self.assertEqual(queued.status_code, 202)
+            url = "/api" + queued.headers["Location"]
+            self.assertEqual(wait_for_terminal(client, url)["status"], "completed")
+            self.assertEqual(client.get(url + "/result", headers=HEADERS).json(), {"windows": []})
