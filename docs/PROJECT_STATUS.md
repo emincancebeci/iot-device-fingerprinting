@@ -39,7 +39,8 @@ Depo: https://github.com/emincancebeci/iot-device-fingerprinting
 - Panelde MAC adresinden cihaz geçmişi ve pencere özeti açılıyor. İki özet testi ve kayıtlı modelle sentetik iki cihazlı tarayıcı kontrolü geçti.
 - Hata kontrolünde yalnız IP paketleri içeren bir PCAP'ın boş başarılı sonuç verdiği görüldü. Etiketsiz analiz artık paket var ama Ethernet çerçevesi yoksa hata döndürür; Ethernet kaydı ve API hata durumları sentetik girdilerle doğrulandı.
 - [Windows başlatma komutu](../scripts/start-local.ps1) derlenmiş paneli ve API'yi tek süreçte sunuyor. Sentetik iki cihazlı PCAP ile tarayıcı yükleme ve cihaz geçmişi doğrulandı.
-- **Bir sonraki iş:** paketli akışı teslim için belgelemek ve Docker Compose veya nihai test hazırlığını ele almak. PostgreSQL ve ayrı işçi servisi henüz yoktur. Nihai test kapalı.
+- [Demo provası](demo.md), sentetik PCAP üretimi ve otomatik yerel paket/analiz/saklama kontrolü ile belgelenmiştir. Nihai test kapalı.
+- **Bir sonraki iş:** Docker Compose veya model/eşik kararını sabitleyip nihai test hazırlığı. PostgreSQL ve ayrı işçi servisi henüz yoktur.
 
 ## 2. Projenin amacı ve anlamı
 

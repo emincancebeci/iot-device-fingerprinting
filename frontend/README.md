@@ -14,6 +14,8 @@ tanımlı değilse Git dışındaki `data/interim/local-panel-session.token`
 dosyasındaki token kullanılır; dosya yoksa oluşturulur. Sunucuyu
 durdurmak için terminalde Ctrl+C kullan.
 
+[Demo provası](../docs/demo.md), sentetik PCAP ve otomatik uçtan uca kontrol komutunu içerir.
+
 ## Geliştirme modu
 
 1. [Yerel API'yi](../backend/README.md) kendi tokenınla aç (`127.0.0.1:8000`).
