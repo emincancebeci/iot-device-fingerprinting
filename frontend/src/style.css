@@ -70,6 +70,21 @@ th { background: #f3f5f7; font-weight: 650; color: #343c47; white-space: nowrap;
 th, td { padding: 11px 9px; border-bottom: 1px solid var(--line); }
 tbody tr:hover { background: #f8fafc; }
 .mono { font-family: var(--mono); }
+.device-link {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+.device-link:hover:not(:disabled) { background: transparent; color: #193971; }
+.back-button { margin-bottom: 13px; }
+.device-title { overflow-wrap: anywhere; }
+.device-latest { margin-top: 12px; color: var(--muted); font-size: .85rem; }
 .decision { font-weight: 650; }
 .known { color: #1c623e; }
 .unknown_candidate { color: #81500c; }

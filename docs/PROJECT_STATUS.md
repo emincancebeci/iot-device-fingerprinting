@@ -1,6 +1,6 @@
 # IoT cihaz tanıma: proje ve ilerleme dosyası
 
-**Durum tarihi:** 12 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü:** `aa2aa66`.
+**Durum tarihi:** 13 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü:** `aa2aa66`.
 Zamanlama geliştirmesi `5334b33` tabanı üzerinde yapıldı; kod, deney ayarları,
 doğrulama raporları ve bu devir notu birlikte sürümlenir. Ham veri ve modeller Git dışındadır.
 6 Aralık protokol geliştirmesi `46a8729` tabanında yapıldı. 7 Aralık DNS/hedef
@@ -36,7 +36,8 @@ Depo: https://github.com/emincancebeci/iot-device-fingerprinting
 - [Yerel FastAPI ve arka plan işçisi](../backend/README.md) token korumalı PCAP yükleme, durum ve JSON sonuç uçlarını sunuyor. Gerçek kayıtlı modelle sentetik bir PCAP yerel HTTP üzerinden tamamlandı. Bu entegrasyon kontrolüdür; yeni model başarısı ölçülmedi.
 - Yerel SQLite son sekiz biten işi ve sonuçları saklıyor. Gerçek model ve sentetik PCAP ile aynı sonuç yeniden başlatma öncesi ve sonrası birebir döndü. Yarım kalan işler yeniden çalıştırılmadan kesildi olarak işaretlenir.
 - İlk [yerel panel](../frontend/README.md) PCAP yükler, analiz durumunu izler, kayıtlı kimliği yeniden açar ve pencere sonuçlarını filtreler. Tarayıcıda sentetik PCAP ve gerçek kayıtlı modelle doğrulandı; bu bir entegrasyon kontrolüdür.
-- **Bir sonraki iş:** cihaz ayrıntıları/özetleri veya paketlenmiş yerel çalışma akışı. PostgreSQL ve ayrı işçi servisi henüz yoktur. Nihai test kapalı.
+- Panelde MAC adresinden cihaz geçmişi ve pencere özeti açılıyor. İki özet testi ve kayıtlı modelle sentetik iki cihazlı tarayıcı kontrolü geçti.
+- **Bir sonraki iş:** paketlenmiş yerel çalışma akışı. PostgreSQL ve ayrı işçi servisi henüz yoktur. Nihai test kapalı.
 
 ## 2. Projenin amacı ve anlamı
 
@@ -67,7 +68,7 @@ Hedeflenen kullanıcı akışı:
 | Bilinmeyen cihaz | Güven skoru, eşik, uyarı | İlk eşik ve temperature kalibrasyon deneyi tamam; global RF ret sınırı sağlansa da Echo sınıf sınırı aşılır; karar geçici, API/uyarı akışı yok |
 | FastAPI | Yükleme, analiz takibi, cihaz/tahmin/uyarı sorguları | Token korumalı yerel yükleme, durum ve pencere sonucu hazır; ayrı cihaz/uyarı uçları yok |
 | PostgreSQL | Cihaz, analiz, tahmin ve uyarı kayıtları | Tasarım notları var; uygulanmadı |
-| React/Vite panel | Listeler, filtreler, grafikler | Yerel yükleme, durum, özet ve filtreli pencere listesi hazır; cihaz ayrıntısı/grafik yok |
+| React/Vite panel | Listeler, filtreler, grafikler | Yerel yükleme, durum, özet ve filtreli pencere listesi ile cihaz geçmişi hazır; grafik yok |
 | Docker Compose | Belgelenmiş tek komutla yerel kurulum | Henüz yok |
 | Rapor/sunum | Yöntem, deneyler, sınırlılıklar, demo | Teknik notlar var; nihai teslim belgeleri yok |
 | Drift | Cihaz davranışının zamanla sapmasını izleme | İsteğe bağlı; başlanmadı |

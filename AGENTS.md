@@ -33,7 +33,7 @@
 
 ## Devam noktası
 
-React/Vite yerel panel [frontend/README.md](frontend/README.md) üzerinden çalışır: PCAP yükleme, durum takibi, analiz kimliğini yeniden açma, pencere tablosu ve filtreler hazır. Gerçek geçici modelle sentetik PCAP tarayıcıdan doğrulandı; token tarayıcı depolamasına yazılmaz. Sonraki açık devamda cihaz ayrıntısı/özetleri veya paketlenmiş yerel çalışma akışı ele alınabilir. Nihai test kapalıdır.
+React/Vite yerel panel [frontend/README.md](frontend/README.md) üzerinden çalışır: PCAP yükleme, durum takibi, analiz kimliğini yeniden açma, pencere tablosu ve filtreler hazır. MAC adresinden cihaz geçmişi ve özet açılır; dönüşte ana tablo filtreleri korunur. Gerçek geçici modelle sentetik iki cihazlı PCAP tarayıcıdan doğrulandı; iki JavaScript özet testi geçti. Token tarayıcı depolamasına yazılmaz. Sonraki açık devamda paketlenmiş yerel çalışma akışı ele alınabilir. Nihai test kapalıdır.
 
 Yerel token korumalı FastAPI yükleme → tek arka plan işçisi → durum ve JSON sonuç hattı çalışıyor. SQLite son sekiz biten işi yeniden başlatma sonrasında saklar; yarım işler `analysis_interrupted` olur. Gerçek kayıtlı model ve sentetik PCAP ile yeniden başlatma doğrulandı; 38 test geçti. PostgreSQL ve ayrı işçi servisi yok. Çalıştırma `backend/README.md` içinde. Model, eşik ve nihai test ayrımı değişmedi.
 

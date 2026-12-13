@@ -14,8 +14,15 @@ Aynı API tokenı ile PCAP/PCAPNG yükle veya kayıtlı bir analiz kimliğini so
 kararlarını gösterir. Tablo karar, MAC veya sınıfa göre filtrelenir; zaman
 sütunu UTC'dir. Token yalnız sayfa belleğinde kalır.
 
+Tabloda bir MAC adresine tıklayınca yalnız o cihazın geçmişi en yeniden
+eskiye açılır. Özet, bilinen / bilinmeyen adayı / puanlanmayan pencereleri
+ayrı sayar ve son puanlanan pencerenin kararını gösterir. Ana tabloya
+dönüşte arama ve karar filtresi korunur.
+
 Paketlemek için `npm.cmd --prefix frontend run build`, yerelde paketi önizlemek
 için `npm.cmd --prefix frontend run preview`. Her iki Vite çalıştırma biçimi de
 `/api` isteklerini yerel API'ye iletir. Bulut dağıtımı yapılmamıştır.
 
 Bilinmeyen, pencere düzeyinde geçici bir **aday kararıdır**, saldırı tespiti değildir.
+
+Cihaz özeti testleri: `node --test frontend/tests/device-history.test.js`.
