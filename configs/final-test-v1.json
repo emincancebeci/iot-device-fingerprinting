@@ -1,0 +1,89 @@
+{
+  "experiment": "final-test-v1",
+  "status": "frozen",
+  "frozen_for_final_test": true,
+  "proposal_revision": "e0f23cd23c9f41d4d638930754ad524d68ff8767",
+  "plan_sha256_lf": "db6d553992d3e9739c85a67fa38f6b56ced2c76a7444d3073b314969314c3361",
+  "protocol_sha256_lf": "392743cd070e1dd9a7ca9b40d47ac10b0c4a9ff32fcf8f8afc558239ca18eead",
+  "device_list_sha256": "9f2e666a042defd3c2386e23227bf31bd67545f32456c12df1f929f2da2c57e0",
+  "validation_class_budget_passed": false,
+  "accepted_limitation": "Amazon Echo false rejections on later validation: 222/719. No refit or threshold adjustment.",
+  "candidate": "rf-calibration-v1-temperature",
+  "model_path": "models/rf-calibration-v1.joblib",
+  "model_sha256": "b7bf5802f5560fa74172a405155a86e0f2efba421309de5085c3b06a3ddcb6a3",
+  "feature_schema": "window-features-v5-protocol",
+  "features": [
+    "packet_count",
+    "captured_bytes",
+    "mean_packet_bytes",
+    "sent_packets",
+    "received_packets",
+    "sent_bytes",
+    "received_bytes",
+    "min_packet_bytes",
+    "max_packet_bytes",
+    "std_packet_bytes",
+    "active_duration_seconds",
+    "min_iat_seconds",
+    "max_iat_seconds",
+    "mean_iat_seconds",
+    "std_iat_seconds",
+    "ipv4_tcp_fraction",
+    "ipv4_udp_fraction",
+    "ipv4_icmp_fraction",
+    "ipv4_other_fraction",
+    "arp_fraction",
+    "ipv6_fraction",
+    "other_l2_fraction"
+  ],
+  "probability_column_labels": [
+    "Amazon Echo",
+    "Belkin Wemo switch",
+    "Belkin wemo motion sensor",
+    "Dropcam",
+    "Netatmo Welcome",
+    "Samsung SmartCam",
+    "Smart Things",
+    "Withings Smart Baby Monitor"
+  ],
+  "method": "temperature",
+  "temperature": 1.202956621359951,
+  "threshold": 0.5,
+  "reject_rule": "max(transformed_class_probabilities) < threshold",
+  "unknown_label": "__unknown__",
+  "data": {
+    "captures": {
+      "train": "16-09-23",
+      "validation": "16-09-24",
+      "test": "16-09-25"
+    },
+    "window_seconds": 60,
+    "minimum_packets": 5,
+    "drop_boundary_windows": true,
+    "known_classes": [
+      "Samsung SmartCam",
+      "Withings Smart Baby Monitor",
+      "Dropcam",
+      "Amazon Echo",
+      "Netatmo Welcome",
+      "Smart Things",
+      "Belkin Wemo switch",
+      "Belkin wemo motion sensor"
+    ],
+    "unknown_validation_classes": [
+      "HP Printer",
+      "TP-Link Smart plug"
+    ],
+    "unknown_test_classes": [
+      "Netatmo weather station",
+      "Triby Speaker"
+    ]
+  },
+  "primary_metric": "known_macro_f1_before_rejection",
+  "metrics": "open_set.evaluate",
+  "latency": {
+    "warmup": 10,
+    "samples": 200,
+    "seed": 42
+  }
+}

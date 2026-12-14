@@ -40,7 +40,7 @@ Depo: https://github.com/emincancebeci/iot-device-fingerprinting
 - Hata kontrolünde yalnız IP paketleri içeren bir PCAP'ın boş başarılı sonuç verdiği görüldü. Etiketsiz analiz artık paket var ama Ethernet çerçevesi yoksa hata döndürür; Ethernet kaydı ve API hata durumları sentetik girdilerle doğrulandı.
 - [Windows başlatma komutu](../scripts/start-local.ps1) derlenmiş paneli ve API'yi tek süreçte sunuyor. Sentetik iki cihazlı PCAP ile tarayıcı yükleme ve cihaz geçmişi doğrulandı.
 - [Demo provası](demo.md), sentetik PCAP üretimi ve otomatik yerel paket/analiz/saklama kontrolü ile belgelenmiştir. Nihai test kapalı.
-- [Nihai ölçüm planı](../configs/final-evaluation-v1.json) ve [doğrulama provası](../scripts/rehearse_evaluation.py) hazır. Echo sınırlılığına rağmen kalibre RF ve 0,50 eşiğinin tek seferlik ölçüm için dondurulması **hâlâ açık bir karar**. 25 Eylül başarısı ölçülmedi.
+- [Nihai karar](../configs/final-test-v1.json) tek seferlik ölçüm için donduruldu. Kalibre RF ve 0,50 eşik korunuyor. Doğrulamadaki Echo sınırlılığı kabul edildi. 25 Eylül başarısı henüz ölçülmedi.
 
 ## 2. Projenin amacı ve anlamı
 
@@ -717,19 +717,18 @@ git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje status --short
 
 ## 13. Kaldığımız yer ve sonraki oturum
 
-**Devam noktası** — Nihai ölçüm hazırlığı tamamlandı. API ve demo aynı geçici
-kalibre RF'yi kullanıyor. 25 Eylül daha önce envanter ve özellik üretiminde
-işlendi. Bu turda kayıt açılmadı, model başarısı hâlâ ölçülmedi.
+**14 Aralık 2026** — Kullanıcı onayıyla [final-test-v1](../configs/final-test-v1.json)
+kararı ölçüm öncesinde donduruldu. `e0f23cd` sürümündeki öneri, protokol ve
+kalibrasyon raporları korundu. Doğrulamadaki Echo yanlış reti %30,88 ile
+sınıf başına %5 sınırını aştı. Bu sınırlılık kabul edildi, sınır değiştirilmedi.
+Modelin SHA-256 özeti, gerçek sütun sırası, 22 özellik, T, eşik, günler,
+sınıflar ve gecikme yöntemi sabit. Tek aday RF-temperature, eşik 0,50.
+API ve demo aynı ağırlıkları eski geçici karar dosyasıyla kullanıyor.
 
-1. Echo sınırlılığıyla tek seferlik ölçüme geçilip geçilmeyeceği kararlaştırılır.
-   Önce sınıf bütçesinin sağlanması istenirse ayrı etiketli yoğun geliştirme
-   verisi gerekir. 25 Eylül ve bilinmeyen test sınıfları bu iş için kullanılmaz.
-2. Ölçüme geçilecekse model, sınıf sırası, şema, kalibrasyon, eşik ve ölçüm
-   yöntemi ayrı bir sürümde dondurulur. Eski karar dosyası korunur.
-3. Ancak bundan sonra 25 Eylül için ayrı v5 özellikleri ve doğrulama kaydı
-   hazırlanır. Geliştirme yükleyicisini değiştirmeden tek seferlik nihai ölçüm
-   yapılır. Sonuca göre yeniden ayar yapılmaz. PostgreSQL, ayrı işçi ve Docker
-   Compose bu hazırlığın dışında kaldı.
+25 Eylül daha önce envanter ve özellik üretiminde işlendi. Karar kaydedilirken
+model başarısı hâlâ ölçülmedi. Sırada ayrı v5 CSV ve bağımsız ham doğrulama,
+ardından yalnızca bir nihai ölçüm var. Geliştirme yükleyicisi kapalı kalır.
+Test sonucuna göre model, özellik, kalibrasyon veya eşik seçilmez.
 
 ## 14. Kullanıcının çalışma tercihleri
 
