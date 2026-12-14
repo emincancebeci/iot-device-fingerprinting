@@ -1,6 +1,6 @@
 # IoT cihaz tanıma: proje ve ilerleme dosyası
 
-**Durum tarihi:** 13 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü:** `aa2aa66`.
+**Durum tarihi:** 14 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü:** `aa2aa66`.
 Zamanlama geliştirmesi `5334b33` tabanı üzerinde yapıldı; kod, deney ayarları,
 doğrulama raporları ve bu devir notu birlikte sürümlenir. Ham veri ve modeller Git dışındadır.
 6 Aralık protokol geliştirmesi `46a8729` tabanında yapıldı. 7 Aralık DNS/hedef
@@ -29,7 +29,7 @@ Depo: https://github.com/emincancebeci/iot-device-fingerprinting
 - İlk bilinmeyen deneyi `open-set-v1`: ortak 22 özellikli RF ve XGBoost, yalnız HP Printer / TP-Link Smart plug ile karşılaştırıldı. İlk doğrulama yarısında seçilen **RF + 0,56 eşik** geçici aday. Sonraki yarıda bilinmeyen macro recall **%97,24**, precision **%59,35**, F1 **%74,03**; bilinen yanlış ret **%7,20**, seçimdeki %5 bütçesini aştı. Echo yanlış ret %30,74. Nihai karar dondurulmadı; bu bağımsız test değildir.
 - `calibration-v1`: aynı 22 özellikte 23 Eylül ilk 18 saat fit / son 6 saat bilinen kalibrasyonu yapıldı; ham/temperature kontrolleri karşılaştırıldı. Seçimde **yeni RF + T≈1,203 + eşik 0,50** geçici aday oldu. Sonraki doğrulama yarısında bilinmeyen macro recall **%96,89**, precision **%70,51**, F1 **%81,97**, global yanlış ret **%4,38**; ancak Echo yanlış ret **%30,88**. Sınıf bazlı bütçe başarısız; karar dondurulmadı. Globalde v1'e fark yalnız kalibrasyona bağlanamaz: fit verisi/ret kuralı da değişti.
 - Echo teşhisi tamamlandı: 222 reddin 218'i 02:00–06:00 UTC aralığında, 216'sında eşik öncesi ilk tahmin Netatmo Welcome. Reddedilen grupta medyan 1.248 paket, doğru kabul edilen grupta 22 paket. Bu ilişki, kullanıcı etkinliğini veya tek bir özelliğin nedensel etkisini kanıtlamaz.
-- Son kontrolde **40 Python testi ve 2 JavaScript testi geçti**, `pip check` sorun bildirmedi. Sekiz kapalı-küme modelinin, iki eşik deneyinin ve ilk Echo dayanıklılık deneyinin sonuçları daha önce yeniden üretildi.
+- Son kontrolde **44 Python testi ve 2 JavaScript testi geçti**, `pip check` sorun bildirmedi. Sekiz kapalı-küme modeli, iki ret deneyi ve Echo teşhisi kayıtlı modellerden tekrar doğrulandı.
 - Echo dayanıklılık deneyinde ham hacim toplamları yerine iki yön payı kullanıldı. Eğitimdeki Echo maksimumunu aşan 216 sonraki-yarı penceresinde iki ailede de doğru tahmin 0/216 kaldı. Yeni görünüm seçilmedi.
 - İkinci Echo deneyi, birleşik boyut istatistikleri yerine giden/gelen ortalama paket boyutlarını denedi. Yoğun 216 pencerede doğru kabul iki modelde de 0 kaldı, bilinmeyen macro recall geriledi. Aday seçilmedi.
 - Yerel PCAP tahmin demosu çalışıyor: cihaz listesi olmadan v5 özelliklerini çıkarır ve kayıtlı geçici RF-temperature ile pencere kararlarını JSON'a yazar. 24 Eylül ham kaydından üretilen 20.079 unicast pencere içindeki 11.450 puanlanan bilinen pencerenin skor ve kararları kayıtlı v5 CSV yoluyla birebir eşleşti. Bu bir entegrasyon kontrolüdür; yeni model eğitimi, eşik seçimi veya başarı ölçümü değildir.
@@ -40,7 +40,7 @@ Depo: https://github.com/emincancebeci/iot-device-fingerprinting
 - Hata kontrolünde yalnız IP paketleri içeren bir PCAP'ın boş başarılı sonuç verdiği görüldü. Etiketsiz analiz artık paket var ama Ethernet çerçevesi yoksa hata döndürür; Ethernet kaydı ve API hata durumları sentetik girdilerle doğrulandı.
 - [Windows başlatma komutu](../scripts/start-local.ps1) derlenmiş paneli ve API'yi tek süreçte sunuyor. Sentetik iki cihazlı PCAP ile tarayıcı yükleme ve cihaz geçmişi doğrulandı.
 - [Demo provası](demo.md), sentetik PCAP üretimi ve otomatik yerel paket/analiz/saklama kontrolü ile belgelenmiştir. Nihai test kapalı.
-- **Bir sonraki iş:** Docker Compose veya model/eşik kararını sabitleyip nihai test hazırlığı. PostgreSQL ve ayrı işçi servisi henüz yoktur.
+- [Nihai ölçüm planı](../configs/final-evaluation-v1.json) ve [doğrulama provası](../scripts/rehearse_evaluation.py) hazır. Echo sınırlılığına rağmen kalibre RF ve 0,50 eşiğinin tek seferlik ölçüm için dondurulması **hâlâ açık bir karar**. 25 Eylül başarısı ölçülmedi.
 
 ## 2. Projenin amacı ve anlamı
 
@@ -570,6 +570,42 @@ doğrulama pencerelerine aittir; bağımsız test değildir. Ayrı etiketli yoğ
 
 [v2 deney raporu](../reports/echo-robustness-v2.json).
 
+### Nihai değerlendirme hazırlığı ve doğrulama provası (14 Aralık 2026)
+
+`dbba63d` üzerinden devralındı. [Plan v1](../configs/final-evaluation-v1.json)
+(`772f6ec`) yalnızca öneridir. [Protokol](experiment-protocol.md#nihai-değerlendirme-hazırlığı-14-aralık-2026)
+seçim gerekçesini, dosya özetlerini, v5 sütunlarını, sınıf gruplarını, filtreleri
+ve ölçüm yöntemini tanımlar. İlk doğrulama yarısında iki %5 sınırını da sağlayan
+kalibre RF, dört aday arasında en yüksek bilinmeyen macro recall'a sahipti.
+Sonraki yarıda yalnız Echo sınırı aştı. 222 reddin yalnız dördünde ilk tahmin
+Echo olduğu için eşik düşürülmedi. Kontrol yarısına göre XGB'ye geçilmedi.
+
+`c1dc6e9` sürümündeki [prova](../scripts/rehearse_evaluation.py) yerel
+`models/rf-calibration-v1.joblib` SHA-256 özetini, 22 sayısal özelliği ve modelin
+gerçek olasılık sütunlarını [kararla](../reports/calibration-v1-decision.json)
+karşılaştırdı. T=1,202956621359951 ve sıkı `skor < 0,50` kuralıyla
+[kayıtlı kontrol sonuçları](../reports/calibration-v1.json) birebir doğrulandı.
+Karışıklık matrisinden ayrıca 600 doğru ret, 251 yanlış ret ve 13 yanlış kabul
+sayıldı. Bu sayılarla hesaplanan bilinmeyen precision, recall ve F1 raporla eşleşti.
+
+| 24 Eylül kaydında 02:00 UTC ve sonrası | Doğrulama sonucu |
+| --- | ---: |
+| Bilinen Macro-F1, ret öncesi / sonrası | %89,37 / %90,87 |
+| Bilinmeyen precision | %70,51 (600/851) |
+| Bilinmeyen pencere recall | %97,88 (600/613) |
+| Bilinmeyen F1 | %81,97 |
+| Bilinmeyen iki türün macro recall değeri | %96,89 |
+| Bilinen yanlış ret | %4,38 (251/5.733) |
+| Amazon Echo yanlış ret | %30,88 (222/719) |
+
+**Model gecikmesi** son provada medyan 16,29 ms, p95 18,29 ms, maksimum
+21,52 ms ölçüldü. Intel Core i7-14650HX, Windows 11, Python 3.14.2,
+scikit-learn 1.9.1, NumPy 2.5.5 ve RF `n_jobs=1` kullanıldı. 10 ısınma
+sonrasında 200 ayrı tek satırlık `predict_proba` çağrısı ölçüldü. PCAP okuma,
+özellik çıkarımı, model yükleme, kalibrasyon ve eşik kararı bu süreye dahil
+değil. Bu makinede doğrulama verisiyle yapılan prova, uçtan uca süre veya
+nihai test başarısı hakkında sonuç vermez.
+
 ## 8. Nelerde iyi ilerliyoruz?
 
 1. **Çalışan uçtan uca ML başlangıcı var:** gerçek PCAP → cihaz/pencere → özellik → eğitim → doğrulama → kaydedilmiş model.
@@ -588,7 +624,7 @@ doğrulama pencerelerine aittir; bağımsız test değildir. Ayrı etiketli yoğ
 - İlk eşik ve temperature kalibrasyonu doğrulamada incelendi; yeni seçilen RF global yanlış reti %4,38 olsa da Echo %30,88 ile sınıf bütçesini aştı. Kalibrasyon bu sorunu çözmedi. Bağımsız test ve saha yanlış alarm oranı ölçülmedi; düşük güven güvenilir açık-küme garantisi değildir.
 - Yerel API tek süreçte tek arka plan işçisiyle çalışır. SQLite son sekiz biten işi saklar; yarım işler otomatik tekrar çalıştırılmaz. İlk panel yereldir; PostgreSQL, ayrı işçi servisi ve Docker Compose henüz yoktur.
 - Son rapor, sunum ve demo videosu hazırlanmadı. Mevcut belge, bitirme raporunun yerine geçmez.
-- Otuz test ve ham veri doğrulamaları önemli kontrollerdir; her olası dosya/kenar durumunun hatasız olduğunun garantisi değildir.
+- Otomatik testler ve ham veri doğrulamaları her olası dosyanın hatasız işleneceğini garanti etmez.
 
 ## 10. Kod haritası
 
@@ -613,10 +649,11 @@ doğrulama pencerelerine aittir; bağımsız test değildir. Ayrı etiketli yoğ
 | [evaluate-open-set.py](../scripts/evaluate-open-set.py) | Yalnız doğrulamada kronolojik eşik/model seçimi ve sonraki-yarı kontrolü |
 | [probability_calibration.py](../scripts/probability_calibration.py) | Temperature, bilinen NLL/Brier/ECE ve zamansal bölme |
 | [evaluate-calibration.py](../scripts/evaluate-calibration.py) | Aynı fit ağırlıklarında ham/kalibre kontroller ve sınıf bazlı ret bütçesi |
+| [rehearse_evaluation.py](../scripts/rehearse_evaluation.py) | Öneri ve dosya kontrolleri, 24 Eylül sonraki yarı provası ve tek pencere gecikmesi |
 | [compare-models.py](../scripts/compare-models.py) | Aynı deney koşullarını doğrulayarak rapor karşılaştırma |
 | [configs/](../configs/) | Dondurulmuş başlangıç deneyleri |
 | [reports/](../reports/) | Küçük envanterler, metrikler, doğrulama kayıtları |
-| [tests/](../tests/) | 40 Python testi |
+| [tests/](../tests/) | 44 Python testi |
 | [backend/](../backend/), [frontend/](../frontend/) | Yerel FastAPI, SQLite ve React/Vite paneli |
 | [ml/](../ml/) | Gelecekte ortak paket; şu an gerçek eğitim kodu scripts altında |
 
@@ -652,6 +689,10 @@ py -3.14 -m venv .venv
 # Sağlık kontrolleri:
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 .\.venv\Scripts\python.exe -m pip check
+node --test frontend/tests/device-history.test.js
+
+# Kayıtlı RF ve 24 Eylül v5 CSV'siyle salt okunur doğrulama provası:
+.\.venv\Scripts\python.exe scripts/rehearse_evaluation.py
 
 # Veri gerekiyorsa:
 .\scripts\download-unsw.ps1 -Dates '16-09-23','16-09-24','16-09-25' -IncludeDeviceList
@@ -676,30 +717,19 @@ git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje status --short
 
 ## 13. Kaldığımız yer ve sonraki oturum
 
-**Şu an durulan nokta:** `calibration-v1` tamamlandı. Yeni 18 saat fit / 6 saat
-bilinen kalibrasyonlu RF-temperature (T≈1,203, eşik 0,50) ilk doğrulama yarısında
-geçici aday seçildi. Sonraki yarıda bilinmeyen macro recall %96,89, global yanlış
-ret %4,38 ama Echo yanlış ret %30,88; sınıf bütçesi başarısız, nihai karar
-dondurulmadı. Kalibrasyon bilinen skor metriklerini iyileştirdi, Echo sorununu
-çözmedi. Sonraki yarı bağımsız test değildir; seçim/eşik ona göre değiştirilmedi.
-Echo teşhisi, iki dayanıklılık deneyi, yerel PCAP demosu ve API/işçi
-entegrasyonu tamamlandı. Yoğun TCP dönemindeki sınıflandırma hatası çözülmedi;
-API mevcut geçici kararı aynen kullanıyor. Eski sonuçlar korundu; nihai test
-kapalı. Yerel sonuç saklama SQLite ile eklendi. Sonraki açık devamda panel
-veya PostgreSQL/ayrı işçi akışı ele alınabilir.
+**Devam noktası** — Nihai ölçüm hazırlığı tamamlandı. API ve demo aynı geçici
+kalibre RF'yi kullanıyor. 25 Eylül daha önce envanter ve özellik üretiminde
+işlendi. Bu turda kayıt açılmadı, model başarısı hâlâ ölçülmedi.
 
-Önerilen devam sırası:
-
-1. Depo durumu, yerel veriler, 40 Python testi ve 2 JavaScript testi kontrol edilir. Bu belge ile deney protokolü okunur.
-2. Tamamlandı: pencere içi zamanlama tanımı; sıralama, tek paket/eşit zaman ve aynı MAC kontrolleri.
-3. Tamamlandı: elle hesaplanabilir örnekler ve ham zaman damgalarından bağımsız kontrol.
-4. Tamamlandı: ayrı v4 şeması, 15 sütunluk izin listesi ve yeni CSV/manifest/ayarlar.
-5. Tamamlandı: RF/XGBoost karşılaştırması; iki modelde de doğrulama Macro-F1 ve Belkin F1 arttı.
-6. İlk protokol/DNS/hedef, açık-küme, kalibrasyon, Echo teşhisi ve yön payları deneyi tamamlandı. Yoğun Echo hattındaki hata sürüyor; nihai karar dondurulmadı.
-7. Yerel PCAP → kayıtlı model → JSON yolu token korumalı API, yerel SQLite ve ilk React/Vite paneline bağlandı. PostgreSQL ve ayrı işçi servisi henüz geliştirilmedi. Kullanıcı yüklemesi eğitim değil, kayıtlı modelle analiz yapar.
-8. Seçimler dondurulunca nihai test ve bilinmeyen test sınıfları değerlendirilir; ardından Docker, teslim raporu ve sunum tamamlanır.
-
-Bu sıra yeni bir 25 günlük takvim değildir. Zamanlama/protokol özellikleri sonuç seçmek için test dosyası üzerinde denenmemelidir. Nihai test daha sonra tek seferlik değerlendirme olarak kullanılmalı; sonuçlarına göre ayar değiştirilirse artık aynı dosya bağımsız nihai test diye sunulmamalıdır.
+1. Echo sınırlılığıyla tek seferlik ölçüme geçilip geçilmeyeceği kararlaştırılır.
+   Önce sınıf bütçesinin sağlanması istenirse ayrı etiketli yoğun geliştirme
+   verisi gerekir. 25 Eylül ve bilinmeyen test sınıfları bu iş için kullanılmaz.
+2. Ölçüme geçilecekse model, sınıf sırası, şema, kalibrasyon, eşik ve ölçüm
+   yöntemi ayrı bir sürümde dondurulur. Eski karar dosyası korunur.
+3. Ancak bundan sonra 25 Eylül için ayrı v5 özellikleri ve doğrulama kaydı
+   hazırlanır. Geliştirme yükleyicisini değiştirmeden tek seferlik nihai ölçüm
+   yapılır. Sonuca göre yeniden ayar yapılmaz. PostgreSQL, ayrı işçi ve Docker
+   Compose bu hazırlığın dışında kaldı.
 
 ## 14. Kullanıcının çalışma tercihleri
 
