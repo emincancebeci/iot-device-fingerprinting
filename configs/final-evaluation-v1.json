@@ -1,0 +1,24 @@
+{
+  "status": "proposed",
+  "frozen_for_final_test": false,
+  "test_evaluated": false,
+  "candidate": "rf-calibration-v1-temperature",
+  "model_path": "models/rf-calibration-v1.joblib",
+  "model_sha256": "b7bf5802f5560fa74172a405155a86e0f2efba421309de5085c3b06a3ddcb6a3",
+  "feature_schema": "window-features-v5-protocol",
+  "method": "temperature",
+  "temperature": 1.202956621359951,
+  "threshold": 0.5,
+  "reject_rule": "max(transformed_class_probabilities) < threshold",
+  "evidence_sha256_lf": {
+    "configs/rf-protocol-v1.json": "7f9f9071b2250b0a2cac2add65473b0af5c4b7f57d86e3382ee02f2ae0a38477",
+    "configs/calibration-v1.json": "4a98ce849f61c525a91e3898fd44bdd920d2cbc81f09be678173a178492f3677",
+    "reports/calibration-v1-decision.json": "f3282db4cbe2bd8ea6fe8811353547e518fc352a7970ed353afecb209f6fdfb4",
+    "reports/calibration-v1.json": "76ceef5d6bece0682f0ff0a13cdc55f7c7b77d230e43afe09bd00fb1f8da382f"
+  },
+  "latency": {
+    "warmup": 10,
+    "samples": 200,
+    "seed": 42
+  }
+}

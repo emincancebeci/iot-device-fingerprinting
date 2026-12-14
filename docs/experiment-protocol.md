@@ -290,3 +290,87 @@ Ham MAC/IP, dosya adı, mutlak zaman ve gerçek etiket özelliklere eklenmez. IP
 - Model sürümü, eşik, özellik şeması, veri günleri, tohum ve donanım kayıt altına alınır.
 
 Tek fiziksel örnekle temsil edilen bir model sınıfındaki başarı, başka fiziksel örneklere veya başka ağlara genellenmiş başarı sayılmaz. Düşük güven skoru tek başına güvenilir açık küme tanıma garantisi vermez; başarısızlıklar da raporlanır.
+
+## Nihai değerlendirme hazırlığı (14 Aralık 2026)
+
+**Öneri** — [Plan v1](../configs/final-evaluation-v1.json) için tek aday
+`rf-calibration-v1-temperature`, eşik **0,50**. [Karar](../reports/calibration-v1-decision.json)
+geçici kalır. Sınıf bazlı %5 yanlış ret sınırı sonraki doğrulama yarısında
+aşıldı. Bu sınırlılıkla tek seferlik bilimsel ölçüme geçme kararı açık.
+Karar dondurulana kadar 25 Eylül üzerinde puanlama yapılmaz.
+
+### Gerekçe ve ödünleşim
+
+[Kalibrasyon raporunda](../reports/calibration-v1.json) 24 Eylül seçim yarısında
+RF-temperature global %1,98 ve en kötü sınıfta %4,53 yanlış retle iki bütçeyi
+de sağladı. Bilinmeyen macro recall %96,02 ile dört adayın en yükseğiydi
+(ham RF %93,39, kalibre XGB %48,79, ham XGB %21,02). Önceden belirlenen
+seçim kuralını koruyoruz. Sonraki yarı yalnızca bu kararın riskini gösteriyor.
+
+| 24 Eylül sonraki yarı | Ham RF 0,50 | Kalibre RF 0,50 | Kalibre XGB 0,51 |
+| --- | ---: | ---: | ---: |
+| Bilinmeyen macro recall | %95,23 | %96,89 | %51,91 |
+| Bilinmeyen F1 | %82,21 | %81,97 | %55,48 |
+| Global yanlış ret | %3,98 | %4,38 | %0,80 |
+| En yüksek sınıf yanlış reti | %29,49 | %30,88 | %2,84 |
+
+Aynı RF ağırlıklarında kalibrasyon 13 ek bilinmeyen pencere yakalarken
+23 ek bilinen pencereyi reddetti. Kalibre XGB daha az bilinen reddetti,
+613 bilinmeyenin 360'ını kabul etti. Bu yarıya göre aday veya eşik değiştirilmez.
+[Echo teşhisinde](../reports/echo-review-v1.json) 251 yanlış reddin 222'si
+Echo (222/719). Bu 222 pencerenin ilk tahmini 216 kez Netatmo Welcome,
+yalnız dört kez Echo. Eşiği düşürmek en fazla dördünü doğru kabule çevirebilir.
+[Yön payları](../reports/echo-robustness-v1.json) ve [yön başına ortalama
+boyut](../reports/echo-robustness-v2.json) da yoğun 216 pencerede iki ailede
+doğru kabulü artırmadı. Ek geliştirme için ayrı etiketli yoğun trafik gerekir.
+
+### Ölçüm öncesi kayıt
+
+- Plan, Git sürümü ve kullanılan dosyaların SHA-256 özetleri birlikte saklanır.
+  Plandaki dört JSON için CRLF önce LF'ye çevrilir. Joblib, PCAP, cihaz listesi
+  ve özellik CSV'leri için doğrudan dosya baytları kullanılır.
+- [RF ayarları](../configs/rf-protocol-v1.json) günleri, sınıfları, filtreleri
+  ve 22 sayısal v5 sütununun sırasını belirler. RF 200 ağaç, yaprakta en az
+  2 örnek, `balanced_subsample`, tohum 42, `n_jobs=1`. [Kalibrasyon düzeni](../configs/calibration-v1.json)
+  ile 23 Eylül kaydında 08:00 UTC öncesi 8.596 bilinen pencereyle eğitim,
+  kalanı 2.859 bilinen pencereyle NLL kalibrasyonu yapıldı. 24 Eylül 02:00 UTC
+  öncesinde eşik seçildi. Ağırlıklar ve kalibrasyon yeniden öğrenilmez.
+- RF `classes_` ve kararın `probability_column_labels` sırası birebir eşleşmeli.
+  Sütunlar sırasıyla Amazon Echo, Belkin Wemo switch, Belkin wemo motion sensor,
+  Dropcam, Netatmo Welcome, Samsung SmartCam, Smart Things, Withings Smart Baby Monitor.
+  Bunlar sekiz bilinen sınıftır. HP Printer ve TP-Link Smart plug yalnız doğrulamada,
+  Netatmo weather station ve Triby Speaker yalnız nihai ölçümde bilinmeyen grubudur.
+- `softmax(log(clip(p, 1e-12, 1)) / 1.202956621359951)` sonrası maksimum
+  **0,50'nin altındaysa** sonuç `__unknown__` (bilinmeyen adayı). Eşitlikte
+  kabul edilir. Argmax değişmemeli. Düşük skor saldırı göstergesi sayılmaz.
+- 25 Eylül daha önce envanter ve özellik üretiminde işlendi. Mevcut v3 tablosu
+  22 sütunlu v5 için yetersiz. Karar dondurulduktan sonra ayrı adlarla etiketli
+  v5 CSV, ham veriyle bağımsız doğrulama kaydı ve sonuç raporu oluşturulur.
+  Eski dosyalara yazılmaz. İlk/son dosya penceresi ve 5 paketin altı çıkarılır.
+  Aynı 60 saniyelik filtreler her iki gruba uygulanır. MAC, ad, dosya kimliği ve
+  mutlak zaman yalnız metaveridir. Çakışma, tekrar, özet uyuşmazlığı veya eksik
+  sınıf desteğinde puanlama durur. Destekler ve dışlama sayıları kaydedilir.
+
+### Tek seferlik raporun bölümleri
+
+1. Bütün gerçek bilinen pencerelerde **ret öncesi Macro-F1** ana ölçüttür.
+   Ret sonrası Macro-F1 aynı paydada sekiz sınıfla ayrıca verilir. Reddedilen
+   bilinenler kendi sınıflarında kaçırılmış örnek sayılır. Sınıf dökümü,
+   weighted-F1 ve tüm pencerelerin dokuz çıkışlı karışıklık matrisi eklenir.
+2. Bilinmeyen pozitif sınıftır. TP reddedilen bilinmeyen, FP reddedilen bilinen,
+   FN kabul edilen bilinmeyendir. Pencere precision = TP/(TP+FP), recall = TP/(TP+FN),
+   F1 = 2TP/(2TP+FP+FN). Tanımsız oranlar sıfır raporlanır. Tür başına recall
+   ve bu iki recall'ın ağırlıksız ortalaması ayrıca gösterilir.
+3. Yanlış ret = FP / tüm gerçek bilinenler. Hem global hem gerçek sınıf başına
+   pay, payda ve %5 sınırının aşılıp aşılmadığı belirtilir. Precision örnek
+   karışımına bağlıdır. Tek ağdaki ardışık pencereler bağımsız deney sayılmaz.
+4. Model gecikmesi için hazır özellik matrisinde önce bilinen, sonra bilinmeyen
+   satırlar CSV sırasıyla birleştirilir. NumPy `default_rng(42)` ile tekrarsız
+   210 satır seçilir. İlk 10 çağrı ısınmadır. Kalan 200 tek satırlık
+   `predict_proba` çağrısı ayrı ayrı `perf_counter_ns` ile ölçülür. Medyan,
+   p95 (doğrusal), maksimum ms, CPU, işletim sistemi, Python ve paket sürümleri
+   kaydedilir. Model yükleme, satır hazırlama, kalibrasyon, ret ve raporlama
+   sayaç dışındadır. PCAP okuma ve özellik üretimi ayrı bir işlem süresidir.
+
+Nihai sonuçlara göre yeniden seçim yapılmaz. Geliştirmede kullanılan iki
+doğrulama yarısı ve gecikme provaları nihai testten ayrı raporlanır.
