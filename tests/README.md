@@ -61,6 +61,12 @@ veri gerektirmeden önerinin karar ve raporla tutarlılığını, test yolu enge
 olasılık sırasını ve temperature dönüşümünü sınar. Yapay saatle 1 ve 3 ms
 süren iki çağrının medyanı 2 ms, p95'i 2,9 ms olmalıdır. Isınma hariç tutulur.
 
+[Nihai veri](test_final_data.py) ve [ölçüm](test_final_evaluation.py) testleri
+geçici dizindeki sentetik PCAP ve tablolarda çalışır. Değişen karar, bozuk
+özet, eksik sınıf, tekrar, gün çakışması ve ikinci ölçüm isteği reddedilir.
+Yapay örnekte 21 doğru ret, 21 yanlış ret ve 21 yanlış kabul, bilinmeyen
+F1 için 0,50 verir. Gerçek test kaydı birim testlerde kullanılmaz.
+
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```

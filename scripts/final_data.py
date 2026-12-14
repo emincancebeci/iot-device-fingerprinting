@@ -34,8 +34,9 @@ def read_json(path):
 
 def revision():
     git = ["git", "-c", f"safe.directory={ROOT.as_posix()}", "-C", str(ROOT)]
-    if subprocess.check_output([*git, "status", "--porcelain", "--", "scripts", "configs", "docs/experiment-protocol.md"]):
-        raise ValueError("Commit the evaluation code and decision before using the test capture")
+    if subprocess.check_output([*git, "status", "--porcelain", "--", "scripts", "configs", "docs/experiment-protocol.md",
+                                "reports/final-test-v1-features.json", "reports/final-test-v1.json"]):
+        raise ValueError("Commit the evaluation code, decision and any prepared manifest before proceeding")
     return subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
 
 
