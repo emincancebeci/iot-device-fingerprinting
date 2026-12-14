@@ -29,7 +29,7 @@ Depo: https://github.com/emincancebeci/iot-device-fingerprinting
 - İlk bilinmeyen deneyi `open-set-v1`: ortak 22 özellikli RF ve XGBoost, yalnız HP Printer / TP-Link Smart plug ile karşılaştırıldı. İlk doğrulama yarısında seçilen **RF + 0,56 eşik** geçici aday. Sonraki yarıda bilinmeyen macro recall **%97,24**, precision **%59,35**, F1 **%74,03**; bilinen yanlış ret **%7,20**, seçimdeki %5 bütçesini aştı. Echo yanlış ret %30,74. Nihai karar dondurulmadı; bu bağımsız test değildir.
 - `calibration-v1`: aynı 22 özellikte 23 Eylül ilk 18 saat fit / son 6 saat bilinen kalibrasyonu yapıldı; ham/temperature kontrolleri karşılaştırıldı. Seçimde **yeni RF + T≈1,203 + eşik 0,50** geçici aday oldu. Sonraki doğrulama yarısında bilinmeyen macro recall **%96,89**, precision **%70,51**, F1 **%81,97**, global yanlış ret **%4,38**; ancak Echo yanlış ret **%30,88**. Sınıf bazlı bütçe başarısız; karar dondurulmadı. Globalde v1'e fark yalnız kalibrasyona bağlanamaz: fit verisi/ret kuralı da değişti.
 - Echo teşhisi tamamlandı: 222 reddin 218'i 02:00–06:00 UTC aralığında, 216'sında eşik öncesi ilk tahmin Netatmo Welcome. Reddedilen grupta medyan 1.248 paket, doğru kabul edilen grupta 22 paket. Bu ilişki, kullanıcı etkinliğini veya tek bir özelliğin nedensel etkisini kanıtlamaz.
-- Son kontrolde **44 Python testi ve 2 JavaScript testi geçti**, `pip check` sorun bildirmedi. Sekiz kapalı-küme modeli, iki ret deneyi ve Echo teşhisi kayıtlı modellerden tekrar doğrulandı.
+- Son kontrolde **48 Python testi ve 2 JavaScript testi geçti**, `pip check` sorun bildirmedi. Sekiz kapalı-küme modeli, iki ret deneyi ve Echo teşhisi kayıtlı modellerden tekrar doğrulandı.
 - Echo dayanıklılık deneyinde ham hacim toplamları yerine iki yön payı kullanıldı. Eğitimdeki Echo maksimumunu aşan 216 sonraki-yarı penceresinde iki ailede de doğru tahmin 0/216 kaldı. Yeni görünüm seçilmedi.
 - İkinci Echo deneyi, birleşik boyut istatistikleri yerine giden/gelen ortalama paket boyutlarını denedi. Yoğun 216 pencerede doğru kabul iki modelde de 0 kaldı, bilinmeyen macro recall geriledi. Aday seçilmedi.
 - Yerel PCAP tahmin demosu çalışıyor: cihaz listesi olmadan v5 özelliklerini çıkarır ve kayıtlı geçici RF-temperature ile pencere kararlarını JSON'a yazar. 24 Eylül ham kaydından üretilen 20.079 unicast pencere içindeki 11.450 puanlanan bilinen pencerenin skor ve kararları kayıtlı v5 CSV yoluyla birebir eşleşti. Bu bir entegrasyon kontrolüdür; yeni model eğitimi, eşik seçimi veya başarı ölçümü değildir.
@@ -650,10 +650,12 @@ nihai test başarısı hakkında sonuç vermez.
 | [probability_calibration.py](../scripts/probability_calibration.py) | Temperature, bilinen NLL/Brier/ECE ve zamansal bölme |
 | [evaluate-calibration.py](../scripts/evaluate-calibration.py) | Aynı fit ağırlıklarında ham/kalibre kontroller ve sınıf bazlı ret bütçesi |
 | [rehearse_evaluation.py](../scripts/rehearse_evaluation.py) | Öneri ve dosya kontrolleri, 24 Eylül sonraki yarı provası ve tek pencere gecikmesi |
+| [final_data.py](../scripts/final_data.py) | Dondurulmuş karar için ayrı v5 CSV üretimi, ham paket ve eski v3 satırlarıyla karşılaştırma |
+| [final_evaluation.py](../scripts/final_evaluation.py) | Doğrulanmış tablo üzerinden tek seferlik nihai ölçüm ve gecikme raporu |
 | [compare-models.py](../scripts/compare-models.py) | Aynı deney koşullarını doğrulayarak rapor karşılaştırma |
 | [configs/](../configs/) | Dondurulmuş başlangıç deneyleri |
 | [reports/](../reports/) | Küçük envanterler, metrikler, doğrulama kayıtları |
-| [tests/](../tests/) | 44 Python testi |
+| [tests/](../tests/) | 48 Python testi |
 | [backend/](../backend/), [frontend/](../frontend/) | Yerel FastAPI, SQLite ve React/Vite paneli |
 | [ml/](../ml/) | Gelecekte ortak paket; şu an gerçek eğitim kodu scripts altında |
 
@@ -730,8 +732,26 @@ model başarısı hâlâ ölçülmedi. Sırada ayrı v5 CSV ve bağımsız ham d
 ardından yalnızca bir nihai ölçüm var. Geliştirme yükleyicisi kapalı kalır.
 Test sonucuna göre model, özellik, kalibrasyon veya eşik seçilmez.
 
+### 14 Aralık akşamı devir kaydı
+
+GitHub `main` üzerinde sırasıyla `772f6ec`, `c1dc6e9` ve `e0f23cd` doğrulandı.
+Kullanıcı sonuncusunun beklemeden gönderilmesini istedi. Bu onay aşağıdaki
+yerel commit'leri ve devir notunu kapsamıyor.
+
+| Yerel commit | Yapılan iş | Kontrol |
+| --- | --- | --- |
+| `b481aa7` | Nihai RF kararının ve ölçüm yönteminin kaydı | Model özeti, sınıf sırası ve eski karar eşleşti |
+| `9fe8879` | Ayrı v5 tablo üretimi ve bağımsız doğrulama kodu | Sentetik PCAP, değişen karar ve eski tabloyla uyuşmazlık sınandı |
+| `919dd6f` | Tek seferlik raporlama, sınıf ayrımı ve model gecikmesi | Sentetik raporda 21 doğru ret, 21 yanlış ret ve 21 yanlış kabul ile F1 0,50 çıktı. İkinci yazma reddedildi |
+
+Yeni ölçüm işlevi 24 Eylül sonraki yarının kayıtlı metriklerini birebir üretti.
+Bu aşamada 25 Eylül kaydı açılmadı. Gerçek nihai v5 üretimi ve puanlama
+başlamadan kullanıcıyla değerlendirmek üzere duruldu. Gönderim öncesinde
+yerel ve uzak Git durumunu tekrar kontrol et.
+
 ## 14. Kullanıcının çalışma tercihleri
 
+- Her anlamlı adımı ayrı commit olarak kaydet. GitHub'a göndermeden önce değişiklikleri anlatıp ilgili commit'ler için açık onay al. Tamamlanan aşamaları sohbetten bildir.
 - Küçük ve incelenebilir değişiklikler; bir kerede çok büyük kod yığını yazılmamalı.
 - Yorumlar az ve öz olmalı; yalnızca koddan anlaşılmayan kararları açıklamalı.
 - Her anlamlı değişiklik gerçek veri veya uygun küçük örneklerle doğrulanmalı; başarısız sonuç gizlenmemeli.

@@ -5,6 +5,8 @@
 ## Kullanıcının tercihleri
 
 - Küçük, incelenebilir değişikliklerle ilerle; büyük kod yığınları üretme.
+- Her anlamlı adımı ayrı yerel commit olarak kaydet. GitHub'a göndermeden önce içeriğini anlat ve kullanıcıdan o gönderim için açık onay al. Bir grubun onayını sonraki commit'lere taşıma.
+- Her aşama tamamlandığında kullanıcıya bu sohbetten kısa bir bildirim gönder.
 - Yorum satırlarını az ve öz tut. Açık kodu tekrar anlatan yorumlar ekleme.
 - Önemli hesapları elle doğrulanabilir örneklerle ve uygun gerçek veri kontrolleriyle sına.
 - Kullanıcı ara verdiğinde yeni işe devam etme. Devam noktasını belgede koru.
@@ -26,12 +28,14 @@
 - Python ortamı `.venv/Scripts/python.exe`; paketler `requirements.txt` içinde sabit.
 - Temel test: `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
 - Bağımlılık kontrolü: `.\.venv\Scripts\python.exe -m pip check`
-- Son doğrulamada 40 Python testi ve 2 JavaScript testi geçti. Ham veri, üretilmiş özellikler ve modeller Git dışında; yeni klonda yerel olduklarını varsayma.
+- Son doğrulamada 48 Python testi ve 2 JavaScript testi geçti. Ham veri, üretilmiş özellikler ve modeller Git dışında; yeni klonda yerel olduklarını varsayma.
 - Sayısal özelliklerin kaynağı ve kuralları `docs/PROJECT_STATUS.md` içinde. Kaynak/hedefi aynı paket, toplamda bir; yön sütunlarının ikisinde sayılır.
 - Joblib/UBJ sınıf kodları ile cihaz adlarının eşlemesini koru. Yapılandırmadaki sınıf sırasını doğrudan olasılık sütunu sırası sanma.
 - Git sahiplik farkı varsa projeye özgü `git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje ...` kullanıldı; global ayarı kendiliğinden değiştirme.
 
 ## Devam noktası
+
+14 Aralık 2026'da tek seferlik nihai ölçüm için RF-temperature ve 0,50 eşiği yerelde donduruldu. Aşağıdaki geçici karar kayıtları geçmiş çalışmaları anlatır. Güncel durum ve gönderim onayları için `docs/PROJECT_STATUS.md` bölüm 13'ü oku. Gerçek ölçüm henüz yapılmadı.
 
 Windows'ta `.\scripts\start-local.ps1` yerel paneli derler ve FastAPI ile aynı `127.0.0.1:8000` adresinde sunar. Tarayıcıda sentetik iki cihazlı PCAP ile doğrulandı. Ayrı geliştirme modu çalışır; bu bir Docker Compose kurulumu değildir. Model ve nihai test ayrımı değişmedi.
 
