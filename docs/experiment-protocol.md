@@ -333,7 +333,7 @@ doğru kabulü artırmadı. Ek geliştirme için ayrı etiketli yoğun trafik ge
   ve 22 sayısal v5 sütununun sırasını belirler. RF 200 ağaç, yaprakta en az
   2 örnek, `balanced_subsample`, tohum 42, `n_jobs=1`. [Kalibrasyon düzeni](../configs/calibration-v1.json)
   ile 23 Eylül kaydında 08:00 UTC öncesi 8.596 bilinen pencereyle eğitim,
-  kalanı 2.859 bilinen pencereyle NLL kalibrasyonu yapıldı. 24 Eylül 02:00 UTC
+  kalan 2.859 bilinen pencereyle NLL kalibrasyonu yapıldı. 24 Eylül 02:00 UTC
   öncesinde eşik seçildi. Ağırlıklar ve kalibrasyon yeniden öğrenilmez.
 - RF `classes_` ve kararın `probability_column_labels` sırası birebir eşleşmeli.
   Sütunlar sırasıyla Amazon Echo, Belkin Wemo switch, Belkin wemo motion sensor,
@@ -354,7 +354,7 @@ doğru kabulü artırmadı. Ek geliştirme için ayrı etiketli yoğun trafik ge
 ### Tek seferlik raporun bölümleri
 
 1. Bütün gerçek bilinen pencerelerde **ret öncesi Macro-F1** ana ölçüttür.
-   Ret sonrası Macro-F1 aynı paydada sekiz sınıfla ayrıca verilir. Reddedilen
+   Ret sonrası Macro-F1 aynı pencerelerde sekiz sınıfla ayrıca verilir. Reddedilen
    bilinenler kendi sınıflarında kaçırılmış örnek sayılır. Sınıf dökümü,
    weighted-F1 ve tüm pencerelerin dokuz çıkışlı karışıklık matrisi eklenir.
 2. Bilinmeyen pozitif sınıftır. TP reddedilen bilinmeyen, FP reddedilen bilinen,
@@ -374,3 +374,11 @@ doğru kabulü artırmadı. Ek geliştirme için ayrı etiketli yoğun trafik ge
 
 Nihai sonuçlara göre yeniden seçim yapılmaz. Geliştirmede kullanılan iki
 doğrulama yarısı ve gecikme provaları nihai testten ayrı raporlanır.
+
+### Doğrulama provası
+
+`./.venv/Scripts/python.exe scripts/rehearse_evaluation.py` yerel Joblib
+ve 24 Eylül v5 CSV'sini gerektirir. Dosya veya gün argümanı almaz. Kayıtlı
+kararı ve kanıt özetlerini kontrol eder, sonraki doğrulama yarısının tüm
+ölçütlerini raporla karşılaştırır ve tek pencere gecikmesini ölçer.
+JSON yalnız standart çıktıya yazılır. Nihai test yükleyicisi içermez.

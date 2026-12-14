@@ -56,6 +56,11 @@ sırası, geçersiz skor/T, kronolojik kesim sınırı ve sınıf desteği kontr
 Global bütçenin bir sınıfın tamamen reddedilmesini gizleyebileceği örnekle sınıf
 bazlı bütçe doğrulanır; mevcut modelin üzerine yazılmadan durma da sınanır.
 
+[test_rehearse_evaluation.py](test_rehearse_evaluation.py) yerel model ve ham
+veri gerektirmeden önerinin karar ve raporla tutarlılığını, test yolu engelini,
+olasılık sırasını ve temperature dönüşümünü sınar. Yapay saatle 1 ve 3 ms
+süren iki çağrının medyanı 2 ms, p95'i 2,9 ms olmalıdır. Isınma hariç tutulur.
+
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
