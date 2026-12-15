@@ -6,9 +6,21 @@ GitHub: https://github.com/emincancebeci/iot-device-fingerprinting
 
 **Projeyi devralmak veya kaldığımız yeri görmek için:** [proje ve ilerleme dosyası](docs/PROJECT_STATUS.md). Agent çalışma kuralları: [AGENTS.md](AGENTS.md).
 
+## Nihai test sonucu
+
+25 Eylül 2016 kaydında kalibre Random Forest (22 özellik, eşik 0,50) ile
+11.465 bilinen ve 1.372 bilinmeyen pencere değerlendirildi. Bilinenlerde
+ret öncesi **Macro-F1 %93,55**, bilinmeyenlerde **F1 %95,63**, bilinen
+yanlış ret oranı **%0,74** oldu. Tek pencere model gecikmesi medyan 17,23 ms,
+p95 19,94 ms ölçüldü. Dosya okuma ve özellik üretimi ayrı ölçüldü.
+
+Ret öncesi 728 hatanın 703'ü iki Belkin sınıfı arasındaydı. Doğrulamada sorun
+yaratan yoğun Echo pencereleri testte görülmedi. [Nihai rapor](docs/final-evaluation.md)
+sınıf sonuçlarını, sınırlılıkları ve ölçüm yöntemini içerir.
+
 ## İlk model sonucu
 
-Random Forest ilk kez eğitildi: 8 bilinen cihaz/model sınıfı, 10 sayısal özellik; 23 Eylül'de 11.455 eğitim ve 24 Eylül'de 11.450 doğrulama penceresi. **Doğrulama Macro-F1: %89,56; doğruluk: %89,72.** Bu bir test sonucu değildir. 25 Eylül dosyası eğitim/değerlendirme komutunda açılmadı; bu ilk deneyde bilinmeyen cihaz başarısı ölçülmedi.
+Random Forest ilk kez eğitildi: 8 bilinen cihaz/model sınıfı, 10 sayısal özellik; 23 Eylül'de 11.455 eğitim ve 24 Eylül'de 11.450 doğrulama penceresi. **Doğrulama Macro-F1: %89,56; doğruluk: %89,72.** Bu bir test sonucu değildir. Bu ilk deneyde 25 Eylül dosyası kullanılmadı, bilinmeyen cihaz başarısı ölçülmedi.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -19,7 +31,7 @@ Random Forest ilk kez eğitildi: 8 bilinen cihaz/model sınıfı, 10 sayısal ö
 
 ## XGBoost karşılaştırması
 
-Aynı 11.455 eğitim ve 11.450 doğrulama penceresi, aynı 10 özellik ve aynı sınıflarla XGBoost da eğitildi. Doğrulama Macro-F1: **RF %89,56; XGBoost %89,60**. Fark yalnızca 0,04 yüzde puanı; tek gün/tek yapılandırmayla belirgin üstünlük iddiası yapılmaz. İki modelde de nihai test kapalıdır.
+Aynı 11.455 eğitim ve 11.450 doğrulama penceresi, aynı 10 özellik ve aynı sınıflarla XGBoost da eğitildi. Doğrulama Macro-F1: **RF %89,56; XGBoost %89,60**. Fark yalnızca 0,04 yüzde puanı; tek gün/tek yapılandırmayla belirgin üstünlük iddiası yapılmaz. Bu ilk karşılaştırmada iki model için de nihai test kapalıydı.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/train-baseline.py --config configs/xgboost-baseline.json
@@ -32,7 +44,7 @@ Aynı 11.455 eğitim ve 11.450 doğrulama penceresi, aynı 10 özellik ve aynı 
 
 Üç günlük veri edinme, cihaz eşleme ve bağımsız özellik doğrulaması tamamlandı. En yüksek mevcut bilinen doğrulama Macro-F1, 22 özellikli v5'te RF %90,95 / XGBoost %91,15. 26 özellikli DNS/hedef v6 deneyi toplam başarıyı artırmadı; eski çıktılar korundu. [Özellik karşılaştırmaları](reports/dns-target-ablation-v1.json), [şema/deney kuralları](docs/experiment-protocol.md) ve [devam noktası](docs/PROJECT_STATUS.md) kayıtlı. Bu değerler nihai test veya bilinmeyen tespit sonucu değildir.
 
-İlk açık-küme ve ardından ayrı temperature kalibrasyonu denendi. Yeni 18 saat fit / 6 saat bilinen kalibrasyonu düzeninde **RF-temperature (T≈1,203, eşik 0,50)** ilk doğrulama yarısında geçici aday seçildi. Sonraki yarıda iki bilinmeyen sınıfın macro recall'ı **%96,89**, precision **%70,51**, F1 **%81,97**; global yanlış ret **%4,38**, ancak Echo sınıfında **%30,88** ile sınıf bazlı %5 bütçe başarısız. Aynı yeni RF ağırlıklarında ham kontrolün global reti %3,98; önceki v1'e farkın tamamı kalibrasyon değildir, fit/ret kuralı da değişti. Kalibrasyon bilinen skor ölçülerini iyileştirdi ama Echo sorununu çözmedi. [Yeni rapor](reports/calibration-v1.json), [geçici karar](reports/calibration-v1-decision.json) ve [önceki v1](reports/open-set-v1.json) korunuyor. Sonraki yarı daha önce geliştirmede kullanıldı; bağımsız/nihai test değildir. Eşik yeniden ayarlanmadı, karar dondurulmadı. Bu deney aşamasında **30 test** geçti; nihai test kapalıdır.
+İlk açık-küme ve ardından ayrı temperature kalibrasyonu denendi. Yeni 18 saat fit / 6 saat bilinen kalibrasyonu düzeninde **RF-temperature (T≈1,203, eşik 0,50)** ilk doğrulama yarısında geçici aday seçildi. Sonraki yarıda iki bilinmeyen sınıfın macro recall'ı **%96,89**, precision **%70,51**, F1 **%81,97**; global yanlış ret **%4,38**, ancak Echo sınıfında **%30,88** ile sınıf bazlı %5 bütçe başarısız. Aynı yeni RF ağırlıklarında ham kontrolün global reti %3,98; önceki v1'e farkın tamamı kalibrasyon değildir, fit/ret kuralı da değişti. Kalibrasyon bilinen skor ölçülerini iyileştirdi ama Echo sorununu çözmedi. [Yeni rapor](reports/calibration-v1.json), [geçici karar](reports/calibration-v1-decision.json) ve [önceki v1](reports/open-set-v1.json) korunuyor. Sonraki yarı daha önce geliştirmede kullanıldı; bağımsız/nihai test değildir. Eşik yeniden ayarlanmadı, karar dondurulmadı. Bu deney aşamasında **30 test** geçti. Nihai karar daha sonra [ayrı bir dosyada](configs/final-test-v1.json) donduruldu.
 
 ### Yerel PCAP tahmin demosu
 

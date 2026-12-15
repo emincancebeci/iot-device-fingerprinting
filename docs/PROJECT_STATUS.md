@@ -1,6 +1,12 @@
 # IoT cihaz tanıma: proje ve ilerleme dosyası
 
-**Durum tarihi:** 14 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü:** `aa2aa66`.
+**Durum tarihi:** 15 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü:** `aa2aa66`.
+
+[Nihai değerlendirme tamamlandı](final-evaluation.md). 25 Eylül kaydında
+bilinen Macro-F1 %93,55, bilinmeyen F1 %95,63 ve yanlış ret %0,74 oldu.
+Ölçüm tekrar edilmeyecek. Aşağıdaki deney geçmişinde geçen kapalı test ve
+geçici karar ifadeleri ilgili geliştirme aşamalarına aittir.
+
 Zamanlama geliştirmesi `5334b33` tabanı üzerinde yapıldı; kod, deney ayarları,
 doğrulama raporları ve bu devir notu birlikte sürümlenir. Ham veri ve modeller Git dışındadır.
 6 Aralık protokol geliştirmesi `46a8729` tabanında yapıldı. 7 Aralık DNS/hedef
@@ -25,7 +31,7 @@ Depo: https://github.com/emincancebeci/iot-device-fingerprinting
 - Yeni 15 özellikli şemanın 23/24 Eylül'deki **40.197 satırı** ham veriden bağımsız doğrulandı; eski sütunlar ve seçilen örnekler aynı. Başlangıç dosyaları korunuyor.
 - Protokol oranları eklenen 22 özellikli v5 deneyinde doğrulama Macro-F1 **RF %90,95**, **XGBoost %91,15**. Aynı 40.197 satır bağımsız doğrulandı; ilk 15 sütun ve seçilen örnekler aynı. Artış küçük; RF Dropcam F1'i %98,82 → %94,38 geriledi. Eski 10/15 özellikli sonuçlar korundu.
 - 26 özellikli v6 DNS/hedef deneyinde doğrulama Macro-F1 **RF %90,94**, **XGBoost %90,77**. v5'e göre fark −0,0083 / −0,3851 yüzde puanı: **iyileşme yok**. Yeni 40.197 satır bağımsız doğrulandı; eski 22 sütun/örnekler ve önceki bütün deney çıktıları korundu. v6 daha iyi model olarak seçilmedi; en yüksek mevcut doğrulama Macro-F1 hâlâ v5'te.
-- Test rolündeki 25 Eylül dosyası eğitim/değerlendirme komutlarında açılmadı. Dosya daha önce veri envanteri ve özellik üretimi için işlendi; veri setinin hiç görülmediği iddia edilmemelidir.
+- 25 Eylül daha önce envanter ve özellik üretiminde işlendi. Eğitim ve seçim aşamalarından ayrı tutuldu. Dondurulmuş karar 15 Aralık'ta bu kayıt üzerinde bir kez ölçüldü.
 - İlk bilinmeyen deneyi `open-set-v1`: ortak 22 özellikli RF ve XGBoost, yalnız HP Printer / TP-Link Smart plug ile karşılaştırıldı. İlk doğrulama yarısında seçilen **RF + 0,56 eşik** geçici aday. Sonraki yarıda bilinmeyen macro recall **%97,24**, precision **%59,35**, F1 **%74,03**; bilinen yanlış ret **%7,20**, seçimdeki %5 bütçesini aştı. Echo yanlış ret %30,74. Nihai karar dondurulmadı; bu bağımsız test değildir.
 - `calibration-v1`: aynı 22 özellikte 23 Eylül ilk 18 saat fit / son 6 saat bilinen kalibrasyonu yapıldı; ham/temperature kontrolleri karşılaştırıldı. Seçimde **yeni RF + T≈1,203 + eşik 0,50** geçici aday oldu. Sonraki doğrulama yarısında bilinmeyen macro recall **%96,89**, precision **%70,51**, F1 **%81,97**, global yanlış ret **%4,38**; ancak Echo yanlış ret **%30,88**. Sınıf bazlı bütçe başarısız; karar dondurulmadı. Globalde v1'e fark yalnız kalibrasyona bağlanamaz: fit verisi/ret kuralı da değişti.
 - Echo teşhisi tamamlandı: 222 reddin 218'i 02:00–06:00 UTC aralığında, 216'sında eşik öncesi ilk tahmin Netatmo Welcome. Reddedilen grupta medyan 1.248 paket, doğru kabul edilen grupta 22 paket. Bu ilişki, kullanıcı etkinliğini veya tek bir özelliğin nedensel etkisini kanıtlamaz.
@@ -39,8 +45,8 @@ Depo: https://github.com/emincancebeci/iot-device-fingerprinting
 - Panelde MAC adresinden cihaz geçmişi ve pencere özeti açılıyor. İki özet testi ve kayıtlı modelle sentetik iki cihazlı tarayıcı kontrolü geçti.
 - Hata kontrolünde yalnız IP paketleri içeren bir PCAP'ın boş başarılı sonuç verdiği görüldü. Etiketsiz analiz artık paket var ama Ethernet çerçevesi yoksa hata döndürür; Ethernet kaydı ve API hata durumları sentetik girdilerle doğrulandı.
 - [Windows başlatma komutu](../scripts/start-local.ps1) derlenmiş paneli ve API'yi tek süreçte sunuyor. Sentetik iki cihazlı PCAP ile tarayıcı yükleme ve cihaz geçmişi doğrulandı.
-- [Demo provası](demo.md), sentetik PCAP üretimi ve otomatik yerel paket/analiz/saklama kontrolü ile belgelenmiştir. Nihai test kapalı.
-- [Nihai karar](../configs/final-test-v1.json) tek seferlik ölçüm için donduruldu. Kalibre RF ve 0,50 eşik korunuyor. Doğrulamadaki Echo sınırlılığı kabul edildi. 25 Eylül başarısı henüz ölçülmedi.
+- [Demo provası](demo.md) sentetik PCAP üretimini ve otomatik yerel paket/analiz/saklama kontrolünü kapsar.
+- [Nihai karar](../configs/final-test-v1.json) kalibre RF ve 0,50 eşikle uygulandı. 25 Eylül'de 11.465 bilinen ve 1.372 bilinmeyen pencere puanlandı. Yoğun Echo koşulu bu kayıtta görülmedi.
 
 ## 2. Projenin amacı ve anlamı
 
@@ -68,7 +74,7 @@ Hedeflenen kullanıcı akışı:
 | PCAP işleme | Dosyayı cihaz/pencere düzeyinde inceleme | Çalışıyor |
 | Özellik çıkarma | Boyut, yön, zamanlama, protokol, DNS/hedef çeşitliliği | İlk sürümler tamam; IPv4/UDP DNS kapsamlı v6 denendi, toplam skor iyileşmedi |
 | RF ve XGBoost | Aynı deney düzeninde karşılaştırma | İlk doğrulama karşılaştırması tamam |
-| Bilinmeyen cihaz | Güven skoru, eşik, uyarı | İlk eşik ve temperature kalibrasyon deneyi tamam; global RF ret sınırı sağlansa da Echo sınıf sınırı aşılır; karar geçici, API/uyarı akışı yok |
+| Bilinmeyen cihaz | Güven skoru, eşik, uyarı | 25 Eylül'de iki tür için bilinmeyen F1 %95,63. Panel pencere kararını gösterir. Yoğun Echo sorunu açık |
 | FastAPI | Yükleme, analiz takibi, cihaz/tahmin/uyarı sorguları | Token korumalı yerel yükleme, durum ve pencere sonucu hazır; ayrı cihaz/uyarı uçları yok |
 | PostgreSQL | Cihaz, analiz, tahmin ve uyarı kayıtları | Tasarım notları var; uygulanmadı |
 | React/Vite panel | Listeler, filtreler, grafikler | Yerel yükleme, durum, özet ve filtreli pencere listesi ile cihaz geçmişi hazır; grafik yok |
@@ -76,7 +82,7 @@ Hedeflenen kullanıcı akışı:
 | Rapor/sunum | Yöntem, deneyler, sınırlılıklar, demo | Teknik notlar var; nihai teslim belgeleri yok |
 | Drift | Cihaz davranışının zamanla sapmasını izleme | İsteğe bağlı; başlanmadı |
 
-Kaynak formdaki hedef: testte F1 en az %85, tek pencere model çıkarımı 1 saniyenin altında, zamansal veri ayrımı, token korumalı API ve Compose ile taşınabilirlik. Doğrulamada %85'in aşılması nihai test hedefinin gerçekleştiği anlamına gelmez.
+Nihai testte bilinen Macro-F1 %85 hedefini geçti. 200 tek pencere model çağrısının tamamı bu makinede 1 saniyenin altında kaldı. Zamansal ayrım ve token korumalı API mevcut. Compose ile taşınabilirlik henüz sağlanmadı.
 
 Canlı trafik yakalama, otomatik engelleme, firewall entegrasyonu, şifreli içerik çözme, fiziksel cihazlarla veri toplama, çoklu kullanıcı/rol ve bulut dağıtımı kapsam dışındadır.
 
@@ -193,9 +199,9 @@ Doğrulama kaydı ve dosya SHA256 değerleri: [window-feature-validation.json](.
 
 | Rol | Kayıt | Model çalıştırmasındaki kullanım |
 | --- | --- | --- |
-| Eğitim | 16-09-23 | 11455 pencere; ağırlıklar ve sınıf kodlayıcısı yalnızca buradan |
-| Doğrulama | 16-09-24 | 11450 pencere; hata analizi ve geliştirme karşılaştırması |
-| Nihai test | 16-09-25 | Model/eşik dondurulana kadar değerlendirme için kapalı |
+| Eğitim | 16-09-23 | 11.455 bilinen pencere. Nihai RF için 8.596 eğitim ve 2.859 kalibrasyon |
+| Doğrulama | 16-09-24 | 11.450 bilinen pencere. Açık küme deneylerinde ayrıca 1.221 bilinmeyen pencere |
+| Nihai test | 16-09-25 | Dondurulmuş RF ile 12.837 pencerede tek seferlik değerlendirme tamamlandı |
 
 Her iki modelde 60 saniye, minimum 5 paket ve dosyanın ilk/son penceresini çıkarma kuralları aynıdır. Bunlar ilk sonuçlardan önce seçildi. Sınıf başına örnek sayıları raporlarda bulunur.
 
@@ -207,8 +213,8 @@ Her iki modelde 60 saniye, minimum 5 paket ve dosyanın ilk/son penceresini çı
 
 Bu dört sınıfın tüm kayıtları mevcut model eğitiminden dışarıdadır. `open-set-v1`
 yalnızca HP Printer / TP-Link Smart plug'ın 24 Eylül pencereleriyle eşik geliştirdi;
-bilinmeyen test sınıfları bu deneyde yüklenmedi. Nihai test ve bilinmeyen test
-başarısı hâlâ ölçülmedi; bu sınıflarla eşik seçilmemelidir.
+bilinmeyen test sınıfları bu deneyde yüklenmedi. 25 Eylül'deki iki bilinmeyen
+test sınıfı yalnız nihai ölçümde kullanıldı. Bunlarla eşik seçilmez.
 
 RF 200 ağaç, yaprakta minimum 2 örnek, `balanced_subsample`, tohum 42 kullanır. XGBoost 200 boosting turu, derinlik 6, öğrenme oranı 0,1, CPU histogram yöntemi ve tohum 42 kullanır; dengeli örnek ağırlıkları eğitim etiketlerinden hesaplanır. 200 RF ağacı ve 200 boosting turu eşit kapasite değildir. Bu, iki model ailesinin tek başlangıç ayarlarıyla karşılaştırmasıdır; optimize edilmiş en iyi modellerin yarışı değildir.
 
@@ -606,6 +612,27 @@ sonrasında 200 ayrı tek satırlık `predict_proba` çağrısı ölçüldü. PC
 değil. Bu makinede doğrulama verisiyle yapılan prova, uçtan uca süre veya
 nihai test başarısı hakkında sonuç vermez.
 
+### Tek seferlik nihai ölçüm (15 Aralık 2026)
+
+25 Eylül kaydının 537.650 paketinden 19.536 etiketli v5 satırı çıkarıldı.
+Ham veri ve eski v3 tablosuyla [kontrol](../reports/final-test-v1-features.json)
+geçti. Tarih aralıkları çakışmadı. Kapsam dışı 6.058, sınırdaki 19 ve beş
+paketin altındaki 622 satır çıkarıldı. Model, kalibrasyon ve eşik değişmedi.
+
+| Ölçüt | [Nihai sonuç](../reports/final-test-v1.json) |
+| --- | ---: |
+| Bilinen Macro-F1, ret öncesi / sonrası | %93,55 / %93,48 |
+| Bilinmeyen precision / pencere recall / F1 | %94,01 / %97,30 / %95,63 |
+| Bilinmeyen macro recall | %96,30 |
+| Bilinen yanlış ret | %0,74 (85/11.465) |
+| En yüksek sınıf yanlış reti | Belkin Wemo switch %2,47 (35/1.418) |
+| Tek satır model gecikmesi, medyan / p95 | 17,23 / 19,94 ms |
+| PCAP okuma ve v5 CSV üretimi | 112,37 sn |
+
+Karışıklık matrislerinde 1.335 doğru ret, 85 yanlış ret ve 37 yanlış kabul
+doğrulandı. Ret öncesi 728 bilinen hatasının 703'ü iki Belkin sınıfı arasında.
+[Sınıf sonuçları, ortam ve sınırlılıklar](final-evaluation.md) ayrı kaydedildi.
+
 ## 8. Nelerde iyi ilerliyoruz?
 
 1. **Çalışan uçtan uca ML başlangıcı var:** gerçek PCAP → cihaz/pencere → özellik → eğitim → doğrulama → kaydedilmiş model.
@@ -621,7 +648,7 @@ nihai test başarısı hakkında sonuç vermez.
 - Pencereler zamansal olarak ilişkili. Binlerce pencere binlerce bağımsız fiziksel deney demek değildir.
 - Doğrulama günü geliştirme için tekrar kullanıldıkça ona uyum riski artar. Bütün denemeler kaydedilmeli; nihai test model/eşik seçiminde kullanılmamalı.
 - Zamanlama, ilk protokol oranları ve dar kapsamlı IPv4 DNS/hedef özellikleri 23/24 Eylül için eklendi. IPv6 tek gruptur; IPv6 hedefleri, TCP/şifreli DNS, mDNS ve sıkıştırılmış sorular ayrıştırılmaz. Eski 10/15/22 özellikli sonuçlar korunuyor; v6 iyileşme sağlamadı.
-- İlk eşik ve temperature kalibrasyonu doğrulamada incelendi; yeni seçilen RF global yanlış reti %4,38 olsa da Echo %30,88 ile sınıf bütçesini aştı. Kalibrasyon bu sorunu çözmedi. Bağımsız test ve saha yanlış alarm oranı ölçülmedi; düşük güven güvenilir açık-küme garantisi değildir.
+- Doğrulamanın ikinci yarısında Echo yanlış reti %30,88, nihai testte %0,63 (9/1.438) oldu. Bu doğrulama yarısında 216 Echo penceresi 23 Eylül maksimumu olan 217 paketi aştı. Testte en yoğun Echo penceresi 211 paket içerdi. Yoğun trafik sorunu açık. Saha yanlış alarm oranı ölçülmedi.
 - Yerel API tek süreçte tek arka plan işçisiyle çalışır. SQLite son sekiz biten işi saklar; yarım işler otomatik tekrar çalıştırılmaz. İlk panel yereldir; PostgreSQL, ayrı işçi servisi ve Docker Compose henüz yoktur.
 - Son rapor, sunum ve demo videosu hazırlanmadı. Mevcut belge, bitirme raporunun yerine geçmez.
 - Otomatik testler ve ham veri doğrulamaları her olası dosyanın hatasız işleneceğini garanti etmez.
@@ -727,27 +754,30 @@ Modelin SHA-256 özeti, gerçek sütun sırası, 22 özellik, T, eşik, günler,
 sınıflar ve gecikme yöntemi sabit. Tek aday RF-temperature, eşik 0,50.
 API ve demo aynı ağırlıkları eski geçici karar dosyasıyla kullanıyor.
 
-25 Eylül daha önce envanter ve özellik üretiminde işlendi. Karar kaydedilirken
-model başarısı hâlâ ölçülmedi. Sırada ayrı v5 CSV ve bağımsız ham doğrulama,
-ardından yalnızca bir nihai ölçüm var. Geliştirme yükleyicisi kapalı kalır.
-Test sonucuna göre model, özellik, kalibrasyon veya eşik seçilmez.
+**15 Aralık 2026** — 25 Eylül için ayrı v5 CSV ve bağımsız doğrulama kaydı
+hazırlandı (`e0cbd16`). [Tek seferlik ölçümün sonuçları](../reports/final-test-v1.json)
+[nihai rapora](final-evaluation.md) ve [README'ye](../README.md) işlendi.
+48 Python ve 2 JavaScript testi geçti. `pip check` sorun bildirmedi.
+Modeli yeniden çalıştırmadan matrislerden ana ölçütler tekrar hesaplandı.
+
+**Devam noktası** — 25 Eylül'ü tekrar puanlama, sonucu model veya eşik seçimine
+katma. Ayrı etiketli yoğun veri olmadan Echo sorunu çözülmüş sayılmaz.
+Uygulamada sıradaki açık işler Docker Compose ve PostgreSQL. Bu turda ikisine
+de başlanmadı. Yeni commit'leri GitHub'a göndermeden önce kullanıcıdan onay al.
 
 ### 14 Aralık akşamı devir kaydı
 
-GitHub `main` üzerinde sırasıyla `772f6ec`, `c1dc6e9` ve `e0f23cd` doğrulandı.
-Kullanıcı sonuncusunun beklemeden gönderilmesini istedi. Bu onay aşağıdaki
-yerel commit'leri ve devir notunu kapsamıyor.
+GitHub `main` üzerinde önce `772f6ec`, `c1dc6e9` ve `e0f23cd` doğrulandı.
+Aşağıdaki üç commit ve `2ac6ec2` devir notu da daha sonra ayrı onayla gönderildi.
 
-| Yerel commit | Yapılan iş | Kontrol |
+| Commit | Yapılan iş | Kontrol |
 | --- | --- | --- |
 | `b481aa7` | Nihai RF kararının ve ölçüm yönteminin kaydı | Model özeti, sınıf sırası ve eski karar eşleşti |
 | `9fe8879` | Ayrı v5 tablo üretimi ve bağımsız doğrulama kodu | Sentetik PCAP, değişen karar ve eski tabloyla uyuşmazlık sınandı |
 | `919dd6f` | Tek seferlik raporlama, sınıf ayrımı ve model gecikmesi | Sentetik raporda 21 doğru ret, 21 yanlış ret ve 21 yanlış kabul ile F1 0,50 çıktı. İkinci yazma reddedildi |
 
-Yeni ölçüm işlevi 24 Eylül sonraki yarının kayıtlı metriklerini birebir üretti.
-Bu aşamada 25 Eylül kaydı açılmadı. Gerçek nihai v5 üretimi ve puanlama
-başlamadan kullanıcıyla değerlendirmek üzere duruldu. Gönderim öncesinde
-yerel ve uzak Git durumunu tekrar kontrol et.
+Ölçüm işlevi 24 Eylül sonraki yarının kayıtlı metriklerini birebir üretti.
+14 Aralık'ta kontrol için 25 Eylül kaydı açılmadı.
 
 ## 14. Kullanıcının çalışma tercihleri
 

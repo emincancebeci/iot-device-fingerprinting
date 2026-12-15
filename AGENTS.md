@@ -15,7 +15,7 @@
 ## Bilimsel kurallar
 
 - Eğitim 16-09-23, doğrulama 16-09-24; nihai test 16-09-25. Test verisini model/eşik seçimi için açma.
-- 25 Eylül daha önce envanter/özellik üretimi için işlendi; bu dosyanın hiç incelenmediğini iddia etme. Model başarısı henüz testte ölçülmedi.
+- 25 Eylül daha önce envanter ve özellik üretiminde işlendi. Dondurulmuş model 15 Aralık 2026'da bir kez değerlendirildi. Nihai ölçümü tekrarlama. Yeni bağımsız test için ayrı veri gerekir.
 - Bilinen ve bilinmeyen sınıfların ayrımları yapılandırmalarda sabit. Bilinmeyen test sınıflarıyla eşik seçme.
 - MAC, cihaz adı, dosya kimliği ve mutlak zamanı model girdisine katma.
 - RF %89,56 ve XGBoost %89,60 değerleri doğrulama Macro-F1'dir; test veya bilinmeyen tespit sonucu değildir.
@@ -24,7 +24,7 @@
 
 ## Dosyalar ve doğrulama
 
-- Gerçek çalışan ML kodu şu an `scripts/` altında. `backend/`, `frontend/`, `ml/src/` büyük ölçüde iskelettir.
+- Çalışan ML kodu `scripts/` altında. `backend/` yerel FastAPI ve SQLite, `frontend/` React/Vite panelini içerir. `ml/src/` iskelettir.
 - Python ortamı `.venv/Scripts/python.exe`; paketler `requirements.txt` içinde sabit.
 - Temel test: `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
 - Bağımlılık kontrolü: `.\.venv\Scripts\python.exe -m pip check`
@@ -35,7 +35,9 @@
 
 ## Devam noktası
 
-14 Aralık 2026'da tek seferlik nihai ölçüm için RF-temperature ve 0,50 eşiği yerelde donduruldu. Aşağıdaki geçici karar kayıtları geçmiş çalışmaları anlatır. Güncel durum ve gönderim onayları için `docs/PROJECT_STATUS.md` bölüm 13'ü oku. Gerçek ölçüm henüz yapılmadı.
+15 Aralık 2026'da [nihai değerlendirme](docs/final-evaluation.md) tamamlandı. Dondurulmuş RF-temperature, eşik 0,50 ile bilinen ret öncesi Macro-F1 %93,55, bilinmeyen F1 %95,63, global yanlış ret %0,74. Yoğun Echo koşulu testte görülmedi. [Sonuç](reports/final-test-v1.json) ve [özellik doğrulamasını](reports/final-test-v1-features.json) koru. Güncel devam noktası ve gönderim onayları `docs/PROJECT_STATUS.md` bölüm 13'te.
+
+### Geçmiş geliştirme notları
 
 Windows'ta `.\scripts\start-local.ps1` yerel paneli derler ve FastAPI ile aynı `127.0.0.1:8000` adresinde sunar. Tarayıcıda sentetik iki cihazlı PCAP ile doğrulandı. Ayrı geliştirme modu çalışır; bu bir Docker Compose kurulumu değildir. Model ve nihai test ayrımı değişmedi.
 
