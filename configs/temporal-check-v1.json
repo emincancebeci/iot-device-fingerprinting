@@ -1,0 +1,23 @@
+{
+  "experiment": "temporal-check-v1",
+  "decision": "configs/final-test-v1.json",
+  "freeze_sha256_lf": "4277b1bbdd9202ed06a973440808d49b3c443c5e1fa18778e61917b8fb5b3d77",
+  "source": "https://iotanalytics.unsw.edu.au/iottraces.html",
+  "archives": [
+    {
+      "id": "16-09-26",
+      "url": "https://iotanalytics.unsw.edu.au/iottestbed/pcap/16-09-26.tar.gz",
+      "expected_bytes": 44092528
+    },
+    {
+      "id": "16-09-27",
+      "url": "https://iotanalytics.unsw.edu.au/iottestbed/pcap/16-09-27.tar.gz",
+      "expected_bytes": 37008288
+    }
+  ],
+  "selection": "first_two_subsequent_daily_captures",
+  "report_unit": "each_day_separately",
+  "require_all_frozen_classes": true,
+  "echo_high_volume_packet_count_gt": 217,
+  "allow_refit_or_tuning": false
+}
