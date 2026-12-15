@@ -17,6 +17,10 @@ from rehearse_evaluation import load_plan, model_latency, score
 
 
 def select_windows(rows, decision, validation_end):
+    return select_capture_windows(rows, decision, validation_end, files.DAY)
+
+
+def select_capture_windows(rows, decision, validation_end, capture):
     rules = decision["data"]
     known, unknown = rules["known_classes"], rules["unknown_test_classes"]
     width = rules["window_seconds"]
@@ -26,7 +30,7 @@ def select_windows(rows, decision, validation_end):
     keys, starts = set(), []
     for row in rows:
         stamp = datetime.fromisoformat(row["window_start_utc"])
-        if (row["capture_id"] != files.DAY or int(row["window_seconds"]) != width
+        if (row["capture_id"] != capture or int(row["window_seconds"]) != width
                 or stamp.utcoffset() != timedelta(0) or stamp.timestamp() % width or stamp < validation_end):
             raise ValueError("Unexpected capture, misaligned time or development overlap")
         key = row["mac"], stamp
@@ -82,11 +86,7 @@ def measure(bundle, decision, known, unknown):
     return {"metrics": metrics, "budgets": budgets, "model_latency": latency}
 
 
-def run():
-    if files.RESULT.exists():
-        raise FileExistsError("Final measurement already started or completed")
-    decision = files.frozen_decision()
-    commit = files.revision()
+def load_frozen_bundle(decision):
     plan, provisional, report, _ = load_plan()
     saved, bundle = runpy.run_path(str(files.ROOT / "scripts/analyze-capture.py"))["load_candidate"]()
     if (saved != provisional or bundle["study"] != report["study"] or plan["latency"] != decision["latency"]
@@ -94,6 +94,15 @@ def run():
                    "probability_column_labels", "temperature", "method", "threshold", "reject_rule", "unknown_label"))
             or bundle["model"].classes_.tolist() != decision["probability_column_labels"]):
         raise ValueError("Model or rejection policy differs from the freeze")
+    return bundle, report
+
+
+def run():
+    if files.RESULT.exists():
+        raise FileExistsError("Final measurement already started or completed")
+    decision = files.frozen_decision()
+    commit = files.revision()
+    bundle, report = load_frozen_bundle(decision)
     manifest = files.read_json(files.MANIFEST)
     if (manifest["capture"] != files.DAY or manifest["feature_schema"] != decision["feature_schema"]
             or manifest["freeze_sha256_lf"] != files.FREEZE_SHA256_LF or not manifest["baseline_columns_identical"]
