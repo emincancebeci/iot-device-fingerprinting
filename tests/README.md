@@ -67,6 +67,13 @@ geçici dizindeki sentetik PCAP ve tablolarda çalışır. Değişen karar, bozu
 Yapay örnekte 21 doğru ret, 21 yanlış ret ve 21 yanlış kabul, bilinmeyen
 F1 için 0,50 verir. Gerçek test kaydı birim testlerde kullanılmaz.
 
+[Ek kayıtların testleri](test_temporal.py) gün ayrımını, sınıf seçimini,
+217 paket sınırını ve eşik eşitliğini sentetik pencerelerle kontrol eder.
+[Rapor denetimi](test_evaluation_reports.py) üç günün kayıtlı matrislerinden
+F1, precision, recall ve yanlış ret oranlarını tekrar hesaplar. Ayrıca dosya
+özetlerini, zaman aralıklarını ve %5 sınırını denetler. Bu kontrol için model,
+PCAP ve üretilen CSV dosyaları gerekmez.
+
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```

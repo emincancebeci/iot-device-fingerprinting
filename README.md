@@ -18,6 +18,15 @@ Ret öncesi 728 hatanın 703'ü iki Belkin sınıfı arasındaydı. Doğrulamada
 yaratan yoğun Echo pencereleri testte görülmedi. [Nihai rapor](docs/final-evaluation.md)
 sınıf sonuçlarını, sınırlılıkları ve ölçüm yöntemini içerir.
 
+## Sonraki iki günde ne değişti?
+
+Aynı model ve eşikle 26 ve 27 Eylül kayıtlarında 25.652 ek pencere puanlandı.
+Bilinen Macro-F1 sırasıyla **%88,63** ve **%71,64**, bilinmeyen F1 **%83,53**
+ve **%65,00** oldu. 27 Eylül'de bilinen pencerelerin **%12,31'i** reddedildi.
+Yanlış retlerin %97,09'u Samsung SmartCam ve Belkin hareket sensöründe
+toplandı. [İki günlük ek değerlendirme](docs/temporal-check.md) sınıf
+hatalarını, model gecikmesini ve ölçümün sınırlarını gösteriyor.
+
 ## İlk model sonucu
 
 Random Forest ilk kez eğitildi: 8 bilinen cihaz/model sınıfı, 10 sayısal özellik; 23 Eylül'de 11.455 eğitim ve 24 Eylül'de 11.450 doğrulama penceresi. **Doğrulama Macro-F1: %89,56; doğruluk: %89,72.** Bu bir test sonucu değildir. Bu ilk deneyde 25 Eylül dosyası kullanılmadı, bilinmeyen cihaz başarısı ölçülmedi.

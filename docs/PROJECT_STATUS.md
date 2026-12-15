@@ -7,6 +7,10 @@ bilinen Macro-F1 %93,55, bilinmeyen F1 %95,63 ve yanlış ret %0,74 oldu.
 Ölçüm tekrar edilmeyecek. Aşağıdaki deney geçmişinde geçen kapalı test ve
 geçici karar ifadeleri ilgili geliştirme aşamalarına aittir.
 
+[26 ve 27 Eylül ek değerlendirmesinde](temporal-check.md) aynı modelin
+bilinen Macro-F1'i %88,63 ve %71,64 oldu. İkinci gün yanlış ret %12,31'e
+çıktı. SmartCam ve Belkin için ayrı geliştirme verisi gerekiyor.
+
 Zamanlama geliştirmesi `5334b33` tabanı üzerinde yapıldı; kod, deney ayarları,
 doğrulama raporları ve bu devir notu birlikte sürümlenir. Ham veri ve modeller Git dışındadır.
 6 Aralık protokol geliştirmesi `46a8729` tabanında yapıldı. 7 Aralık DNS/hedef
@@ -759,11 +763,42 @@ hazırlandı (`e0cbd16`). [Tek seferlik ölçümün sonuçları](../reports/fina
 [nihai rapora](final-evaluation.md) ve [README'ye](../README.md) işlendi.
 48 Python ve 2 JavaScript testi geçti. `pip check` sorun bildirmedi.
 Modeli yeniden çalıştırmadan matrislerden ana ölçütler tekrar hesaplandı.
+GitHub `main` üzerinde `e0cbd16` ve birleştirilmiş sonuç kaydı `02fe282`
+on dakika arayla gönderilip doğrulandı.
 
-**Devam noktası** — 25 Eylül'ü tekrar puanlama, sonucu model veya eşik seçimine
-katma. Ayrı etiketli yoğun veri olmadan Echo sorunu çözülmüş sayılmaz.
-Uygulamada sıradaki açık işler Docker Compose ve PostgreSQL. Bu turda ikisine
-de başlanmadı. Yeni commit'leri GitHub'a göndermeden önce kullanıcıdan onay al.
+**15 Aralık 2026, ek değerlendirme** — Nihai testi izleyen iki UNSW kaydı
+[ölçümden önce ayrıldı](../configs/temporal-check-v1.json). 26 ve 27 Eylül
+için 1.100.883 paket, 39.487 etiketli pencere ve filtrelerden sonra 25.652
+puanlanan pencere vardı. Model, v5 ve eşik korundu. [Sonuçlara](../reports/temporal-check-v1.json)
+göre bilinmeyen F1 sırasıyla %83,53 ve %65,00, bilinen yanlış ret %4,36 ve
+%12,31. SmartCam ve Belkin hareket sensörü iki gün de sınıf başına %5
+sınırını aştı. 27 Eylül'de 1.438 SmartCam penceresinin 1.306'sı eşik öncesi
+Echo olarak tahmin edildi. İki ek günün matrisleri ayrı hesapla doğrulandı.
+52 Python ve 2 JavaScript testi geçti. `pip check` sorun bildirmedi.
+
+**15 Aralık akşamı** — Kullanıcı, yedi yerel değişikliğin dört commit halinde
+beşer dakika arayla gönderilmesini onayladı. Plan `86c3986`, hazırlama ve ölçüm
+kodu `35201a2`, doğrulama ve sonuçlar `564ef1e` içinde. Son grup rapor testlerini
+ve belgeleri içeriyor. Raporların `revision` alanları ölçüm anındaki yerel
+sürümleri gösteriyor. `82b4e98` ile kullanılan hazırlama betiği ve `20b572a`
+ile kullanılan ölçüm kodu `35201a2` içinde aynı haliyle bulunuyor. Bu onay
+sonraki çalışmaları kapsamıyor.
+
+### 16 Aralık 2026 için devam notu
+
+İlk iş [ek değerlendirmedeki](temporal-check.md) SmartCam ve Belkin hatalarını
+incelemek için veri ayrımını planlamak. Bugün bu çalışmaya başlanmadı.
+
+1. Puanlanmamış UNSW kayıtlarını listele. Ayrı geliştirme günlerini ve yeni
+   bağımsız test gününü sonuçlara bakmadan belirle. 25 Eylül'ü tekrar puanlama.
+   25–27 Eylül sonuçlarını model, özellik veya eşik seçiminde kullanma.
+2. Geliştirme kayıtlarında SmartCam'in Echo ile ve iki Belkin sınıfının
+   birbiriyle karışmasını incele. Yoğun Echo için 217 paketi aşan pencere
+   sayısını ayrıca kontrol et. Son iki kayıtta yalnız bir örnek vardı.
+3. Bulgulara göre çok günlük eğitim deneyini ayrı adla tasarla. Mevcut RF,
+   0,50 eşiği ve raporları koru. Yeni kararı bağımsız ölçümden önce kaydet.
+
+Docker Compose ve PostgreSQL uygulama tarafında açık işler olarak duruyor.
 
 ### 14 Aralık akşamı devir kaydı
 
