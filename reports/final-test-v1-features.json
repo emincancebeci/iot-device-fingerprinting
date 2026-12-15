@@ -1,0 +1,17 @@
+{
+  "capture": "16-09-25",
+  "raw_packets": 537650,
+  "labelled_macs": 18,
+  "feature_schema": "window-features-v5-protocol",
+  "feature_rows": 19536,
+  "features_sha256": "4790e1d8dbb76f37e60ea39d50d97c95876d3ec5e33dcb8281c050d00fc5fa40",
+  "checks": "raw-header counts/bytes in both directions, size histograms for min/max/population std, means, labels, UTC alignment, uniqueness, inventory coverage and direction totals; independent rational timestamp/gap histograms for all timing columns; independent raw Ethernet/VLAN/LLC-SNAP/IPv4 protocol counts and fraction normalization",
+  "pcap_to_csv_seconds": 112.37379929999588,
+  "baseline_columns_identical": true,
+  "revision": "2ac6ec2f0d2c19fc084b6bfd1e78d77bc390c5cf",
+  "freeze_sha256_lf": "4277b1bbdd9202ed06a973440808d49b3c443c5e1fa18778e61917b8fb5b3d77",
+  "raw_sha256": "38e096d7beaa52449efdf7c91384fd1d60bcd9cb2642bf7990271594ad1df684",
+  "device_list_sha256": "9f2e666a042defd3c2386e23227bf31bd67545f32456c12df1f929f2da2c57e0",
+  "inventory_sha256": "72d2a1e801d67e4308fc8a379896a901edfdf1b116a7494777414debd1be92d5",
+  "baseline_sha256": "6ae1cf9db7c74b2455cb3763dec719217e6df545332b0dd1b280b92065f94cf0"
+}
