@@ -1,0 +1,72 @@
+{
+  "experiment": "iotraffic-2017-v1",
+  "source": "https://doi.org/10.5061/dryad.w0vt4b94b",
+  "archive": {
+    "file": "pcaps.zip",
+    "dryad_file": 4322593,
+    "bytes": 13919387057,
+    "sha256": "feb647d4ed05e122309bbec68bba9715fd8bc761940d160283c763fd2e610e68",
+    "pcap_count": 27
+  },
+  "known": {
+    "AmazonEcho": "Amazon Echo",
+    "BelkinWemoMotionSensor": "Belkin wemo motion sensor",
+    "BelkinWemoSwitch": "Belkin Wemo switch",
+    "NestDropCam": "Dropcam",
+    "NetatmoWelcome": "Netatmo Welcome",
+    "SamsungCamera": "Samsung SmartCam",
+    "SamsungSmartThings": "Smart Things"
+  },
+  "reference_unknown": {
+    "HPPrinter": "HP Printer",
+    "TPLinkSmartPlug": "TP-Link Smart plug"
+  },
+  "new_unknown": {
+    "AugustDoorBell": "August Doorbell",
+    "AwairAirQuality": "Awair Air Quality",
+    "CanaryCamera": "Canary Camera",
+    "PhilipsHue": "Philips Hue"
+  },
+  "periods_utc": [
+    "2017-01",
+    "2017-02"
+  ],
+  "development_reserved_utc": [
+    "2016-10-15",
+    "2017-01-01"
+  ],
+  "future_test_reserved_utc": [
+    "2017-03-01",
+    "2017-05-01"
+  ],
+  "excluded_before_utc": "2016-10-15",
+  "window_seconds": 60,
+  "minimum_packets": 5,
+  "drop_first_last_per_device_month": true,
+  "feature_schema": "window-features-v5-protocol",
+  "model_report_sha256": "a1240f74874c29577549f275a25995c6873975c7471e8b6e95d61483fb4e7719",
+  "history_plan_sha256": "b522e0edaf5ff2761bfe0670e04f8de7ea02be3f2e50707833374bcb08de2ec3",
+  "models": [
+    "rf-thirteen-day-v1-13d",
+    "xgb-thirteen-day-v1-13d"
+  ],
+  "echo_packets_gt": 217,
+  "refit_or_tuning": false,
+  "primary_metric": "accepted_pair_swaps",
+  "fixed_threshold": 0.5,
+  "device_id_sha256": {
+    "AmazonEcho": "9a2193760bba74638a2db507af34f2ba0bb5006252a98dead493ffa3646a683b",
+    "BelkinWemoMotionSensor": "6cf16837d77a96412bfa488bf45542182f97eeebece76752418d8d228d8ed89d",
+    "BelkinWemoSwitch": "287733c24f8af48471a81adbaf5be0f2e29ac3721420cbb74a6676b9f15f3822",
+    "NestDropCam": "ae296e2ff8e3c0fea145ccbc81f84beba1978cbe449e9e193c36bfa912d5bc42",
+    "NetatmoWelcome": "1ea04029ba981dc665d51897e2c76e50cca67dd9157c0a04075512a19fcb2ff9",
+    "SamsungCamera": "3deba5ff5c85a0a4260e11d66a9dfa62ea921be17fa9197b5a90f786f3eda42c",
+    "SamsungSmartThings": "b1019bb4761dee55a3df428f3ad346248516ea775b1bbeb1ea10d90cea08685c",
+    "HPPrinter": "57eb8c0905de01ac3d7a00d686358a25c5cc96899d0ffea8f00d13520ba08ee8",
+    "TPLinkSmartPlug": "b0b65432351b62bbf2ae432644c41a3334d62f2742027b8f4141f1ee1583e9ac",
+    "AugustDoorBell": "57a61dd881784c22b66c4baa5790c46cafcb4512e8ccbcdbf0bdc15d216eb85f",
+    "AwairAirQuality": "3d3d0c1a7ba4c5a6ed3b5ea5a332d05c716a528f7fc2a47472206e780021b74e",
+    "CanaryCamera": "632e4c6fc38973bd45c78340c38c1a9578ee6153759630722a0891dd68e8d852",
+    "PhilipsHue": "9ba2e0fb3a46f4c845b65fa56fe7722d7344568e2a330511e6ec93e2eb5852c2"
+  }
+}
