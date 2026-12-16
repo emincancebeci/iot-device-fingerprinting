@@ -74,6 +74,15 @@ F1, precision, recall ve yanlış ret oranlarını tekrar hesaplar. Ayrıca dosy
 özetlerini, zaman aralıklarını ve %5 sınırını denetler. Bu kontrol için model,
 PCAP ve üretilen CSV dosyaları gerekmez.
 
+[13 günlük veri testleri](test_thirteen_data.py) kapalı günleri, yinelenen
+pencereleri, ortak sınır dakikasını, eksik sınıfları ve zaman sırasını
+denetler. [Ölçüt testlerinde](test_thirteen_metrics.py) elle sayılan bir
+örnekte iki sınıftan F1 değerleri 4/6 ve 2/4'tür. Üçüncü sınıf yoksa sabit
+sınıfların ortalaması bu toplamın üçte biri, gözlenenlerin ortalaması
+yarısıdır. [Eğitim testi](test_train_thirteen.py) sentetik satırlarda
+iki model ailesini kaydeder, Joblib ve UBJ olasılıklarını karşılaştırır ve
+mevcut dosyaların üstüne ikinci bir yazma girişimini sınar.
+
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```

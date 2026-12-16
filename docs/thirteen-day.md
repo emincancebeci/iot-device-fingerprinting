@@ -38,3 +38,31 @@ ve TP-Link Smart plug için uygun pencere görülmedi. Günler değiştirilmedi.
   yarıdan seçim yapılmaz. Eksik destek nedeniyle hiçbir sonuç sekiz sınıf
   için ret sınırının doğrulandığı veya yeni modelin kullanıma alındığı
   anlamına gelmez.
+
+## Veri ve yeniden üretim
+
+23 Eylül için [önceki v5 doğrulamasındaki](../reports/protocol-feature-validation.json)
+dosya özeti kontrol edilir. Diğer günlerde arşivlerin byte uzunluğu plandaki
+değerlerle karşılaştırılır. PCAP, arşiv üyesiyle karşılaştırılır ve özellikler
+ham başlıklardan ikinci kez hesaplanır. SHA-256 özetleri yerelde üretilmiştir.
+Sağlayıcıdan imzalı bir doğrulama alınmadı. Ham dosyalar, cihaz listesi, v5
+tabloları ve model dosyaları Git dışındadır.
+
+Çıktılar korunur. Yeniden üretim için hazırlama kodunun bulunduğu `33f6ffb`
+sürümünün ayrı bir çalışma kopyasında, arşivleri plandaki `archive_base` ve
+`archive_bytes` anahtarlarından alarak `data/raw/<gün>.tar.gz` adıyla saklayın.
+Projenin cihaz listesi ve 23 Eylül v5 tablosu da gerekir. Aşağıdaki hazırlık
+yalnız plandaki 14 yeni geliştirme gününü işler.
+
+```powershell
+$plan = Get-Content -Raw -Encoding UTF8 configs/thirteen-day-v1.json | ConvertFrom-Json
+foreach ($day in $plan.archive_bytes.PSObject.Properties.Name) {
+    .\.venv\Scripts\python.exe scripts/prepare_thirteen.py $day
+    if ($LASTEXITCODE -ne 0) { throw "Validation failed for $day" }
+}
+```
+
+Eğitim kodunun bulunduğu `b5343cb` sürümünde, aynı doğrulanmış tablolar ve
+manifestlerle `.\.venv\Scripts\python.exe scripts/train_thirteen.py` çalışır.
+Komut mevcut deney sonuçlarının ve model dosyalarının üzerine yazmaz.
+Deneylerin rastgelelik tohumu 42'dir. Tekrarlanan sürelerin değişmesi beklenir.
