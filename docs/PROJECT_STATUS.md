@@ -2,6 +2,21 @@
 
 **Durum tarihi:** 16 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü:** `aa2aa66`.
 
+**17 Aralık için devam notu** — Kullanıcı indirmeyi başlattı ve arşivi
+kendi çıkarabilir. Çalışmaya ara verildi. Önce `data/raw/pcaps/`,
+`data/raw/iotraffic-2017-v1/` ve İndirilenler'deki `pcaps.zip` durumunu
+kontrol et. Manuel çıkarılan 27 PCAP varsa üzerine yazmadan doğrula ve
+yerel manifesti hazırla. Kullanıcı yalnız doğrulanmış çıkarma sonrası
+ZIP'in silinmesini istedi. Bu oturumda gerçek ZIP çıkarılmadı veya silinmedi.
+Tam arşiv duruyorsa [çıkarma betiği](../scripts/unpack_iotraffic.py)
+`--remove-verified-zip` ile boyut, SHA-256 ve kopyaları denetler.
+
+[2017 planı](../configs/iotraffic-2017-v1.json) ve [pencere okuyucusu](../scripts/iotraffic_windows.py)
+yerelde hazır. Üç arşiv ve iki pencere testi sentetik veride geçti. Önce
+gerçek geliştirme verisinde v5 eşitliğini denetle. Ocak ve Şubat için
+13 günlük RF ve XGBoost ile Belkin kuralını karşılaştıracak değerlendirme
+kodu ve ölçüm henüz tamamlanmadı. 12 Ekim kapalı. GitHub gönderim onayı yok.
+
 [Belkin geçmişi denemesinde](belkin-history.md) 11 Ekim ikinci bölümünde
 RF'nin kabul ettiği anahtar ve sensör karışmaları 413'ten 12'ye indi.
 Bu sonuç aynı doğrulama verisinde sonradan yapılan bir incelemeye aittir.
