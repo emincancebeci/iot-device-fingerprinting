@@ -28,12 +28,14 @@
 - Python ortamı `.venv/Scripts/python.exe`; paketler `requirements.txt` içinde sabit.
 - Temel test: `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
 - Bağımlılık kontrolü: `.\.venv\Scripts\python.exe -m pip check`
-- Son doğrulamada 65 Python testi ve 2 JavaScript testi geçti. Ham veri, üretilmiş özellikler ve modeller Git dışında; yeni klonda yerel olduklarını varsayma.
+- Son doğrulamada 69 Python testi ve 2 JavaScript testi geçti. Ham veri, üretilmiş özellikler ve modeller Git dışında; yeni klonda yerel olduklarını varsayma.
 - Sayısal özelliklerin kaynağı ve kuralları `docs/PROJECT_STATUS.md` içinde. Kaynak/hedefi aynı paket, toplamda bir; yön sütunlarının ikisinde sayılır.
 - Joblib/UBJ sınıf kodları ile cihaz adlarının eşlemesini koru. Yapılandırmadaki sınıf sırasını doğrudan olasılık sütunu sırası sanma.
 - Git sahiplik farkı varsa projeye özgü `git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje ...` kullanıldı; global ayarı kendiliğinden değiştirme.
 
 ## Devam noktası
+
+16 Aralık [Belkin geçmişi denemesi](docs/belkin-history.md) aynı 11 Ekim doğrulamasında olumlu sonuç verdi. İki modelin ret kararları korundu. Yeni veride doğrulanmadı ve panele eklenmedi. 12 Ekim kapalıdır. Son bölüm için `docs/PROJECT_STATUS.md` bölüm 13'ü oku.
 
 16 Aralık 2026'da [13 günlük eğitim ve doğrulama](docs/thirteen-day.md) tamamlandı. 23 Eylül ve 28 Eylül–9 Ekim eğitim, 10 Ekim kalibrasyon, 11 Ekim seçim ve doğrulama günüdür. 12 Ekim kapalıdır. Yeni aday seçilmedi. Withings, TP-Link ve yoğun Echo doğrulamada yoktu. Belkin hataları açık. Eski panel modelini ve deney kayıtlarını koru.
 

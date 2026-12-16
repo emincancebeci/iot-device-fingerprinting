@@ -1,3 +1,5 @@
+import hashlib
+import json
 import sys
 import unittest
 from datetime import UTC, datetime, timedelta
@@ -5,7 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
 from belkin_history import smooth
 
 
@@ -36,3 +39,27 @@ class BelkinHistoryTest(unittest.TestCase):
         rows = [(1, 0, [1, 0, 0])] + [(1, i, [0.45, 0, 0.55]) for i in range(1, 6)]
         self.assertEqual(self.apply(rows)[1].tolist(), ["A"] * 5 + ["B"])
         self.assertEqual(self.apply([(1, 0, [1, 0, 0]), (1, 1, [0, 0, 1])])[1].tolist(), ["A", "B"])
+
+    def test_saved_baselines_swaps_and_rejections(self):
+        study = json.loads((ROOT / "reports/belkin-history-v1.json").read_text(encoding="utf-8"))
+        original = (ROOT / "reports/thirteen-day-v1.json").read_bytes()
+        self.assertEqual(hashlib.sha256(original).hexdigest(), study["source_sha256"])
+        sources = {candidate["id"]: candidate for candidate in json.loads(original)["candidates"]}
+        self.assertEqual(study["plan"]["validation_capture"], "16-10-11")
+        self.assertFalse(study["plan"]["test_evaluated"])
+        pair = [study["labels"].index(label) for label in study["plan"]["pair"]]
+        for model, results in study["models"].items():
+            for split in ("selection", "audit"):
+                row = results[split]
+                before = row["before"]["system_confusion_matrix"]
+                after = row["after"]["system_confusion_matrix"]
+                self.assertEqual(before, sources[model][split]["system_confusion_matrix"])
+                self.assertEqual(row["changed"], row["corrected"] + row["lost_correct"]
+                                 + row["changed_outside_true_pair"])
+                self.assertEqual(row["before"]["accepted_pair_swaps"] - row["after"]["accepted_pair_swaps"],
+                                 row["corrected"] - row["lost_correct"])
+                for a, b in zip(before, after, strict=True):
+                    self.assertEqual(sum(a), sum(b))
+                    for i in range(len(a)):
+                        if i not in pair:
+                            self.assertEqual(a[i], b[i])

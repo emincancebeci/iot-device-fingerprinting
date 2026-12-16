@@ -1,0 +1,997 @@
+{
+  "revision": "452eaa4fd0fcd8627d75ec422d5831d55ba4d511",
+  "plan": {
+    "experiment": "belkin-history-v1",
+    "source": "reports/thirteen-day-v1.json",
+    "models": [
+      "rf-thirteen-day-v1-13d",
+      "xgb-thirteen-day-v1-13d"
+    ],
+    "validation_capture": "16-10-11",
+    "pair": [
+      "Belkin Wemo switch",
+      "Belkin wemo motion sensor"
+    ],
+    "window_seconds": 60,
+    "history_including_current": 5,
+    "rule": "highest_mean_calibrated_probability_within_pair_tie_keep_current",
+    "reset": [
+      "new_device",
+      "new_partition",
+      "gap",
+      "rejection",
+      "outside_pair_prediction"
+    ],
+    "preserve_original_rejection": true,
+    "primary_metric": "accepted_pair_swaps",
+    "interpretation": "exploratory_reuse_of_development_validation",
+    "refit": false,
+    "test_evaluated": false
+  },
+  "source_sha256": "a1240f74874c29577549f275a25995c6873975c7471e8b6e95d61483fb4e7719",
+  "labels": [
+    "Samsung SmartCam",
+    "Withings Smart Baby Monitor",
+    "Dropcam",
+    "Amazon Echo",
+    "Netatmo Welcome",
+    "Smart Things",
+    "Belkin Wemo switch",
+    "Belkin wemo motion sensor",
+    "__unknown__"
+  ],
+  "models": {
+    "rf-thirteen-day-v1-13d": {
+      "selection": {
+        "before": {
+          "accepted_pair_swaps": 427,
+          "switch_as_motion": 209,
+          "motion_as_switch": 218,
+          "known_macro_f1_after": 0.7977894476459233,
+          "observed_macro_f1_after": 0.9117593687381981,
+          "system_confusion_matrix": [
+            [
+              719,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              719,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              717,
+              0,
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              719,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              719,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              495,
+              209,
+              9
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              218,
+              484,
+              9
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              31,
+              435
+            ]
+          ]
+        },
+        "after": {
+          "accepted_pair_swaps": 13,
+          "switch_as_motion": 11,
+          "motion_as_switch": 2,
+          "known_macro_f1_after": 0.8709388843712413,
+          "observed_macro_f1_after": 0.9953587249957045,
+          "system_confusion_matrix": [
+            [
+              719,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              719,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              717,
+              0,
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              719,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              719,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              693,
+              11,
+              9
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              700,
+              9
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              31,
+              435
+            ]
+          ]
+        },
+        "profile": {
+          "Belkin Wemo switch": {
+            "support": 713,
+            "median_packets": 13.0,
+            "correct_median_confidence": 0.9921446347949768,
+            "swapped_median_confidence": 0.5928807945491876
+          },
+          "Belkin wemo motion sensor": {
+            "support": 711,
+            "median_packets": 13.0,
+            "correct_median_confidence": 0.9949809366945194,
+            "swapped_median_confidence": 0.5858883931480549
+          }
+        },
+        "changed": 416,
+        "corrected": 415,
+        "lost_correct": 1,
+        "changed_outside_true_pair": 0,
+        "unchanged_rejection_mask": true
+      },
+      "audit": {
+        "before": {
+          "accepted_pair_swaps": 413,
+          "switch_as_motion": 193,
+          "motion_as_switch": 220,
+          "known_macro_f1_after": 0.8000432941576734,
+          "observed_macro_f1_after": 0.9143351933230555,
+          "system_confusion_matrix": [
+            [
+              720,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              719,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              720,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              719,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              719,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              509,
+              193,
+              11
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              220,
+              483,
+              8
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              13,
+              459
+            ]
+          ]
+        },
+        "after": {
+          "accepted_pair_swaps": 12,
+          "switch_as_motion": 5,
+          "motion_as_switch": 7,
+          "known_macro_f1_after": 0.870939929750742,
+          "observed_macro_f1_after": 0.9953599197151337,
+          "system_confusion_matrix": [
+            [
+              720,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              719,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              720,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              719,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              719,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              697,
+              5,
+              11
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              7,
+              696,
+              8
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              13,
+              459
+            ]
+          ]
+        },
+        "profile": {
+          "Belkin Wemo switch": {
+            "support": 713,
+            "median_packets": 14.0,
+            "correct_median_confidence": 0.9872399135325591,
+            "swapped_median_confidence": 0.5963598080866231
+          },
+          "Belkin wemo motion sensor": {
+            "support": 711,
+            "median_packets": 13.0,
+            "correct_median_confidence": 0.9805841459440542,
+            "swapped_median_confidence": 0.6013283464828967
+          }
+        },
+        "changed": 401,
+        "corrected": 401,
+        "lost_correct": 0,
+        "changed_outside_true_pair": 0,
+        "unchanged_rejection_mask": true
+      }
+    },
+    "xgb-thirteen-day-v1-13d": {
+      "selection": {
+        "before": {
+          "accepted_pair_swaps": 446,
+          "switch_as_motion": 190,
+          "motion_as_switch": 256,
+          "known_macro_f1_after": 0.7960058503134058,
+          "observed_macro_f1_after": 0.9097209717867496,
+          "system_confusion_matrix": [
+            [
+              719,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              719,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              717,
+              0,
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              719,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              719,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              521,
+              190,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              256,
+              454,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              15,
+              156,
+              235,
+              62
+            ]
+          ]
+        },
+        "after": {
+          "accepted_pair_swaps": 4,
+          "switch_as_motion": 3,
+          "motion_as_switch": 1,
+          "known_macro_f1_after": 0.8738592662017128,
+          "observed_macro_f1_after": 0.9986963042305291,
+          "system_confusion_matrix": [
+            [
+              719,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              719,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              717,
+              0,
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              719,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              719,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              708,
+              3,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              709,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              15,
+              137,
+              254,
+              62
+            ]
+          ]
+        },
+        "profile": {
+          "Belkin Wemo switch": {
+            "support": 713,
+            "median_packets": 13.0,
+            "correct_median_confidence": 0.9986856811789833,
+            "swapped_median_confidence": 0.5320869151452754
+          },
+          "Belkin wemo motion sensor": {
+            "support": 711,
+            "median_packets": 13.0,
+            "correct_median_confidence": 0.9996912260671933,
+            "swapped_median_confidence": 0.5314805507961489
+          }
+        },
+        "changed": 469,
+        "corrected": 444,
+        "lost_correct": 2,
+        "changed_outside_true_pair": 23,
+        "unchanged_rejection_mask": true
+      },
+      "audit": {
+        "before": {
+          "accepted_pair_swaps": 408,
+          "switch_as_motion": 183,
+          "motion_as_switch": 225,
+          "known_macro_f1_after": 0.8026890103201916,
+          "observed_macro_f1_after": 0.9173588689373618,
+          "system_confusion_matrix": [
+            [
+              720,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              720,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              720,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              719,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              719,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              530,
+              183,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              225,
+              483,
+              3
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              12,
+              145,
+              252,
+              65
+            ]
+          ]
+        },
+        "after": {
+          "accepted_pair_swaps": 6,
+          "switch_as_motion": 3,
+          "motion_as_switch": 3,
+          "known_macro_f1_after": 0.8734207643826909,
+          "observed_macro_f1_after": 0.9981951592945039,
+          "system_confusion_matrix": [
+            [
+              720,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              720,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              720,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              719,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              719,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              710,
+              3,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3,
+              705,
+              3
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              12,
+              122,
+              275,
+              65
+            ]
+          ]
+        },
+        "profile": {
+          "Belkin Wemo switch": {
+            "support": 713,
+            "median_packets": 14.0,
+            "correct_median_confidence": 0.9985939700667594,
+            "swapped_median_confidence": 0.5333939374164832
+          },
+          "Belkin wemo motion sensor": {
+            "support": 711,
+            "median_packets": 13.0,
+            "correct_median_confidence": 0.9995670888431037,
+            "swapped_median_confidence": 0.5318941915808161
+          }
+        },
+        "changed": 433,
+        "corrected": 403,
+        "lost_correct": 1,
+        "changed_outside_true_pair": 29,
+        "unchanged_rejection_mask": true
+      }
+    }
+  }
+}

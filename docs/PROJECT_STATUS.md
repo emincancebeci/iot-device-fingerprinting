@@ -2,6 +2,10 @@
 
 **Durum tarihi:** 16 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü:** `aa2aa66`.
 
+[Belkin geçmişi denemesinde](belkin-history.md) 11 Ekim ikinci bölümünde
+RF'nin kabul ettiği anahtar ve sensör karışmaları 413'ten 12'ye indi.
+Bu sonuç aynı doğrulama verisinde sonradan yapılan bir incelemeye aittir.
+
 [13 günlük eğitim ve doğrulama](thirteen-day.md) tamamlandı. 11 Ekim'in
 ikinci yarısında RF gözlenen yedi sınıfta %91,45, sabit sekiz sınıfta %80,02
 Macro-F1 aldı. Seçimde iki model de sabit %85 hedefinin altında kaldı.
@@ -822,12 +826,26 @@ Dört modelin matrisleri ve eşikleri ayrı bir hesapla doğrulandı. 65 Python
 ve 2 JavaScript testi geçti. `pip check` sorun bildirmedi. Yeni Joblib ve UBJ
 dosyaları Git dışında. Panel eski RF ve 0,50 eşiğini kullanmaya devam ediyor.
 
-**Devam noktası** — Belkin anahtar ve hareket sensörü arasındaki hataları
-yalnız geliştirme verisinde incele. Withings, TP-Link ve yoğun Echo kapsaması
-için ayrı etiketli doğrulama kaydı ara. Sabit hedefi sonuçlara göre değiştirme.
-Yeni aday seçilmedi. 12 Ekim için kullanıcı onayı ve önceden kaydedilmiş
-model kararı yok. Kullanıcı bu deneyin 11 yerel commit'inin dört grupta
-ikişer dakika arayla gönderilmesini onayladı. Sonraki işler için ayrı onay gerekir.
+Kullanıcının onayladığı 11 yerel commit, GitHub `main` dalına dört grup
+halinde ikişer dakika arayla gönderildi. Plan ve veri hazırlığı `31ef5c0`,
+eğitim kodu `4500a56`, ölçümler `292396b`, test ve belgeler `34a79da`
+olarak doğrulandı. Özgün yerel sürümler `refs/backup/iot-thirteen-f4e30b2`
+altında korundu. Bu onay sonraki işleri kapsamıyor.
+
+### 16 Aralık 2026 — Belkin incelemesi
+
+[Beş dakikalık geçmiş kuralı](../configs/belkin-history-v1.json) 13 günlük
+RF ve XGBoost üzerinde denendi. 11 Ekim ikinci bölümünde RF'de ret sonrası
+413 karışma 12'ye, XGBoost'ta 408 karışma 6'ya indi. Reddedilen pencereler
+birebir aynı kaldı. [Sonuçlar](../reports/belkin-history-v1.json) ayrı bir
+zaman sıralı hesapla doğrulandı. 69 Python ve 2 JavaScript testi geçti.
+Panel ve ana deney kararı değişmedi.
+
+**Devam noktası** — [Ek kaynak ve sınırlamalar](belkin-history.md)
+doğrultusunda önce 12 Ekim sonrasından çakışmasız ve etiketli geliştirme
+verisi belirle. Aynı beş dakikalık kuralı değiştirmeden sına. Withings
+kapsaması için ayrı kaynak gerekir. 12 Ekim'i açma. Belkin değişiklikleri
+için yeni gönderim onayı gerekir.
 
 Docker Compose ve PostgreSQL uygulama tarafında açık işler olarak duruyor.
 
