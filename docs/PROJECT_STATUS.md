@@ -1,6 +1,11 @@
 # IoT cihaz tanıma: proje ve ilerleme dosyası
 
-**Durum tarihi:** 15 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü:** `aa2aa66`.
+**Durum tarihi:** 16 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü:** `aa2aa66`.
+
+[13 günlük eğitim ve doğrulama](thirteen-day.md) tamamlandı. 11 Ekim'in
+ikinci yarısında RF gözlenen yedi sınıfta %91,45, sabit sekiz sınıfta %80,02
+Macro-F1 aldı. Seçimde iki model de sabit %85 hedefinin altında kaldı.
+Panel değişmedi. 12 Ekim kapalıdır. Devam noktası bölüm 13'te.
 
 [Nihai değerlendirme tamamlandı](final-evaluation.md). 25 Eylül kaydında
 bilinen Macro-F1 %93,55, bilinmeyen F1 %95,63 ve yanlış ret %0,74 oldu.
@@ -9,7 +14,7 @@ geçici karar ifadeleri ilgili geliştirme aşamalarına aittir.
 
 [26 ve 27 Eylül ek değerlendirmesinde](temporal-check.md) aynı modelin
 bilinen Macro-F1'i %88,63 ve %71,64 oldu. İkinci gün yanlış ret %12,31'e
-çıktı. SmartCam ve Belkin için ayrı geliştirme verisi gerekiyor.
+çıktı. SmartCam ve Belkin için sonraki deneyde ayrı geliştirme verisi kullanıldı.
 
 Zamanlama geliştirmesi `5334b33` tabanı üzerinde yapıldı; kod, deney ayarları,
 doğrulama raporları ve bu devir notu birlikte sürümlenir. Ham veri ve modeller Git dışındadır.
@@ -787,7 +792,7 @@ sonraki çalışmaları kapsamıyor.
 ### 16 Aralık 2026 — 13 günlük eğitim
 
 Kullanıcı 13 kayıt günüyle eğitim ve doğrulamayı onayladı. Üç günlük taslak
-(`82ca6a4`) çalıştırılmadan [yeni planla](../configs/thirteen-day-v1.json)
+(yerel `82ca6a4`) çalıştırılmadan [yeni planla](../configs/thirteen-day-v1.json)
 değiştirildi. Günler tahminlere bakılmadan belirlendi.
 
 | Görev | 2016 kaydı |
@@ -799,10 +804,30 @@ değiştirildi. Günler tahminlere bakılmadan belirlendi.
 | Seçimi değiştirmeyen doğrulama | 11 Ekim kaydının ikinci yarısı |
 | Kapalı bağımsız test | 12 Ekim |
 
-24 Eylül önceki doğrulama olarak kalır. 25–27 Eylül yeni deneye girmez.
-12 Ekim'i indirme veya puanlama. Eğitim süresince eski model, eşik ve raporlar
-korunur. SmartCam, Belkin ve 217 paketi aşan Echo pencereleri geliştirme
-verisinde ayrıca incelenecek. Yeni doğrulama aynı kaydın iki bölümüne dayanır.
+24 Eylül önceki doğrulama olarak kaldı. 25–27 Eylül bu deneye girmedi.
+12 Ekim'i indirme veya puanlama. 14 yeni kayıttaki 15.482.082 paket bağımsız
+ham başlık kontrollerinden geçti. 13 günlük eğitimde 145.137, kalibrasyonda
+10.050, seçimde 5.487 ve sonraki doğrulamada 5.498 pencere kullanıldı.
+
+[Sonuçlar](../reports/thirteen-day-v1.json) ve [yorum](thirteen-day.md)
+yerelde kayıtlı. 11 Ekim'in ilk yarısında ret öncesi sabit sekiz sınıflı
+Macro-F1, 13 günlük RF için %79,86 ve XGBoost için %79,62 oldu. %85 hedefi
+sağlanmadı. İkinci yarıdaki gözlenen yedi sınıfta sırasıyla %91,45 ve %91,75
+ölçüldü. İki model de eşik 0,50 ile 720 SmartCam penceresinin tamamını
+doğru kabul etti. RF'de 426 hatanın 424'ü Belkin çifti arasındaydı.
+Tek bilinmeyen HP Printer için F1 sırasıyla %96,13 ve %23,94 oldu.
+Withings, TP-Link ve yoğun Echo doğrulama örneği yoktu.
+
+Dört modelin matrisleri ve eşikleri ayrı bir hesapla doğrulandı. 65 Python
+ve 2 JavaScript testi geçti. `pip check` sorun bildirmedi. Yeni Joblib ve UBJ
+dosyaları Git dışında. Panel eski RF ve 0,50 eşiğini kullanmaya devam ediyor.
+
+**Devam noktası** — Belkin anahtar ve hareket sensörü arasındaki hataları
+yalnız geliştirme verisinde incele. Withings, TP-Link ve yoğun Echo kapsaması
+için ayrı etiketli doğrulama kaydı ara. Sabit hedefi sonuçlara göre değiştirme.
+Yeni aday seçilmedi. 12 Ekim için kullanıcı onayı ve önceden kaydedilmiş
+model kararı yok. Kullanıcı bu deneyin 11 yerel commit'inin dört grupta
+ikişer dakika arayla gönderilmesini onayladı. Sonraki işler için ayrı onay gerekir.
 
 Docker Compose ve PostgreSQL uygulama tarafında açık işler olarak duruyor.
 

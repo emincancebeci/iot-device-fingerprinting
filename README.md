@@ -27,6 +27,15 @@ Yanlış retlerin %97,09'u Samsung SmartCam ve Belkin hareket sensöründe
 toplandı. [İki günlük ek değerlendirme](docs/temporal-check.md) sınıf
 hatalarını, model gecikmesini ve ölçümün sınırlarını gösteriyor.
 
+## 13 günlük eğitim ve doğrulama
+
+[Çok günlük deneyde](docs/thirteen-day.md) RF ve XGBoost 145.137 pencereyle
+eğitildi. 11 Ekim'in ikinci doğrulama yarısında RF'nin ret öncesi Macro-F1'i
+gözlenen yedi sınıfta %91,45, sabit sekiz sınıfta %80,02 oldu. SmartCam'in
+720 penceresi doğru kabul edildi. Belkin hataları sürdü. Withings ve TP-Link
+örnekleri yoktu. İlk yarıda seçim hedefini geçen aday çıkmadı. Yerel panel
+aynı kaldı ve yeni bağımsız test kapalı tutuldu.
+
 ## İlk model sonucu
 
 Random Forest ilk kez eğitildi: 8 bilinen cihaz/model sınıfı, 10 sayısal özellik; 23 Eylül'de 11.455 eğitim ve 24 Eylül'de 11.450 doğrulama penceresi. **Doğrulama Macro-F1: %89,56; doğruluk: %89,72.** Bu bir test sonucu değildir. Bu ilk deneyde 25 Eylül dosyası kullanılmadı, bilinmeyen cihaz başarısı ölçülmedi.

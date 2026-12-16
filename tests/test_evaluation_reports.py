@@ -13,9 +13,58 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def macro_f1(rows):
-    return sum(2 * row[i] / (sum(row) + sum(other[i] for other in rows))
-               for i, row in enumerate(rows)) / len(rows)
+def macro_f1(rows, *, observed_only=False):
+    values = []
+    for i, row in enumerate(rows):
+        if observed_only and not sum(row):
+            continue
+        denominator = sum(row) + sum(other[i] for other in rows)
+        values.append(2 * row[i] / denominator if denominator else 0)
+    return sum(values) / len(values)
+
+
+class ThirteenDayReportTest(unittest.TestCase):
+    def test_development_only_and_verified_manifest_counts(self):
+        plan = read(ROOT / "configs/thirteen-day-v1.json")
+        result = read(ROOT / "reports/thirteen-day-v1.json")
+        self.assertFalse(result["test_evaluated"])
+        self.assertFalse(result["frozen_for_final_test"])
+        days = [*plan["train"], plan["known_calibration"], plan["validation"]]
+        self.assertEqual(list(result["data"]), days)
+        self.assertFalse(set(days).intersection(plan["excluded"] + plan["reserved_test"]))
+        for day, data in result["data"].items():
+            name = "protocol-feature-validation" if day == "16-09-23" else f"thirteen-day-v1-{day}-features"
+            manifest = ROOT / f"reports/{name}.json"
+            self.assertEqual(hashlib.sha256(manifest.read_bytes()).hexdigest(), data["manifest_sha256"])
+            kept = sum(sum(counts.values()) for counts in data["counts"].values())
+            self.assertEqual(kept + sum(data["discarded"].values()), data["feature_rows"])
+        self.assertEqual([c["training_days"] for c in result["candidates"]], [1, 1, 13, 13])
+        for candidate in result["candidates"]:
+            active = plan["train"][:candidate["training_days"]]
+            self.assertEqual(candidate["training_rows"],
+                             sum(sum(result["data"][d]["counts"]["known"].values()) for d in active))
+
+    def test_fixed_and_observed_f1_and_unknown_metrics(self):
+        result = read(ROOT / "reports/thirteen-day-v1.json")
+        for row in result["candidates"]:
+            self.assertEqual(row["audit"]["threshold"], row["selection"]["threshold"])
+            self.assertEqual(row["audit_fixed"]["threshold"], 0.5)
+            for split in ("selection", "audit", "audit_fixed"):
+                with self.subTest(model=row["id"], split=split):
+                    m = row[split]
+                    before = m["known_confusion_matrix_before_rejection"]
+                    system = m["system_confusion_matrix"]
+                    self.assertEqual(list(map(sum, before)), list(map(sum, system[:-1])))
+                    self.assertEqual(sum(not sum(r) for r in before), 1)
+                    for stage, matrix in (("before", before), ("after", system[:-1])):
+                        self.assertAlmostEqual(macro_f1(matrix), m[f"known_macro_f1_{stage}_rejection"])
+                        self.assertAlmostEqual(macro_f1(matrix, observed_only=True), m[f"observed_macro_f1_{stage}"])
+                    tp, fn = system[-1][-1], sum(system[-1][:-1])
+                    fp = sum(r[-1] for r in system[:-1])
+                    self.assertAlmostEqual(fp / sum(map(sum, before)), m["known_false_reject_rate"])
+                    self.assertAlmostEqual(tp / (tp + fp) if tp + fp else 0, m["unknown_precision"])
+                    self.assertAlmostEqual(tp / (tp + fn), m["unknown_recall"])
+                    self.assertAlmostEqual(2 * tp / (2 * tp + fp + fn), m["unknown_f1"])
 
 
 class EvaluationReportsTest(unittest.TestCase):
