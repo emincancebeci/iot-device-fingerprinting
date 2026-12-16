@@ -46,7 +46,7 @@ def verified_rows(day, plan, config):
     return rows, dict(provenance, manifest_sha256=files.digest(manifest))
 
 
-def partition(rows, day, config, previous_end):
+def partition(rows, day, config, previous_end, *, include_keys=False):
     if day not in ("16-09-23", *DAYS):
         raise ValueError("Capture outside the development set")
     validation = day == DAYS[-1]
@@ -99,6 +99,9 @@ def partition(rows, day, config, previous_end):
             raise ValueError("Numeric features must be finite and nonnegative")
         summary["counts"][split] = dict(Counter(labels.tolist()))
         batches[split] = matrix, labels
+        if include_keys:
+            window_keys = [(row["mac"], datetime.fromisoformat(row["window_start_utc"])) for row in selected]
+            batches[split] = matrix, labels, window_keys
     return batches, summary, end
 
 

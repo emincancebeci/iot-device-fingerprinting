@@ -1,0 +1,16 @@
+{
+  "experiment": "belkin-history-v1",
+  "source": "reports/thirteen-day-v1.json",
+  "models": ["rf-thirteen-day-v1-13d", "xgb-thirteen-day-v1-13d"],
+  "validation_capture": "16-10-11",
+  "pair": ["Belkin Wemo switch", "Belkin wemo motion sensor"],
+  "window_seconds": 60,
+  "history_including_current": 5,
+  "rule": "highest_mean_calibrated_probability_within_pair_tie_keep_current",
+  "reset": ["new_device", "new_partition", "gap", "rejection", "outside_pair_prediction"],
+  "preserve_original_rejection": true,
+  "primary_metric": "accepted_pair_swaps",
+  "interpretation": "exploratory_reuse_of_development_validation",
+  "refit": false,
+  "test_evaluated": false
+}
