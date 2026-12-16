@@ -1,0 +1,16 @@
+{
+  "capture": "16-10-09",
+  "raw_packets": 559444,
+  "labelled_macs": 17,
+  "feature_schema": "window-features-v5-protocol",
+  "feature_rows": 20123,
+  "features_sha256": "6239f89980f95f03915e27d2046dd2518cac44cb83e4c8ef33012455cf5e595f",
+  "checks": "raw-header counts/bytes in both directions, size histograms for min/max/population std, means, labels, UTC alignment, uniqueness, inventory coverage and direction totals; independent rational timestamp/gap histograms for all timing columns; independent raw Ethernet/VLAN/LLC-SNAP/IPv4 protocol counts and fraction normalization",
+  "revision": "33f6ffbd94bb4745ac07163a0275bb1dede70492",
+  "source": "https://iotanalytics.unsw.edu.au/iottestbed/pcap/16-10-09.tar.gz",
+  "archive_sha256": "c904f38adb1c64b8a9f86f1141a5beb88bc80657daa48087b9fc39aa2b465efc",
+  "raw_sha256": "5f05bd77e7ebc41a7f23cf32e5d2c95c396982b72dfca9cff8dfba9d7c145392",
+  "device_list_sha256": "9f2e666a042defd3c2386e23227bf31bd67545f32456c12df1f929f2da2c57e0",
+  "first_packet_utc": "2016-10-08T13:00:00.921902+00:00",
+  "last_packet_utc": "2016-10-09T12:59:59.582555+00:00"
+}
