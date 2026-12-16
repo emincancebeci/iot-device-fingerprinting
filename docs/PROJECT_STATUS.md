@@ -784,19 +784,25 @@ sürümleri gösteriyor. `82b4e98` ile kullanılan hazırlama betiği ve `20b572
 ile kullanılan ölçüm kodu `35201a2` içinde aynı haliyle bulunuyor. Bu onay
 sonraki çalışmaları kapsamıyor.
 
-### 16 Aralık 2026 için devam notu
+### 16 Aralık 2026 — 13 günlük eğitim
 
-İlk iş [ek değerlendirmedeki](temporal-check.md) SmartCam ve Belkin hatalarını
-incelemek için veri ayrımını planlamak. Bugün bu çalışmaya başlanmadı.
+Kullanıcı 13 kayıt günüyle eğitim ve doğrulamayı onayladı. Üç günlük taslak
+(`82ca6a4`) çalıştırılmadan [yeni planla](../configs/thirteen-day-v1.json)
+değiştirildi. Günler tahminlere bakılmadan belirlendi.
 
-1. Puanlanmamış UNSW kayıtlarını listele. Ayrı geliştirme günlerini ve yeni
-   bağımsız test gününü sonuçlara bakmadan belirle. 25 Eylül'ü tekrar puanlama.
-   25–27 Eylül sonuçlarını model, özellik veya eşik seçiminde kullanma.
-2. Geliştirme kayıtlarında SmartCam'in Echo ile ve iki Belkin sınıfının
-   birbiriyle karışmasını incele. Yoğun Echo için 217 paketi aşan pencere
-   sayısını ayrıca kontrol et. Son iki kayıtta yalnız bir örnek vardı.
-3. Bulgulara göre çok günlük eğitim deneyini ayrı adla tasarla. Mevcut RF,
-   0,50 eşiği ve raporları koru. Yeni kararı bağımsız ölçümden önce kaydet.
+| Görev | 2016 kaydı |
+| --- | --- |
+| Tek günlük kontrol | 23 Eylül |
+| 13 günlük eğitim | 23 Eylül ve 28 Eylül–9 Ekim |
+| Yalnız bilinenlerle sıcaklık kalibrasyonu | 10 Ekim |
+| Model ve eşik seçimi | 11 Ekim kaydının ilk yarısı |
+| Seçimi değiştirmeyen doğrulama | 11 Ekim kaydının ikinci yarısı |
+| Kapalı bağımsız test | 12 Ekim |
+
+24 Eylül önceki doğrulama olarak kalır. 25–27 Eylül yeni deneye girmez.
+12 Ekim'i indirme veya puanlama. Eğitim süresince eski model, eşik ve raporlar
+korunur. SmartCam, Belkin ve 217 paketi aşan Echo pencereleri geliştirme
+verisinde ayrıca incelenecek. Yeni doğrulama aynı kaydın iki bölümüne dayanır.
 
 Docker Compose ve PostgreSQL uygulama tarafında açık işler olarak duruyor.
 

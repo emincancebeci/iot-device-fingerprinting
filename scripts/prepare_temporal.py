@@ -25,7 +25,7 @@ def paths(day):
             ROOT / f"reports/temporal-check-v1-{day}-features.json")
 
 
-def verify_archive(entry):
+def verify_archive(entry, *, max_bytes=1_000_000_000):
     day = entry["id"]
     archive = ROOT / f"data/raw/{day}.tar.gz"
     raw = ROOT / f"data/raw/{day}/{day}.pcap"
@@ -33,7 +33,7 @@ def verify_archive(entry):
         raise ValueError("Unexpected archive size")
     with tarfile.open(archive, "r:gz") as package:
         member, = [m for m in package if m.isfile() and Path(m.name).name == raw.name]
-        if not 0 < member.size < 1_000_000_000:
+        if not 0 < member.size < max_bytes:
             raise ValueError("Unexpected PCAP size")
         if not raw.exists():
             raw.parent.mkdir(exist_ok=True)
@@ -57,6 +57,11 @@ def prepare(day):
         raise ValueError("Decision or label mapping changed")
     entry, = [item for item in plan["archives"] if item["id"] == day]
     raw, archive_hash = verify_archive(entry)
+    export_checked(raw, features, manifest, decision, revision, entry["url"], archive_hash)
+
+
+def export_checked(raw, features, manifest, decision, revision, url, archive_hash):
+    day = raw.stem
     with TemporaryDirectory() as folder:
         table, inventory = Path(folder) / "rows.csv", Path(folder) / "inventory.csv"
         subprocess.run([sys.executable, str(ROOT / "scripts/inspect-pcap.py"), str(raw), "--all",
@@ -69,7 +74,7 @@ def prepare(day):
             raise ValueError("Unexpected table or feature schema")
         with inventory.open(encoding="utf-8", newline="") as stream:
             devices = list(csv.DictReader(stream))
-        result.update(revision=revision, source=entry["url"], archive_sha256=archive_hash,
+        result.update(revision=revision, source=url, archive_sha256=archive_hash,
                       raw_sha256=files.digest(raw), device_list_sha256=decision["device_list_sha256"],
                       first_packet_utc=min(row["first_seen_utc"] for row in devices),
                       last_packet_utc=max(row["last_seen_utc"] for row in devices))
