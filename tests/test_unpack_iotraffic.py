@@ -22,7 +22,7 @@ class ArchiveTest(unittest.TestCase):
         self.name = "Demo_020000000001.pcap"
         with ZipFile(self.archive, "x") as package:
             package.writestr("pcaps/" + self.name, b"sample" * 20)
-            package.writestr("pcaps/Other_020000000002.pcap", b"second" * 20)
+            package.writestr("pcaps/Other_020000000002.pcapng", b"second" * 20)
         self.plan = {"archive": {"bytes": self.archive.stat().st_size, "sha256": unpack.digest(self.archive),
                                   "pcap_count": 2},
                      "device_id_sha256": {"Demo": hashlib.sha256(bytes.fromhex("020000000001")).hexdigest()}}
@@ -34,7 +34,7 @@ class ArchiveTest(unittest.TestCase):
         self.assertFalse(self.archive.exists())
         self.assertEqual(self.other.read_bytes(), b"unrelated")
         self.assertEqual((self.output / self.name).read_bytes(), b"sample" * 20)
-        self.assertEqual(len(list(self.output.glob("*.pcap"))), 2)
+        self.assertEqual((self.output / "Other_020000000002.pcapng").read_bytes(), b"second" * 20)
 
     def test_missing_or_corrupted_archive_kept(self):
         for bad in [{"pcap_count": 3}, {"sha256": "0" * 64}]:

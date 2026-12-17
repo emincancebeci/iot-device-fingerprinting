@@ -28,7 +28,7 @@ def load_plan():
 
 
 def member_name(name):
-    match = re.fullmatch(r"([A-Za-z0-9_-]+)_([0-9a-fA-F]{12})\.pcap", Path(name).name, re.I)
+    match = re.fullmatch(r"([A-Za-z0-9_-]+)_([0-9a-fA-F]{12})\.pcap(?:ng)?", Path(name).name, re.I)
     if not match:
         raise ValueError("Expected a device-specific PCAP")
     return match[1], bytes.fromhex(match[2])
@@ -42,7 +42,7 @@ def extract(archive, output, plan):
         raise ValueError("Archive size or SHA-256 differs from Dryad")
     info = {"archive_sha256": expected["sha256"], "files": {}}
     with ZipFile(archive) as package, TemporaryDirectory(dir=output.parent) as folder:
-        members = [m for m in package.infolist() if m.filename.lower().endswith(".pcap")
+        members = [m for m in package.infolist() if m.filename.lower().endswith((".pcap", ".pcapng"))
                    and "__MACOSX" not in Path(m.filename).parts and not Path(m.filename).name.startswith("._")]
         if len(members) != expected["pcap_count"]:
             raise ValueError("Incomplete capture set")
