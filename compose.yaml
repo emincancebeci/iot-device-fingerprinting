@@ -1,0 +1,41 @@
+services:
+  database:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: iot
+      POSTGRES_USER: iot
+      POSTGRES_PASSWORD: ${IOT_DB_PASSWORD:?Set IOT_DB_PASSWORD}
+    volumes:
+      - analyses:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "iot", "-d", "iot", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      IOT_API_TOKEN: ${IOT_API_TOKEN:?Set IOT_API_TOKEN}
+      IOT_POSTGRES_DSN: host=database dbname=iot user=iot
+      PGPASSWORD: ${IOT_DB_PASSWORD:?Set IOT_DB_PASSWORD}
+    volumes:
+      - type: bind
+        source: ./models/rf-calibration-v1.joblib
+        target: /app/models/rf-calibration-v1.joblib
+        read_only: true
+        bind:
+          create_host_path: false
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  analyses:

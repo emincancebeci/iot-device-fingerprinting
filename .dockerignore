@@ -1,0 +1,16 @@
+**
+!requirements-runtime.txt
+!backend/
+!backend/app/
+!backend/app/*.py
+!scripts/
+!scripts/*.py
+!reports/
+!reports/calibration-v1-decision.json
+!frontend/
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/vite.config.js
+!frontend/src/
+!frontend/src/**
