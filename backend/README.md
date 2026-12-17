@@ -1,6 +1,6 @@
 # Backend
 
-Planlanan teknoloji: FastAPI, SQLAlchemy, PostgreSQL.
+FastAPI, varsayılan SQLite ve isteğe bağlı PostgreSQL ile çalışır.
 
 - [app/api/](app/api/): yükleme, analiz durumu, cihaz, tahmin, uyarı ve özet uçları.
 - [app/core/](app/core/): yapılandırma ve token doğrulama.
@@ -42,7 +42,20 @@ kimliklerle sorgulanabilir. Varsayılan dosya Git dışında tutulan
 
 Yüklemesi tamamlanmamış kayıtlar başlangıçta silinir. Önceki süreçte sırada
 veya çalışıyor görünen işler `failed` / `analysis_interrupted` olarak işaretlenir,
-kendiliğinden yeniden çalıştırılmaz. Yalnız tek Uvicorn süreciyle yerelde
-çalıştırılır; PostgreSQL ve ayrı işçi servisi henüz yoktur. Sonuçlar geçici
+kendiliğinden yeniden çalıştırılmaz. Tek Uvicorn süreci ve bir uygulama içi
+işçi kullanılır. Sonuçlar geçici
 model kararlarıdır; eğitim yapılmaz. Tarayıcıdan kullanım için
 [yerel panel](../frontend/README.md) çalıştırılabilir.
+
+## PostgreSQL ile çalışma
+
+Uygulamaya ayrılmış boş bir veritabanı kullanın. `IOT_POSTGRES_DSN` değişkenine
+yerel bağlantı dizesini verin ve `IOT_ANALYSIS_DB` değişkenini boş bırakın.
+Uygulama ilk açılışta `analyses` tablosunu oluşturur. SQLite kayıtları
+yerinde kalır ve kendiliğinden taşınmaz. Aynı tabloyu yalnızca tek uygulama
+süreci yönetmelidir. Başlangıçta yarım işler bu tablo üzerinde temizlenir.
+İki veritabanında da dört bekleyen iş ve son sekiz bitmiş iş sınırı geçerlidir.
+
+Gerçek PostgreSQL testleri `IOT_TEST_POSTGRES_DSN` ile ayrı bir test
+veritabanı verildiğinde çalışır. Testler geçici bir şema oluşturup kaldırır.
+Bu değişken yoksa yalnızca PostgreSQL'e özgü testler atlanır.

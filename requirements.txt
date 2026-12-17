@@ -8,3 +8,4 @@ xgboost==3.4.1
 fastapi==0.167.0
 uvicorn==0.56.0
 httpx==0.28.1
+psycopg[binary]==3.3.10

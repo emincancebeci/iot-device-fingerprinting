@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Request,
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 
-from .analysis_store import AnalysisStore
+from .analysis_store import AnalysisStore, PostgresStore
 
 ROOT = Path(__file__).resolve().parents[2]
 CAPTURE_MAGIC = {bytes.fromhex(value) for value in (
@@ -38,8 +38,15 @@ def create_app(*, token=None, max_upload_bytes=512 * 1024 * 1024, analyze=run_an
         if not secret or not secret.strip():
             raise RuntimeError("Set IOT_API_TOKEN before starting the API")
         app.state.token_digest = hashlib.sha256(secret.encode()).digest()
-        path = db_path or os.getenv("IOT_ANALYSIS_DB") or ROOT / "data/interim/analyses.sqlite3"
-        app.state.store = AnalysisStore(Path(path), max_pending=4, max_results=8)
+        path = db_path or os.getenv("IOT_ANALYSIS_DB")
+        dsn = os.getenv("IOT_POSTGRES_DSN") if db_path is None else None
+        if dsn and path:
+            raise RuntimeError("Choose IOT_ANALYSIS_DB or IOT_POSTGRES_DSN")
+        if dsn:
+            app.state.store = PostgresStore(dsn, max_pending=4, max_results=8)
+        else:
+            path = Path(path) if path else ROOT / "data/interim/analyses.sqlite3"
+            app.state.store = AnalysisStore(path, max_pending=4, max_results=8)
         app.state.store.initialize()
         with ThreadPoolExecutor(max_workers=1, thread_name_prefix="capture-analysis") as worker:
             app.state.worker = worker
