@@ -11,6 +11,7 @@ from scapy.utils import wrpcap
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import prepare_extended as prep
 import extended_data as extended
+import train_extended as experiment
 
 
 class DevelopmentTablesTest(unittest.TestCase):
@@ -36,6 +37,21 @@ class DevelopmentTablesTest(unittest.TestCase):
         self.assertEqual(train[1].tolist(), ["Known"])
         self.assertEqual(cal[1].tolist(), ["Known"])
         self.assertEqual(set(valid), {"Device", "Printer"})
+
+    def test_both_model_formats_and_unknown_calibration_guard(self):
+        plan = extended.read_json(extended.PLAN)
+        configs = extended.read_json(prep.ROOT / "reports/thirteen-day-v1.json")["sources"]
+        labels = np.repeat(configs[0]["known_classes"], 4)
+        x = np.random.default_rng(42).normal(size=(len(labels), 22))
+        with TemporaryDirectory() as tmp:
+            for family, config in zip(plan["models"], configs, strict=True):
+                config[config.get("model_type", "random_forest")]["n_estimators"] = 2
+                info = experiment.train(Path(tmp), family, plan, config, (x, labels), (x, labels), {})
+                bundle = experiment.joblib.load(Path(tmp) / Path(info["model_path"]).name)
+                self.assertEqual(set(info["probability_column_labels"]), set(labels))
+                self.assertEqual(bundle["threshold"], 0.5)
+                with self.assertRaises(ValueError):
+                    experiment.calibrate(bundle, (x, np.repeat("HP Printer", len(x))))
 
     def test_cutoffs_daily_boundaries_and_two_directions(self):
         plan = prep.load_plan()
