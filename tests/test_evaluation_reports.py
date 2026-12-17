@@ -23,6 +23,28 @@ def macro_f1(rows, *, observed_only=False):
     return sum(values) / len(values)
 
 
+class ExtendedReportTest(unittest.TestCase):
+    def test_control_and_extended_validation_counts(self):
+        report = read(ROOT / "reports/extended-development-v1.json")
+        self.assertFalse(report["independent_test"])
+        self.assertEqual(sum(report["training"].values()), 426543)
+        self.assertEqual(sum(report["calibration"].values()), 26202)
+        self.assertEqual(sum(report["validation"].values()), 222619)
+        classes = report["known_classes"]
+        for model in report["models"].values():
+            for row in model["validation"].values():
+                counts = row["counts_by_true_label"]
+                matrix = [[counts.get(label, {}).get("before_rejection", {}).get(col, 0)
+                           for col in classes] for label in classes]
+                self.assertAlmostEqual(macro_f1(matrix), row["known"]["before_rejection"]["fixed_macro_f1"])
+                fp = sum(counts[k]["after_rejection"].get("__unknown__", 0) for k in counts if k in classes)
+                tp = sum(counts[k]["after_rejection"].get("__unknown__", 0) for k in counts if k not in classes)
+                self.assertAlmostEqual(fp / sum(map(sum, matrix)), row["false_reject_rate"])
+                self.assertAlmostEqual(2 * tp / (31077 + tp + fp), row["unknown"]["f1"])
+                echo = row["dense_echo"]
+                self.assertEqual(echo["correct_accepted"] + echo["wrong_accepted"] + echo["rejected"], 202)
+
+
 class IoTrafficReportTest(unittest.TestCase):
     def test_monthly_populations_decisions_and_scores(self):
         path = ROOT / "configs/iotraffic-2017-v1.json"
