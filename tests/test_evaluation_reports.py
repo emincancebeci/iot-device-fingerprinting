@@ -83,7 +83,11 @@ class ThirteenDayReportTest(unittest.TestCase):
         for day, data in result["data"].items():
             name = "protocol-feature-validation" if day == "16-09-23" else f"thirteen-day-v1-{day}-features"
             manifest = ROOT / f"reports/{name}.json"
-            self.assertEqual(hashlib.sha256(manifest.read_bytes()).hexdigest(), data["manifest_sha256"])
+            contents = manifest.read_bytes()
+            if day == "16-09-23":
+                # The 13-day report hashed the original Windows export before Git normalized it.
+                contents = contents.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+            self.assertEqual(hashlib.sha256(contents).hexdigest(), data["manifest_sha256"])
             kept = sum(sum(counts.values()) for counts in data["counts"].values())
             self.assertEqual(kept + sum(data["discarded"].values()), data["feature_rows"])
         self.assertEqual([c["training_days"] for c in result["candidates"]], [1, 1, 13, 13])
