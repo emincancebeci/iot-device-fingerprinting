@@ -23,6 +23,54 @@ def macro_f1(rows, *, observed_only=False):
     return sum(values) / len(values)
 
 
+class IoTrafficReportTest(unittest.TestCase):
+    def test_monthly_populations_decisions_and_scores(self):
+        path = ROOT / "configs/iotraffic-2017-v1.json"
+        plan = read(path)
+        report = read(ROOT / "reports/iotraffic-2017-v1.json")
+        self.assertEqual(report["plan_sha256_lf"], hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest())
+        self.assertEqual(list(report["models"]), plan["models"])
+        classes = report["known_classes"]
+        labels = plan["known"] | plan["reference_unknown"] | plan["new_unknown"]
+        reject = "__unknown__"
+        switch, motion = read(ROOT / "configs/belkin-history-v1.json")["pair"]
+        for name, model in report["models"].items():
+            self.assertEqual(list(model["months"]), ["2017-01", "2017-02"])
+            for month, m in model["months"].items():
+                with self.subTest(model=name, month=month):
+                    rows = m["counts_by_true_label"]
+                    for device, label in labels.items():
+                        stats = report["devices"][device]["months"][month]
+                        for phase in m["known"]:
+                            self.assertEqual(sum(rows[label][phase].values()), stats["kept"])
+                        base, revised = rows[label]["after_rejection"], rows[label]["with_history"]
+                        for col in [*classes, reject]:
+                            if col not in (switch, motion):
+                                self.assertEqual(base.get(col, 0), revised.get(col, 0))
+                    for phase, metrics in m["known"].items():
+                        matrix = [[rows.get(label, {}).get(phase, {}).get(col, 0) for col in [*classes, reject]]
+                                  for label in classes]
+                        self.assertAlmostEqual(macro_f1(matrix), metrics["fixed_macro_f1"])
+                        self.assertAlmostEqual(macro_f1(matrix, observed_only=True), metrics["observed_macro_f1"])
+                        a, b = classes.index(switch), classes.index(motion)
+                        swaps = matrix[a][b] + matrix[b][a] if sum(matrix[a]) and sum(matrix[b]) else None
+                        self.assertEqual(metrics["pair_swaps"], swaps)
+                    self.assertEqual(rows["Canary Camera"]["after_rejection"], {})
+                    self.assertEqual(rows["Awair Air Quality"]["after_rejection"], {})
+                    known = [rows[label]["after_rejection"] for label in plan["known"].values()]
+                    fp = sum(row.get(reject, 0) for row in known)
+                    self.assertAlmostEqual(m["false_reject_rate"], fp / sum(sum(r.values()) for r in known))
+                    for group, metrics in m["unknown"].items():
+                        names = set(rows) - set(classes) if group == "all" else plan[group].values()
+                        unknown = [rows[label]["after_rejection"] for label in names]
+                        tp = sum(row.get(reject, 0) for row in unknown)
+                        n = sum(sum(row.values()) for row in unknown)
+                        self.assertEqual((metrics["tp"], metrics["fp"], metrics["fn"]), (tp, fp, n - tp))
+                        self.assertAlmostEqual(metrics["precision"], tp / (tp + fp))
+                        self.assertAlmostEqual(metrics["recall"], tp / n)
+                        self.assertAlmostEqual(metrics["f1"], 2 * tp / (n + tp + fp))
+
+
 class ThirteenDayReportTest(unittest.TestCase):
     def test_development_only_and_verified_manifest_counts(self):
         plan = read(ROOT / "configs/thirteen-day-v1.json")
