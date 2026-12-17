@@ -1,21 +1,13 @@
 # IoT cihaz tanıma: proje ve ilerleme dosyası
 
-**Durum tarihi:** 16 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü:** `aa2aa66`.
+**Durum tarihi** 17 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü** `aa2aa66`.
 
-**17 Aralık için devam notu** — Kullanıcı indirmeyi başlattı ve arşivi
-kendi çıkarabilir. Çalışmaya ara verildi. Önce `data/raw/pcaps/`,
-`data/raw/iotraffic-2017-v1/` ve İndirilenler'deki `pcaps.zip` durumunu
-kontrol et. Manuel çıkarılan 27 PCAP varsa üzerine yazmadan doğrula ve
-yerel manifesti hazırla. Kullanıcı yalnız doğrulanmış çıkarma sonrası
-ZIP'in silinmesini istedi. Bu oturumda gerçek ZIP çıkarılmadı veya silinmedi.
-Tam arşiv duruyorsa [çıkarma betiği](../scripts/unpack_iotraffic.py)
-`--remove-verified-zip` ile boyut, SHA-256 ve kopyaları denetler.
-
-[2017 planı](../configs/iotraffic-2017-v1.json) ve [pencere okuyucusu](../scripts/iotraffic_windows.py)
-yerelde hazır. Üç arşiv ve iki pencere testi sentetik veride geçti. Önce
-gerçek geliştirme verisinde v5 eşitliğini denetle. Ocak ve Şubat için
-13 günlük RF ve XGBoost ile Belkin kuralını karşılaştıracak değerlendirme
-kodu ve ölçüm henüz tamamlanmadı. 12 Ekim kapalı. GitHub gönderim onayı yok.
+[Ocak ve Şubat 2017 değerlendirmesi](iotraffic-2017.md) tamamlandı.
+308.354 pencere puanlandı. Ocak'ta beş dakikalık geçmiş kuralıyla RF'nin
+Belkin karışmaları %56,21 azaldı. Şubat'ta iki Belkin de yoktu. RF,
+199 yoğun Echo penceresinden yalnızca ikisini doğru kabul etti.
+Yeni model seçilmedi. Panel aynı kaldı. 12 Ekim 2016 ve Mart–Nisan 2017
+kapalı. Sonraki çalışma ve GitHub durumu bölüm 13'te.
 
 [Belkin geçmişi denemesinde](belkin-history.md) 11 Ekim ikinci bölümünde
 RF'nin kabul ettiği anahtar ve sensör karışmaları 413'ten 12'ye indi.
@@ -856,11 +848,45 @@ birebir aynı kaldı. [Sonuçlar](../reports/belkin-history-v1.json) ayrı bir
 zaman sıralı hesapla doğrulandı. 69 Python ve 2 JavaScript testi geçti.
 Panel ve ana deney kararı değişmedi.
 
-**Devam noktası** — [Ek kaynak ve sınırlamalar](belkin-history.md)
-doğrultusunda önce 12 Ekim sonrasından çakışmasız ve etiketli geliştirme
-verisi belirle. Aynı beş dakikalık kuralı değiştirmeden sına. Withings
-kapsaması için ayrı kaynak gerekir. 12 Ekim'i açma. Belkin değişiklikleri
-için yeni gönderim onayı gerekir.
+Bu inceleme GitHub'a `7065038` ve `f182e7e` olarak gönderildi.
+
+### 17 Aralık 2026 — Ocak ve Şubat 2017
+
+[Plan](../configs/iotraffic-2017-v1.json) arşiv açılmadan önce kaydedildi.
+Dryad ZIP'inin boyutu ve SHA-256 özeti eşleşti. 26 `.pcap` ile bir
+`.pcapng` dosyası doğrulandıktan sonra yalnızca indirilen `pcaps.zip`
+silindi. Kayıtlar `data/raw/iotraffic-2017-v1/` altında, 26 aylık tablo
+`data/processed/iotraffic-2017-v1/` altında. Her iki dizinde de
+`manifest.json` var. Bunlar ve modeller Git dışında kalır. Canary'nin
+kaynak dosyasında son blok 104 bayt eksik. Canary ve Awair'den iki ayda
+da puanlanabilir pencere çıkmadı. TP-Link priz yalnız Şubat'ta yedi
+pencereyle temsil edildi. Withings bebek monitörü kapsaması hâlâ açık.
+
+23 Eylül eğitim kaydında 11.964 pencerenin ve yeni arşivde seçilen 30
+Echo penceresinin 22 özelliği önceki okuyucuyla eşleşti. `667dfce` ile
+13 günlük RF ve XGBoost, eşik 0,50 ve [Belkin kuralı](belkin-history.md)
+değiştirilmeden ölçüldü. [Rapor](../reports/iotraffic-2017-v1.json)
+ve sayım testleri `2dabf96` sürümünde. 82 Python ve 2 JavaScript testi
+geçti. `pip check` sorun bildirmedi.
+
+| Ay | Bilinen sınıf | RF ret öncesi Macro-F1 (gözlenen) | RF yanlış ret | RF bilinmeyen F1 | XGBoost bilinmeyen F1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ocak | 7 | %88,94 | %2,52 | %71,86 | %6,84 |
+| Şubat | 4 | %99,18 | %2,01 | %76,04 | %18,49 |
+
+Şubat'taki sınıf eksikleri nedeniyle bu yüzdeler aylık iyileşme
+göstermiyor. Ocak'ta RF, Echo ve Dropcam için %5 sınıf sınırını aştı.
+Geçmiş kuralı retleri değiştirmedi. [Ayrıntılı karşılaştırma](iotraffic-2017.md)
+her iki modelin sabit sekiz sınıflı sonuçlarını, iki bilinmeyen grubunu ve
+tek pencere gecikmelerini ayrı veriyor. Bu aylara göre karar değişmedi.
+
+**Devam noktası** — Kullanıcı devam etmek istediğinde önce geliştirmeye
+ayrılan 15 Ekim–31 Aralık 2016 UTC döneminde hangi cihaz ve günlerin iki
+yönde yeterli trafik verdiğini incele. Yoğun Echo ve Belkin için kapsama
+ile bilinmeyen sınıfların ayrımını yeni eğitimden önce kaydet. Ocak ve
+Şubat sonuçlarını ayar seçimi için kullanma. 12 Ekim ve Mart–Nisan
+kayıtlarını puanlama. GitHub `main` son kontrolde `f182e7e` sürümündeydi.
+2017 çalışması yerel. Gönderim için ayrı kullanıcı onayı gerekiyor.
 
 Docker Compose ve PostgreSQL uygulama tarafında açık işler olarak duruyor.
 

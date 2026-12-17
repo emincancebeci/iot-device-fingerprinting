@@ -36,6 +36,15 @@ gözlenen yedi sınıfta %91,45, sabit sekiz sınıfta %80,02 oldu. SmartCam'in
 örnekleri yoktu. İlk yarıda seçim hedefini geçen aday çıkmadı. Yerel panel
 aynı kaldı ve yeni bağımsız test kapalı tutuldu.
 
+## Ocak ve Şubat 2017'de aynı modeller
+
+[İki aylık değerlendirmede](docs/iotraffic-2017.md) 13 günlük RF ve
+XGBoost 308.354 yeni pencerede sabit ayarlarla çalıştırıldı. Ocak'ta
+beş dakikalık geçmiş kuralı RF'nin kabul ettiği Belkin karışmalarını
+20.039'dan 8.775'e indirdi. Şubat'ta Belkin örneği yoktu. RF'nin
+bilinmeyen F1'i sırasıyla %71,86 ve %76,04 oldu. Yoğun Echo trafiğinde
+199 pencerenin yalnızca ikisini doğru kabul etti. Panel değişmedi.
+
 ## İlk model sonucu
 
 Random Forest ilk kez eğitildi: 8 bilinen cihaz/model sınıfı, 10 sayısal özellik; 23 Eylül'de 11.455 eğitim ve 24 Eylül'de 11.450 doğrulama penceresi. **Doğrulama Macro-F1: %89,56; doğruluk: %89,72.** Bu bir test sonucu değildir. Bu ilk deneyde 25 Eylül dosyası kullanılmadı, bilinmeyen cihaz başarısı ölçülmedi.
@@ -185,7 +194,7 @@ Bu komut yaklaşık 263 MB sıkıştırılmış PCAP verisi indirir. Bu çalış
 - Ham MAC/IP adresleri, dosya adları ve gerçek etiketler model girdisi olmayacak.
 - Bilinmeyen cihaz deneyinde belirlenen sınıflar eğitimden tamamen çıkarılacak.
 - Bilinmeyen etiketi, cihazın saldırgan olduğunun kanıtı değildir.
-- Başarı hedefi bilinen sınıflarda test Macro-F1 ≥ 0,85; doğrulamada %89,56 elde edildi, test henüz ölçülmedi.
+- İlk deneyin bilinen sınıflarda test Macro-F1 hedefi %85'ti. [25 Eylül ölçümünde](docs/final-evaluation.md) ret öncesi %93,55 elde edildi. Bu hedefin aşılması sınıf başına yanlış ret sınırının başka günlerde de sağlanacağını garanti etmez.
 
 ## Veri ve gizli bilgiler
 

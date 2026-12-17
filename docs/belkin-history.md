@@ -67,4 +67,7 @@ günlerle çakıştığından tamamı bağımsız veri sayılamaz.
 Önerilen ilk kontrol, 12 Ekim sonrasındaki ayrı UTC aralıklarını belirlemek,
 etiket eşlemesini ve cihaz başına PCAP'ların iki trafik yönünü kapsadığını
 doğrulamak. Aynı fiziksel cihazlar farklı ağlara genellemeyi kanıtlamaz.
-Bu turda yalnız kaynak açıklaması ve tarihleri incelendi. Yeni arşiv indirilmedi.
+16 Aralık'taki bu çalışmada yalnız kaynak açıklaması ve tarihleri incelendi.
+17 Aralık'ta [Ocak ve Şubat 2017 değerlendirmesi](iotraffic-2017.md)
+tamamlandı. Ocak'ta karışmalar iki modelde de azaldı. Şubat'ta iki Belkin
+cihazından da puanlanabilecek pencere çıkmadı.

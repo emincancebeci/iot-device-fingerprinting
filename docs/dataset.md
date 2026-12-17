@@ -8,7 +8,7 @@ Resmî sayfa: https://iotanalytics.unsw.edu.au/iottraces.html
 
 Bu sürüm 20 günlük karma cihaz trafiğini PCAP ve CSV olarak sunar. Günlük dosyalar geliştirmeyi ve zamana göre deney ayrımını kolaylaştırır. Yeni UNSW-IoTraffic 2025 sürümüyle karıştırılmamalı; farklı sürümlerin dosyaları ve etiketleri birleştirilmeyecek.
 
-## Bugün indirilecek dosyalar
+## Başlangıç dosyaları
 
 1. [23 Eylül 2016 PCAP arşivi](https://iotanalytics.unsw.edu.au/iottestbed/pcap/16-09-23.tar.gz): 263.370.328 bayt, yaklaşık 263 MB / 251 MiB sıkıştırılmış.
 2. [Resmî cihaz ve MAC listesi](https://iotanalytics.unsw.edu.au/resources/List_Of_Devices.txt): gerçek etiket eşlemesi için.
@@ -21,7 +21,7 @@ Başlık yanıtları 2 Aralık 2026 tarihinde HTTP 200 olarak doğrulandı. Ayn�
 
 ## İlk dosya incelemesi
 
-Yerel dosya: [data/raw/16-09-23/16-09-23.pcap](../data/raw/16-09-23/16-09-23.pcap). Ham dosya Git dışında olduğundan bu bağlantı yalnızca veriyi indirmiş yerel kopyalarda açılır.
+Ham kayıt Git dışında, yerelde `data/raw/16-09-23/16-09-23.pcap` yolunda tutulur.
 
 - Açılmış dosya boyutu: **369.972.064 bayt**.
 - Gerçek dosya biçimi: **PCAPNG**; `.pcap` uzantısı biçimi belirlemek için yeterli değil.
@@ -68,13 +68,24 @@ tar -xzf .\data\raw\16-09-23.tar.gz -C .\data\raw\16-09-23
 | 24 Eylül 2016 | [16-09-24.tar.gz](https://iotanalytics.unsw.edu.au/iottestbed/pcap/16-09-24.tar.gz) | 248.511.798 bayt, yaklaşık 249 MB |
 | 25 Eylül 2016 | [16-09-25.tar.gz](https://iotanalytics.unsw.edu.au/iottestbed/pcap/16-09-25.tar.gz) | 28.960.990 bayt, yaklaşık 29 MB |
 
-Küçük dosya isteyenler 25 Eylül ile okuyucu geliştirmeye başlayabilir; daha az trafik içerdiği için eğitim verisi olarak tek başına yeterli olduğu varsayılmayacak. Üç günlük örnekler nihai eğitim/doğrulama/test ayrımı değildir. Daha geniş günlük küme, etiket kapsaması incelemesinden sonra seçilecek.
+İlk deneyde 23 Eylül eğitim, 24 Eylül doğrulama, 25 Eylül ise
+[tek seferlik nihai ölçüm](final-evaluation.md) için kullanıldı. Okuyucu
+geliştirmek için 23 Eylül kaydını veya sentetik örnekleri kullanın.
+25–27 Eylül sonuçlarına göre özellik, model veya eşik seçmeyin.
 
 Ek günleri indirme:
 
 ```powershell
 .\scripts\download-unsw.ps1 -Dates '16-09-24','16-09-25'
 ```
+
+## Cihaz başına kayıtlarla 2017 değerlendirmesi
+
+[UNSW-IoTraffic arşivi](https://doi.org/10.5061/dryad.w0vt4b94b)
+önceki tarihlerle çakışıyor. Eski eğitim tablolarına eklenmedi.
+[Ocak ve Şubat değerlendirmesi](iotraffic-2017.md) tarih sınırlarını,
+27 kayıt için yapılan kontrolleri, Canary dosyasındaki kesik son bloğu ve
+yeniden üretim adımlarını içeriyor.
 
 ## Etiketleme
 
