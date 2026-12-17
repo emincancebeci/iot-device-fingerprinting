@@ -63,8 +63,11 @@ def period_bounds(month):
 
 
 def aggregate(path, address, periods):
-    bounds = {month: period_bounds(month) for month in periods}
-    windows = {month: defaultdict(Window) for month in periods}
+    return aggregate_ranges(path, address, {month: period_bounds(month) for month in periods})
+
+
+def aggregate_ranges(path, address, bounds):
+    windows = {month: defaultdict(Window) for month in bounds}
     with RawPcapReader(str(path)) as reader:
         for frame, info in reader:
             if hasattr(info, "sec"):
