@@ -41,8 +41,22 @@ Bu komut önceki adımda derlenen paneli yükler, sunucunun geçici bir örneği
 sentetik PCAP gönderir ve sonucu geçici SQLite dosyası yeniden açıldıktan
 sonra karşılaştırır. Normal analiz veritabanına ve veri setine dokunmaz.
 
-Teslimden önce model ve eşik kararı yazılı olarak sabitlenmeli. Sonra
-[deney protokolüne](experiment-protocol.md) göre nihai test Macro-F1,
-bilinmeyen sınıfların tespiti ve gecikme ölçülmeli; sonuçlar raporda
-ayrı gösterilmeli. Yoğun Echo sınırlılığı raporda belirtilmeli. Docker
-Compose ve PostgreSQL bu Windows demosunun parçası değildir.
+[25 Eylül ölçümü](final-evaluation.md) tamamlandı. Tekrarlamayın.
+
+## Docker Compose ve PostgreSQL
+
+Docker Compose çalışırken proje kökünde Git dışında kalan `.env` dosyasına
+`IOT_API_TOKEN` ve `IOT_DB_PASSWORD` için iki ayrı uzun, rastgele değer yazın.
+Veritabanı parolasını ilk kurulumdan sonra aynı tutun. Mevcut
+`models/rf-calibration-v1.joblib` dosyası salt okunur bağlanır.
+Yerel Windows demosu açıksa önce kapatın.
+
+```powershell
+docker compose up --build --wait
+```
+
+Paneli `http://127.0.0.1:8000/` adresinde açın. API tokenını kullanarak
+yukarıdaki sentetik kaydı yükleyin. `docker compose down` veritabanı
+birimini korur. Tekrar açınca önceki analiz kimliğini sorgulayabilirsiniz.
+SQLite ve PostgreSQL kayıtları ayrıdır. 17 Aralık'ta geçici WSL ortamında
+iki konteyner yeniden oluşturuldu ve aynı analiz sonucu doğrulandı.

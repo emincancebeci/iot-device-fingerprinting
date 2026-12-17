@@ -45,6 +45,13 @@ beş dakikalık geçmiş kuralı RF'nin kabul ettiği Belkin karışmalarını
 bilinmeyen F1'i sırasıyla %71,86 ve %76,04 oldu. Yoğun Echo trafiğinde
 199 pencerenin yalnızca ikisini doğru kabul etti. Panel değişmedi.
 
+## 43 günlük geliştirme deneyi
+
+[Doğrulamada](reports/extended-development-v1.json) ek eğitimle RF'nin
+yoğun Echo doğru kabulü 202 pencerede 12'den 34'e çıktı. Bilinmeyen F1
+%94,63'ten %71,85'e düştü. Panel aynı kaldı. [Yerel demo ve Compose](docs/demo.md)
+ile tek adreste çalıştırılabilir.
+
 ## İlk model sonucu
 
 Random Forest ilk kez eğitildi: 8 bilinen cihaz/model sınıfı, 10 sayısal özellik; 23 Eylül'de 11.455 eğitim ve 24 Eylül'de 11.450 doğrulama penceresi. **Doğrulama Macro-F1: %89,56; doğruluk: %89,72.** Bu bir test sonucu değildir. Bu ilk deneyde 25 Eylül dosyası kullanılmadı, bilinmeyen cihaz başarısı ölçülmedi.

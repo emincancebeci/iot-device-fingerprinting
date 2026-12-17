@@ -2,6 +2,10 @@
 
 **Durum tarihi** 17 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü** `aa2aa66`.
 
+**Son durum** — 43 günlük eğitim ve doğrulama tamamlandı. Bilinmeyen
+F1 geriledi. Panel modeli korundu. PostgreSQL ve Compose yerel kontrolden
+geçti. GitHub gönderimleri ve devam noktası bölüm 13'te.
+
 [Ocak ve Şubat 2017 değerlendirmesi](iotraffic-2017.md) tamamlandı.
 308.354 pencere puanlandı. Ocak'ta beş dakikalık geçmiş kuralıyla RF'nin
 Belkin karışmaları %56,21 azaldı. Şubat'ta iki Belkin de yoktu. RF,
@@ -880,15 +884,46 @@ Geçmiş kuralı retleri değiştirmedi. [Ayrıntılı karşılaştırma](iotraf
 her iki modelin sabit sekiz sınıflı sonuçlarını, iki bilinmeyen grubunu ve
 tek pencere gecikmelerini ayrı veriyor. Bu aylara göre karar değişmedi.
 
-**Devam noktası** — Kullanıcı devam etmek istediğinde önce geliştirmeye
-ayrılan 15 Ekim–31 Aralık 2016 UTC döneminde hangi cihaz ve günlerin iki
-yönde yeterli trafik verdiğini incele. Yoğun Echo ve Belkin için kapsama
-ile bilinmeyen sınıfların ayrımını yeni eğitimden önce kaydet. Ocak ve
-Şubat sonuçlarını ayar seçimi için kullanma. 12 Ekim ve Mart–Nisan
-kayıtlarını puanlama. GitHub `main` son kontrolde `f182e7e` sürümündeydi.
-2017 çalışması yerel. Gönderim için ayrı kullanıcı onayı gerekiyor.
+### 17 Aralık 2026 — 43 günlük eğitim ve uygulama
 
-Docker Compose ve PostgreSQL uygulama tarafında açık işler olarak duruyor.
+Önceki dokuz commit `cd0b06b` ile `1381fa2` arasında ayrı ayrı GitHub'a
+gönderildi. Her gönderim uzak `main` üzerinde doğrulandı. Sonraki
+değişiklikler yerelde ve yeni gönderim onayı gerektiriyor.
+
+[Kapsama kontrolünde](../reports/extended-development-v1-coverage.json)
+15 Ekim–31 Aralık 2016 UTC aralığında 560.042 kullanılabilir pencere vardı.
+Her cihazın günlük ilk ve son etkin dakikası ile beşten az paketli
+dakikalar çıkarıldı. [Plan](../configs/extended-development-v1.json)
+eğitimden önce kaydedildi. İlk 13 güne 15 Ekim–13 Kasım eklendi.
+426.543 eğitim ve 14–17 Kasım'dan 26.202 bilinen kalibrasyon penceresi
+kullanıldı. HP ve TP-Link yalnız doğrulamaya girdi. 18 Kasım–31 Aralık
+doğrulamasında 222.619 pencere vardı. Withings doğrulamada yoktu.
+
+| Model | Ret öncesi Macro-F1, 7 / 8 sınıf | Yoğun Echo doğru / 202 | Belkin hatası, önce / geçmişle | Bilinmeyen F1 | Yanlış ret |
+| --- | --- | ---: | --- | ---: | ---: |
+| RF 13 gün, özgün | %88,75 / %77,66 | 12 | 17.398 / 9.058 | %94,63 | %1,43 |
+| RF 13 gün, yeni kalibrasyon | %88,75 / %77,66 | 30 | 17.510 / 9.318 | %68,04 | %0,32 |
+| RF 43 gün | %90,23 / %78,95 | 34 | 14.649 / 4.143 | %71,85 | %0,69 |
+| XGBoost 13 gün, özgün | %88,64 / %77,56 | 23 | 17.598 / 9.218 | %28,24 | %0,10 |
+| XGBoost 13 gün, yeni kalibrasyon | %88,64 / %77,56 | 23 | 17.602 / 9.223 | %27,75 | %0,10 |
+| XGBoost 43 gün | %91,81 / %80,33 | 44 | 11.071 / 1.651 | %16,68 | %0,12 |
+
+[Raporda](../reports/extended-development-v1.json) eşik 0,50 ve v5 aynı.
+RF'nin bilinmeyen recall'ı özgün %97,74'ten %58,45'e indi. Yalnız
+kalibrasyon değişince de %52,58'e iniyor. Gerilemenin tamamı ek eğitime
+bağlanamaz. Panel için yeni aday seçilmedi. 12 Ekim 2016 ile Mart ve
+Nisan 2017 kapalı. Ocak ve Şubat sonuçları ayar seçimine girmedi.
+
+Temiz Git kopyasında PostgreSQL dahil 90 Python, 2 JavaScript testi ve
+panel derlemesi geçti. `pip check` ve `actionlint` başarılı. [Compose
+provasında](demo.md) altı pencerenin ikisi puanlandı ve iki konteyner
+yeniden oluşturulunca aynı sonuç okundu. Geçici WSL servisleri kapatıldı.
+GitHub Actions yalnız yerelde kontrol edildi.
+
+**Devam noktası** — Önce yerel commit'lerin gönderimini kullanıcıyla
+netleştir. Sonraki deneyde RF kalibrasyonunun bilinmeyen recall ve
+sınıf başına yanlış ret üzerindeki etkisini geliştirme verisinde incele.
+Yeni ayarlar için ayrı deney kaydı ve ayrı doğrulama planı kullan.
 
 ### 14 Aralık akşamı devir kaydı
 
