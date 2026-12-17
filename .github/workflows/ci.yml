@@ -38,7 +38,7 @@ jobs:
       - run: python -m pip check
       - name: Python, SQLite and PostgreSQL
         env:
-          IOT_TEST_POSTGRES_DSN: postgresql://test:ci-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/test
+          IOT_TEST_POSTGRES_DSN: postgresql://test:ci-only@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/test
         run: python -m unittest discover -s tests -v
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
