@@ -1,0 +1,60 @@
+# İki RF için ayrı doğrulama planı
+
+20 Aralık 2026 · [Sabit ayarlar](../configs/paired-rf-validation-v1.json) ·
+[Önceki geliştirme bulgusu](rejection-transfer.md)
+
+**Durum** — Yeni kayıt puanlanmadı. Soru, 43 günlük RF'nin Belkin olarak
+etiketlediği pencerelerde yalnızca ret kararını 13 günlük RF'ye vermenin
+ayrı bir ortamda da işe yarayıp yaramadığı. Önceki seçimde birinci olan
+13 günlük RF kaydı korunuyor. Bu deney panelde model değişikliği yapmaz.
+
+## Veri ve kapsam
+
+Önce kaynağın kullanım koşullarını, kayıt yerini, cihaz modellerini ve
+etiketleri denetle. Eski kayıtların yeniden paketlenmiş sürümlerini ele.
+Kayıt özeti, UTC aralığı ve cihaz eşlemesini tahminlerden önce sabitle.
+Bu sürümde yalnızca 1 Mayıs 2017 UTC ve sonrasında farklı bir ortamda
+alınmış, daha önce kullanılmamış cihaz başına Ethernet kayıtlarını kullan.
+12 Ekim 2016 ve Mart–Nisan 2017 kapalı kalır.
+
+Her cihaz kaydında ilk ve son aktif UTC dakikasını ve beş paketten kısa
+pencereleri çıkar. Sekiz bilinen sınıfın her biri ile HP Printer ve
+TP-Link Smart plug için ayrı ayrı en az 100 kullanılabilir pencere,
+Amazon Echo içinde 217 paketi aşan en az 20 pencere ara. Bu deney için
+önerilen alt sınırlar, sınıf başına yüz pencerede beş ret ve yoğun Echo'da
+yirmi pencerede bir değişim görülebilsin diye seçildi. Ardışık dakikalar
+bağımlıdır. Bu sayılar istatistiksel güven veya farklı fiziksel cihazlara
+genelleme garantisi vermez. Kapsam eksikse yalnızca eksikleri bildir.
+İki bilinmeyen tür geliştirmede de kullanıldı. Burada yalnız kayıtlar yeni.
+
+| Kaynak | Kapsam kararı |
+| --- | --- |
+| [UNSW-IoTraffic, Tablo 2](https://www2.ee.unsw.edu.au/~hhabibi/pubs/jrnl/25unsw-iotraffic.pdf#page=5) | Withings Smart Baby Monitor 7 Ekim 2016'da bitiyor. Aynı ortamın sonraki ayları bu açığı kapatmıyor. |
+| [Mon(IoT)r IMC 2019, cihaz listesi](https://moniotrlab.khoury.northeastern.edu/wp-content/uploads/2019/09/ren-imc19.pdf#page=4) | Echo Dot, Spot ve Plus ayrı modeller. Withings, Dropcam ve iki Belkin için tam eşleşme gösterilemiyor. |
+
+## Sabit karşılaştırma
+
+Yalnızca sıralı 22 sayısal v5 özelliğini kullan. Model özetleri,
+olasılık sütunları ve sıcaklıklar ayarlarda kayıtlı. 43 günlük RF
+etiketi her iki kolda aynı. Kontrol kendi kalibre maksimumunu kullanır.
+İkinci kol sadece tahmin iki Belkin etiketinden biriyse özgün 13 günlük
+RF'nin kalibre maksimumunu kullanır. Etiketlerin uyuşması gerekmez.
+Skor 0,50'nin altındaysa reddet. Eşitlikte kabul et.
+
+1. Aynı pencerelerde bilinenler için ret öncesi sabit sekiz sınıflı
+   Macro-F1 en az %85, ikinci kolda genel ve her sınıfın yanlış reti en
+   çok %5 olmalı. İkinci kolun bilinmeyen F1'i kontrolden yüksek olmalı,
+   iki bilinmeyen sınıfın ortalama recall değeri gerilememeli. Dört koşul
+   birlikte aranır. TP, FP, FN, precision, recall ve sınıf recall'larını
+   da ver. Başarısızlıkta eşik tarama veya aday değişikliği yapma.
+2. Geçmiş etkisini ayrıca ölç. Her cihaz ve kayıtta sıfırdan başla.
+   Önce beş dakikalık Belkin kuralı, ardından önceki beş kesintisiz
+   dakikada en az dört özgün Echo kabulü varsa yoğun ve kabul edilmiş
+   pencereye Echo düzeltmesi uygula. Ret maskesi birebir korunmalı.
+   Belkin karışmaları azalmalı, yoğun Echo doğru kabulleri ve ret sonrası
+   sabit Macro-F1 artmalı. Bozulan doğru tahminleri ayrıca bildir.
+3. Sabit sıradaki pencerelerden NumPy default_rng(42) ile tekrarsız
+   210 satır al. Tek iş parçacığında 10 ısınma sonrası 200 tek pencere
+   için yalnız predict_proba sürelerini topla. Medyan, p95 ve ikinci
+   model çağrı sayısını ver. PCAP okuma, özellik üretimi, kalibrasyon,
+   ret ve geçmiş bu sürenin dışında kalır.

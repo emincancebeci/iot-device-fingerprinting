@@ -1,0 +1,131 @@
+{
+  "experiment": "paired-rf-validation-v1",
+  "role": "separate_validation_only",
+  "rule": "rf/43d_pair_13d_gate",
+  "audit_sha256_lf": "0a66608ff26040bccb41cd0462d49db3f4e9a33ec635569a3a5ad272c5a33598",
+  "feature_schema": "window-features-v5-protocol",
+  "features": [
+    "packet_count",
+    "captured_bytes",
+    "mean_packet_bytes",
+    "sent_packets",
+    "received_packets",
+    "sent_bytes",
+    "received_bytes",
+    "min_packet_bytes",
+    "max_packet_bytes",
+    "std_packet_bytes",
+    "active_duration_seconds",
+    "min_iat_seconds",
+    "max_iat_seconds",
+    "mean_iat_seconds",
+    "std_iat_seconds",
+    "ipv4_tcp_fraction",
+    "ipv4_udp_fraction",
+    "ipv4_icmp_fraction",
+    "ipv4_other_fraction",
+    "arp_fraction",
+    "ipv6_fraction",
+    "other_l2_fraction"
+  ],
+  "known_classes": [
+    "Samsung SmartCam",
+    "Withings Smart Baby Monitor",
+    "Dropcam",
+    "Amazon Echo",
+    "Netatmo Welcome",
+    "Smart Things",
+    "Belkin Wemo switch",
+    "Belkin wemo motion sensor"
+  ],
+  "unknown_classes": [
+    "HP Printer",
+    "TP-Link Smart plug"
+  ],
+  "primary": {
+    "model_path": "models/rf-extended-development-v1.joblib",
+    "model_sha256": "62595fbfe9aa72f0f7cfdcf9528f351fd2fb82073f70801fac4e3e5438b709a1",
+    "probability_column_labels": [
+      "Amazon Echo",
+      "Belkin Wemo switch",
+      "Belkin wemo motion sensor",
+      "Dropcam",
+      "Netatmo Welcome",
+      "Samsung SmartCam",
+      "Smart Things",
+      "Withings Smart Baby Monitor"
+    ],
+    "temperature": 0.9614728577541496,
+    "threshold": 0.5
+  },
+  "belkin_gate": {
+    "model_path": "models/rf-thirteen-day-v1-13d.joblib",
+    "model_sha256": "8c1cb26e89dec454239caceb4cb4a84421eaf25d225c9b5eeeafaa96a007e114",
+    "probability_column_labels": [
+      "Amazon Echo",
+      "Belkin Wemo switch",
+      "Belkin wemo motion sensor",
+      "Dropcam",
+      "Netatmo Welcome",
+      "Samsung SmartCam",
+      "Smart Things",
+      "Withings Smart Baby Monitor"
+    ],
+    "temperature": 1.132657213432419,
+    "threshold": 0.5
+  },
+  "reject_when": "score_strictly_below_threshold",
+  "belkin_history": {
+    "pair": [
+      "Belkin Wemo switch",
+      "Belkin wemo motion sensor"
+    ],
+    "window_seconds": 60,
+    "history_including_current": 5,
+    "rule": "highest_mean_calibrated_probability_within_pair_tie_keep_current",
+    "reset": [
+      "new_device",
+      "new_partition",
+      "gap",
+      "rejection",
+      "outside_pair_prediction"
+    ]
+  },
+  "echo_check": {
+    "applied_after_belkin": true,
+    "packets_gt": 217,
+    "previous_consecutive_minutes": 5,
+    "minimum_accepted_echo_votes": 4,
+    "votes_from": "original_accepted_predictions",
+    "only_relabel_accepted": true,
+    "used_for_selection": false
+  },
+  "capture": {
+    "earliest_utc": "2017-05-01",
+    "window_seconds": 60,
+    "minimum_packets": 5,
+    "drop_first_last_per_device_capture": true,
+    "minimum_windows_per_class": 100,
+    "minimum_dense_echo": 20
+  },
+  "success": {
+    "min_known_macro_f1_before_rejection": 0.85,
+    "max_false_reject_global_and_per_class": 0.05,
+    "unknown_f1_above_primary": true,
+    "unknown_macro_recall_at_least_primary": true
+  },
+  "history_check": [
+    "fewer_accepted_pair_swaps",
+    "more_correct_dense_echo",
+    "higher_fixed_macro_f1_after_rejection",
+    "identical_rejection_mask"
+  ],
+  "latency": {
+    "warmup": 10,
+    "samples": 200,
+    "seed": 42,
+    "unit": "single_window_predict_proba_sum_ms"
+  },
+  "refit_or_tuning": false,
+  "select_for_panel": false
+}
