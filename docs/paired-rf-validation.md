@@ -81,3 +81,23 @@ Skor 0,50'nin altındaysa reddet. Eşitlikte kabul et.
    için yalnız predict_proba sürelerini topla. Medyan, p95 ve ikinci
    model çağrı sayısını ver. PCAP okuma, özellik üretimi, kalibrasyon,
    ret ve geçmiş bu sürenin dışında kalır.
+
+## Geliştirme verisinde uygulama kontrolü
+
+`.\.venv\Scripts\python.exe scripts/verify_paired_rf.py` iki kayıtlı RF ile
+yalnızca 18 Kasım–31 Aralık 2016 geliştirme tablolarını okur. Modellerin
+ve tabloların yerel kopyaları gerekir. Komut raporların üzerine yazmaz.
+
+| Dönem | Pencere | 13 günlük RF'ye giden |
+| --- | ---: | ---: |
+| Seçim | 57.033 | 21.124 |
+| Sonraki kontrol | 165.586 | 58.030 |
+
+20 Aralık 2026'da `4036fff` koduyla iki kolda ret sonrası sınıf
+sayımları, 43 günlük modelin ret öncesi ölçütleri, geçmiş sonrası
+Macro-F1 ve Belkin karışmaları ile yoğun Echo sayıları kayıtlı raporlarla
+eşleşti. İkinci model 222.619 pencerenin 79.154'ünde gerekti.
+Sonraki kontrolde 200 tek pencere ölçümünün 57'sinde ikinci model çağrıldı.
+Bu çalıştırmada toplam model süresi medyan 17,00 ms ve p95 36,18 ms oldu.
+Süreler makine yüküne bağlıdır. Bu prova yeni kayıtların performansı
+hakkında kanıt sağlamaz.

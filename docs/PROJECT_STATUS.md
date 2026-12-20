@@ -2,9 +2,10 @@
 
 **Durum tarihi** 20 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü** `aa2aa66`.
 
-**Son durum** — [Kalibrasyon ve eşik incelemesinde](rejection-transfer.md)
-seçilen RF, sonraki geliştirme bölümünde Dropcam yanlış ret sınırını
-aştı. İki RF'li kural ayrı doğrulama bekliyor. Panel aynı kaldı.
+**Son durum** — [İki RF için ayrı doğrulama planı](paired-rf-validation.md)
+ve kayıt kabul kontrolü hazır. Yeni uygulama mevcut 222.619 geliştirme
+penceresinin kayıtlı sonuçlarını doğruladı. Uygun yeni etiketli veri
+bekleniyor. Panel aynı kaldı.
 GitHub gönderimleri ve devam noktası bölüm 13'te.
 
 [Ocak ve Şubat 2017 değerlendirmesi](iotraffic-2017.md) tamamlandı.
@@ -946,14 +947,40 @@ bağımsız test sayılmaz.
 
 97 Python ve 2 JavaScript testi geçti. Test veritabanı tanımlı olmadığı
 için PostgreSQL'e özgü iki test atlandı. `pip check` sorun bildirmedi.
-20 Aralık değişiklikleri yerel. Gönderim için ayrı onay gerekiyor.
+Kullanıcı onayıyla yedi yerel commit, GitHub `main` üzerinde plan
+(`9bdff85`), uygulama ve testler (`74213f2`), seçim (`470a673`), sonuç
+ve belgeler (`1cebddf`) olarak dört grupta yayımlandı. Dosya ağacı
+`9d2d88c` ile aynı. Özgün `b255851` ve onun öncesindeki deney kodu
+`rejection-transfer-v1-selection` etiketinde korundu. Temiz yerel klonda
+seçim okundu. [GitHub Actions](https://github.com/emincancebeci/iot-device-fingerprinting/actions/runs/50622998986)
+`1cebddf` için başarılı oldu.
 
-**Devam noktası** — İki RF'li kuralın ayrı doğrulamasını planla.
-Görülmemiş etiketli veri, özellikle Withings, yoğun Echo, Dropcam ve
-iki Belkin için kapsama gerekiyor. Yeni ölçümden önce aday, eşikler,
-geçmiş ve başarı koşullarını kaydet. Sonraki kontrol sonuçlarına göre
-aday değiştirme. Ocak–Şubat 2017'yi ayar seçiminde kullanma.
-12 Ekim 2016 ile Mart–Nisan 2017 kapalı.
+### 20 Aralık 2026 — İki RF için ayrı doğrulama hazırlığı
+
+[Plan](paired-rf-validation.md) `351de10` ile kaydedildi. 43 günlük RF
+etiketi belirler. Yalnızca Belkin tahminlerinde 13 günlük RF kabulü
+belirler. Her iki eşik 0,50. Sınıf başına ve genel yanlış ret bütçesi
+%5. Aynı pencerelerde 43 günlük kontrolle karşılaştırma yapılacak.
+Geçmiş etkisi ayrı incelenecek. Panel veya önceki seçim değişmedi.
+
+- `6e02afb` ile PCAP tarih, özet, etiket ve pencere yeterliliği denetimi
+  eklendi. Kapsam kontrolü model yüklemiyor.
+- `4036fff` ile iki eski geliştirme bölümünde sınıf sayımları ve geçmiş
+  ölçütleri doğrulandı. 13 günlük RF yalnızca 79.154 pencerede çağrıldı.
+  Ayrıca sentetik bir PCAP'tan elde edilen tek v5 pencere iki gerçek
+  modelden geçirildi. Yeni bir başarı ölçümü yapılmadı.
+- Yerelde 107 Python ve 2 JavaScript testi geçti. Ayrı PostgreSQL test
+  bağlantısı olmadığı için iki test atlandı. `pip check` temiz.
+  Bu hazırlık değişiklikleri yerel. Yeni gönderim ayrı onay bekliyor.
+
+**Devam noktası** — Başka bir ortamdan model eşleşmeleri ve kullanım
+koşulları belgeli, görülmemiş kayıt ara. Özellikle Withings, yoğun Echo,
+Dropcam ve iki Belkin eksik kalmamalı. Kapsamı `scripts/paired_capture.py`
+ile kontrol et. Veri uygunsa manifest özetini ölçüm öncesinde sabitle ve
+ayrı veri raporlamasını tamamla. `scripts/verify_paired_rf.py` sadece
+geliştirme provası içindir. Sonraki kontrolden yeniden seçim yapma.
+Ocak–Şubat 2017'yi ayar seçimine katma. 12 Ekim 2016 ile Mart–Nisan
+2017 kapalı.
 
 ### 14 Aralık akşamı devir kaydı
 

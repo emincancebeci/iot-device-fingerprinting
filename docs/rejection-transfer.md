@@ -114,6 +114,10 @@ Kayıtlı tabloları PCAP veya model açmadan sınamak için
 Yeniden üretimde özgün dört model ve geliştirme tabloları gerekir.
 Ayrı çalışma kopyalarında `13a8dfe` sürümünde
 `scripts/evaluate_transfer.py selection`, seçim kaydını içeren `b255851`
-sürümünde `scripts/evaluate_transfer.py audit` çalışır. İkinci komut
+sürümünde `scripts/evaluate_transfer.py audit` çalışır. Özgün seçim
+ve önceki kod `rejection-transfer-v1-selection` etiketi üzerinden
+erişilebilir. Etiket yerelde eksikse
+`git fetch origin tag rejection-transfer-v1-selection` ile alınabilir.
+İkinci deney komutu
 kayıtlı seçimi ve değişmemiş deney kodunu denetler. Komutlar kayıtlı
 sonuçların üzerine yazmaz.
