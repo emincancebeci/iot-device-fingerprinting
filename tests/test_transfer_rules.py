@@ -7,6 +7,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from belkin_history import smooth
+from evaluate_transfer import choose_candidate, score_rule
 from transfer_rules import ECHO, UNKNOWN_LABEL, choose_threshold, echo_history, gate
 
 
@@ -15,6 +16,32 @@ PLAN = {"grid_denominator": 100, "control_threshold": 0.5,
 
 
 class TransferRulesTest(unittest.TestCase):
+    def test_small_population_keeps_unknowns_out_of_known_f1(self):
+        columns = [ECHO, "motion", "switch"]
+        rule = {"pair": ["motion", "switch"], "window_seconds": 60, "history_including_current": 5}
+        echo = {"previous_consecutive_minutes": 5, "minimum_accepted_echo_votes": 4, "packets_gt": 217}
+        raw = np.array([[1., 0, 0]] * 5 + [[0, .7, .3], [.34, .33, .33]])
+        values = {ECHO: raw, "HP": raw}
+        keys = [(0, datetime(2016, 11, 18, tzinfo=UTC) + timedelta(minutes=i)) for i in range(7)]
+        batches = {k: (np.full((7, 1), 218), np.arange(7), keys) for k in values}
+        groups = {k: gate(v, columns) for k, v in values.items()}
+        row = score_rule(batches, values, columns, groups, .5, dict(PLAN, echo_check=echo), rule)
+        self.assertEqual(row["false_reject_rate"], 1 / 7)
+        self.assertFalse(row["budget_passed"])
+        self.assertEqual(row["unknown"]["f1"], 2 / 9)
+        self.assertEqual(row["known"]["accepted"]["observed_macro_f1"], 10 / 12)
+        self.assertEqual(row["known"]["both"]["observed_macro_f1"], 12 / 13)
+        self.assertEqual(row["echo_rule"], {"corrected": 1, "lost_correct": 0, "unknown_relabelled": 1})
+
+    def test_rank_is_determined_by_plan_order_after_ties(self):
+        plan = {"families": ["rf"], "variants": ["a", "b"], "pair_variants": []}
+        row = {"threshold": .5, "budget_passed": True, "unknown": {"macro_recall": .8},
+               "known": {"accepted": {"observed_macro_f1": .9}}, "false_reject_rate": .04}
+        results = {"rf/b": {"tuned": row}, "rf/a": {"tuned": row}}
+        self.assertEqual(choose_candidate(results, plan)["winner"], "rf/a")
+        results["rf/b"]["tuned"] = dict(row, false_reject_rate=.03)
+        self.assertEqual(choose_candidate(results, plan)["winner"], "rf/b")
+
     def test_strict_boundary_class_budget_and_first_optimum(self):
         def group(scores):
             return np.array(scores), np.ones(len(scores), dtype=bool)
