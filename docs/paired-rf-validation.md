@@ -32,6 +32,29 @@ genelleme garantisi vermez. Kapsam eksikse yalnızca eksikleri bildir.
 | [UNSW-IoTraffic, Tablo 2](https://www2.ee.unsw.edu.au/~hhabibi/pubs/jrnl/25unsw-iotraffic.pdf#page=5) | Withings Smart Baby Monitor 7 Ekim 2016'da bitiyor. Aynı ortamın sonraki ayları bu açığı kapatmıyor. |
 | [Mon(IoT)r IMC 2019, cihaz listesi](https://moniotrlab.khoury.northeastern.edu/wp-content/uploads/2019/09/ren-imc19.pdf#page=4) | Echo Dot, Spot ve Plus ayrı modeller. Withings, Dropcam ve iki Belkin için tam eşleşme gösterilemiyor. |
 
+### Kayıt kabulü
+
+Yerel `data/raw/paired-rf-validation-v1/` klasöründe, her dosyada tek
+bir etiketli cihaz olacak şekilde PCAP veya PCAPNG ve `manifest.json`
+beklenir. Aşağıdaki örnek kısmi ve temsilidir. Tarihler UTC gün başıdır,
+bitiş dahil edilmez. Dosya adı sadece harf, rakam, alt çizgi veya tire
+ve uzantı içerebilir. MAC ve kaynak ayrıntıları Git dışında kalır.
+
+```json
+{
+  "source": "Örnek laboratuvar kaydı",
+  "period_utc": ["2020-01-01", "2020-01-02"],
+  "recordings": [
+    {"file": "echo.pcap", "mac": "02:00:00:00:00:01", "label": "Amazon Echo", "sha256": "dosyanın gerçek SHA-256 özeti"}
+  ]
+}
+```
+
+`.\.venv\Scripts\python.exe scripts/paired_capture.py` model yüklemeden
+eksik pencere sayılarını ve manifest özetini verir. Eksik kapsamda çıkış
+kodu 1'dir. Kaynak bağımsızlığı ve cihaz modelinin doğru etiketlendiği
+ayrıca belgelenir. Dosya özeti yalnızca içeriğin korunduğunu doğrular.
+
 ## Sabit karşılaştırma
 
 Yalnızca sıralı 22 sayısal v5 özelliğini kullan. Model özetleri,

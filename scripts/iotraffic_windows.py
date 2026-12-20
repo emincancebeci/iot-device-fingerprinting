@@ -66,7 +66,7 @@ def aggregate(path, address, periods):
     return aggregate_ranges(path, address, {month: period_bounds(month) for month in periods})
 
 
-def aggregate_ranges(path, address, bounds):
+def aggregate_ranges(path, address, bounds, *, strict=False):
     windows = {month: defaultdict(Window) for month in bounds}
     with RawPcapReader(str(path)) as reader:
         for frame, info in reader:
@@ -80,6 +80,8 @@ def aggregate_ranges(path, address, bounds):
                 if start <= seconds < end:
                     break
             else:
+                if strict:
+                    raise ValueError("Packet outside declared capture period")
                 continue
             if getattr(info, "linktype", getattr(reader, "linktype", None)) != 1 or len(frame) < 14:
                 raise ValueError("Expected Ethernet frames")
