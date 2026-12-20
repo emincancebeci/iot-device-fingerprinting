@@ -1,0 +1,40 @@
+{
+  "experiment": "yourthings-transfer-v1",
+  "revision": "5b87b1c922d7f37b6e3d2e574dd78ca8dc7269bf",
+  "plan_sha256_lf": "4979a089df5996308feb971e99a9a0cd1f9ea1b2553b09154c91387dbccb10fd",
+  "parts_sha256": "f787aeef153603209477de156f329409a96ff8709e2c8acbe3a6e81a217f026c",
+  "table_sha256": "d21d836c4bab88a0b1f3d8924f12f051ac129bff6d26d67b36b11621da173b3b",
+  "support": {
+    "AmazonEchoGen1": 1438,
+    "BelkinWeMoMotionSensor": 600,
+    "BelkinWeMoSwitch": 545,
+    "SamsungSmartThingsHub": 1438,
+    "TP-LinkWiFiPlug": 447
+  },
+  "schema": "window-features-v5-protocol",
+  "features": [
+    "packet_count",
+    "captured_bytes",
+    "mean_packet_bytes",
+    "sent_packets",
+    "received_packets",
+    "sent_bytes",
+    "received_bytes",
+    "min_packet_bytes",
+    "max_packet_bytes",
+    "std_packet_bytes",
+    "active_duration_seconds",
+    "min_iat_seconds",
+    "max_iat_seconds",
+    "mean_iat_seconds",
+    "std_iat_seconds",
+    "ipv4_tcp_fraction",
+    "ipv4_udp_fraction",
+    "ipv4_icmp_fraction",
+    "ipv4_other_fraction",
+    "arp_fraction",
+    "ipv6_fraction",
+    "other_l2_fraction"
+  ],
+  "view": "untagged"
+}
