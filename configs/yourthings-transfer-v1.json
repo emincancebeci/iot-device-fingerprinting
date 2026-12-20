@@ -1,0 +1,26 @@
+{
+  "experiment": "yourthings-transfer-v1",
+  "purpose": "limited_cross_lab_device_family_comparison",
+  "source": "https://yourthings.info/data/",
+  "date_utc": "2018-04-10",
+  "view": "untagged",
+  "coverage_sha256_lf": "3397767af26d5661ffba99d76fd41f962eceaa29afe46246c1a475b0bed0503e",
+  "paired_plan_sha256_lf": "e1c3feb1cb39996665d8d0ec648fa16101a857f8a218a4ac4b13409cdb52a0ea",
+  "panel_decision_sha256_lf": "f3282db4cbe2bd8ea6fe8811353547e518fc352a7970ed353afecb209f6fdfb4",
+  "known_proxies": {
+    "AmazonEchoGen1": "Amazon Echo",
+    "BelkinWeMoMotionSensor": "Belkin wemo motion sensor",
+    "BelkinWeMoSwitch": "Belkin Wemo switch",
+    "SamsungSmartThingsHub": "Smart Things"
+  },
+  "unknown_proxies": {
+    "TP-LinkWiFiPlug": "TP-Link Smart plug"
+  },
+  "arms": ["panel", "rf13", "rf43", "paired", "paired_history"],
+  "threshold": 0.5,
+  "primary_comparison": "paired_vs_rf43_tp_link_recall_and_false_rejection_by_known_family",
+  "history_comparison": "paired_history_vs_paired_accepted_pair_swaps_and_lost_correct",
+  "independent_test": false,
+  "tuning": false,
+  "select_for_panel": false
+}
