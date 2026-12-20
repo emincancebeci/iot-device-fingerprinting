@@ -1,0 +1,49 @@
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from yourthings_coverage import HEADER, PACKET, START, Inventory
+
+
+PCAP = HEADER.pack(0xa1b2c3d4, 2, 4, 0, 0, 65535, 1)
+DEVICE, OTHER = bytes.fromhex("020000000001"), bytes.fromhex("020000000002")
+SOURCE, TARGET = bytes([192, 0, 2, 1]), bytes([192, 0, 2, 2])
+ECHO = "AmazonEchoGen1"
+
+
+def packet(minute, *, vlan=False, src=DEVICE, dst=OTHER):
+    tag = bytes.fromhex("81000001") if vlan else b""
+    ip = b"\x45" + bytes(11) + SOURCE + TARGET
+    frame = dst + src + tag + b"\x08\x00" + ip
+    return PACKET.pack(START + minute * 60, 0, len(frame), len(frame)) + frame
+
+
+class YourThingsTest(unittest.TestCase):
+    def test_views_never_added_and_boundaries_dropped_once_per_day(self):
+        data = Inventory({SOURCE: ECHO})
+        for minute, n in enumerate((5, 4, 5, 217, 218, 5)):
+            data.read(PCAP + (packet(minute) + packet(minute, vlan=True)) * n)
+        row = data.summary(ECHO)
+        self.assertEqual(row["untagged"], {"packets": 454, "kept_minutes": 3, "over_217": 1})
+        self.assertEqual(row["tagged"], row["untagged"])
+
+    def test_one_packet_per_device_and_only_inside_utc_day(self):
+        data = Inventory({SOURCE: ECHO})
+        data.read(PCAP + packet(-1) + packet(0, dst=DEVICE) + packet(1439) + packet(1440))
+        self.assertEqual(data.summary(ECHO)["untagged"]["packets"], 2)
+        self.assertEqual(data.outside, 2)
+        self.assertEqual(data.summary("absent"), {"status": "unobserved"})
+
+    def test_ambiguous_mappings_have_no_window_counts(self):
+        shared = Inventory({SOURCE: ECHO, TARGET: "other"})
+        shared.read(PCAP + packet(0, dst=DEVICE))
+        changed = Inventory({SOURCE: ECHO})
+        changed.read(PCAP + packet(1) + packet(2, src=OTHER))
+        for data in (shared, changed):
+            self.assertEqual(data.summary(ECHO), {"status": "ambiguous"})
+
+    def test_reject_incomplete_input(self):
+        for data in (PCAP[:-1], PCAP + packet(0)[:-1], PCAP + packet(1)[:8]):
+            with self.assertRaises(ValueError):
+                Inventory({SOURCE: ECHO}).read(data)
