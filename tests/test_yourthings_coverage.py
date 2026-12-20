@@ -1,9 +1,11 @@
 import sys
 import unittest
+from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from yourthings_coverage import HEADER, PACKET, START, Inventory
+import yourthings_data as transfer
 
 
 PCAP = HEADER.pack(0xa1b2c3d4, 2, 4, 0, 0, 65535, 1)
@@ -47,3 +49,30 @@ class YourThingsTest(unittest.TestCase):
         for data in (PCAP[:-1], PCAP + packet(0)[:-1], PCAP + packet(1)[:8]):
             with self.assertRaises(ValueError):
                 Inventory({SOURCE: ECHO}).read(data)
+
+    def test_untagged_v5_keeps_one_copy_across_parts_and_counts_self_once(self):
+        windows = {ECHO: defaultdict(transfer.Window)}
+        inventory = Inventory({SOURCE: ECHO})
+        for part in (packet(0) + packet(1) * 3,
+                     packet(1, dst=DEVICE) * 2 + packet(1, vlan=True) * 9 + packet(2)):
+            inventory.read(PCAP + part)
+            transfer.collect(PCAP + part, {DEVICE: ECHO}, windows)
+        group = windows[ECHO]
+        x, minutes = transfer.table(group, inventory.minutes["untagged"][DEVICE], 5)
+        self.assertEqual(x.shape, (1, 22))
+        self.assertEqual(minutes.tolist(), [1])
+        self.assertEqual(x[0, :7].tolist(), [5, 170, 34, 5, 2, 170, 68])
+        with self.assertRaises(ValueError):
+            transfer.table(group, {1: 14}, 5)
+
+    def test_two_distinct_devices_both_receive_the_same_frame(self):
+        windows = {k: defaultdict(transfer.Window) for k in (ECHO, "other")}
+        transfer.collect(PCAP + packet(0), {DEVICE: ECHO, OTHER: "other"}, windows)
+        self.assertEqual(windows[ECHO][0].features()[3:5], [1, 0])
+        self.assertEqual(windows["other"][0].features()[3:5], [0, 1])
+
+    def test_experiment_uses_the_original_coverage_and_frozen_features(self):
+        plan, paired, coverage = transfer.inputs()
+        self.assertEqual(plan["view"], "untagged")
+        self.assertEqual(len(paired["features"]), 22)
+        self.assertEqual(sum(r["untagged"]["kept_minutes"] for r in coverage["candidates"].values()), 4468)

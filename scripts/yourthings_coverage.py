@@ -93,8 +93,7 @@ class Inventory:
         return result
 
 
-def inspect_day(folder):
-    inventory = Inventory(load_mapping(folder / "device_mapping.csv"))
+def read_parts(folder, visit):
     parts = sorted((folder / "10").iterdir())
     if not parts:
         raise ValueError("No capture parts")
@@ -104,12 +103,22 @@ def inspect_day(folder):
             raise ValueError("Unexpected capture part")
         with path.open("rb") as stream, mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ) as data:
             content.update(path.name.encode("ascii") + b"\0" + hashlib.sha256(data).digest())
-            inventory.read(data)
-    return {"date_utc": "2018-04-10", "purpose": "coverage_only", "parts": len(parts),
-            "parts_sha256": content.hexdigest(), "mapping_sha256": MAPPING_SHA,
+            visit(data)
+    return len(parts), content.hexdigest()
+
+
+def inventory_day(folder):
+    inventory = Inventory(load_mapping(folder / "device_mapping.csv"))
+    count, digest = read_parts(folder, inventory.read)
+    return inventory, {"date_utc": "2018-04-10", "purpose": "coverage_only", "parts": count,
+            "parts_sha256": digest, "mapping_sha256": MAPPING_SHA,
             "packets": inventory.packets, "outside_day": inventory.outside,
             "candidates": {name: inventory.summary(name) for name in NAMES},
             "model_evaluated": False}
+
+
+def inspect_day(folder):
+    return inventory_day(folder)[1]
 
 
 if __name__ == "__main__":
