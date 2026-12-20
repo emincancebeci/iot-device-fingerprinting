@@ -59,7 +59,7 @@ def read_phase(phase, context):
     return batches
 
 
-def probabilities(row, report, batches):
+def checked_model(row, report):
     path = ROOT / row["model_path"]
     if digest(path) != row["model_sha256"]:
         raise ValueError("Fitted model hash mismatch")
@@ -68,6 +68,11 @@ def probabilities(row, report, batches):
             or bundle["config"]["known_classes"] != report["known_classes"]
             or any(bundle[k] != row[k] for k in ("temperature", "threshold", "probability_column_labels"))):
         raise ValueError("Unexpected model metadata")
+    return bundle
+
+
+def probabilities(row, report, batches):
+    bundle = checked_model(row, report)
     raw = {}
     for label, (x, _, _) in batches.items():
         values, columns = class_probabilities(bundle["model"], x, bundle["label_encoder"], report["known_classes"])
