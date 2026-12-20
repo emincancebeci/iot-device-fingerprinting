@@ -1,10 +1,11 @@
 # IoT cihaz tanıma: proje ve ilerleme dosyası
 
-**Durum tarihi** 17 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü** `aa2aa66`.
+**Durum tarihi** 20 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü** `aa2aa66`.
 
-**Son durum** — 43 günlük eğitim ve doğrulama tamamlandı. Bilinmeyen
-F1 geriledi. Panel modeli korundu. PostgreSQL ve Compose yerel kontrolden
-geçti. GitHub gönderimleri ve devam noktası bölüm 13'te.
+**Son durum** — [Kalibrasyon ve eşik incelemesinde](rejection-transfer.md)
+seçilen RF, sonraki geliştirme bölümünde Dropcam yanlış ret sınırını
+aştı. İki RF'li kural ayrı doğrulama bekliyor. Panel aynı kaldı.
+GitHub gönderimleri ve devam noktası bölüm 13'te.
 
 [Ocak ve Şubat 2017 değerlendirmesi](iotraffic-2017.md) tamamlandı.
 308.354 pencere puanlandı. Ocak'ta beş dakikalık geçmiş kuralıyla RF'nin
@@ -888,7 +889,7 @@ tek pencere gecikmelerini ayrı veriyor. Bu aylara göre karar değişmedi.
 
 Önceki dokuz commit `cd0b06b` ile `1381fa2` arasında ayrı ayrı GitHub'a
 gönderildi. Her gönderim uzak `main` üzerinde doğrulandı. Sonraki
-değişiklikler yerelde ve yeni gönderim onayı gerektiriyor.
+11 commit de ayrı onayla `64f3152` sürümüne kadar gönderildi.
 
 [Kapsama kontrolünde](../reports/extended-development-v1-coverage.json)
 15 Ekim–31 Aralık 2016 UTC aralığında 560.042 kullanılabilir pencere vardı.
@@ -918,12 +919,41 @@ Temiz Git kopyasında PostgreSQL dahil 90 Python, 2 JavaScript testi ve
 panel derlemesi geçti. `pip check` ve `actionlint` başarılı. [Compose
 provasında](demo.md) altı pencerenin ikisi puanlandı ve iki konteyner
 yeniden oluşturulunca aynı sonuç okundu. Geçici WSL servisleri kapatıldı.
-GitHub Actions yalnız yerelde kontrol edildi.
+[GitHub Actions çalışması](https://github.com/emincancebeci/iot-device-fingerprinting/actions/runs/50107852495)
+`64f3152` için başarılı oldu.
 
-**Devam noktası** — Önce yerel commit'lerin gönderimini kullanıcıyla
-netleştir. Sonraki deneyde RF kalibrasyonunun bilinmeyen recall ve
-sınıf başına yanlış ret üzerindeki etkisini geliştirme verisinde incele.
-Yeni ayarlar için ayrı deney kaydı ve ayrı doğrulama planı kullan.
+### 20 Aralık 2026 — Kalibrasyon ve eşik kontrolü
+
+[Plan](../configs/rejection-transfer-v1.json) `9bdff85` sürümünde
+kaydedildi. Önceki 222.619 doğrulama penceresi zaman sırasıyla
+yeniden bölündü. 18–22 Kasım 2016 tarihli 57.033 pencerede iki ailede
+14 kural karşılaştırıldı. [Seçim](../reports/rejection-transfer-v1-selection.json)
+`b255851` sürümünde sabitlendi. 23 Kasım–31 Aralık tarihli 165.586
+pencerelik [sonraki kontrol](../reports/rejection-transfer-v1-audit.json)
+bağımsız test sayılmaz.
+
+- Özgün 13 günlük RF, eşik 0,50 ile seçimde en yüksek bilinmeyen
+  macro recall değerini aldı. Sonraki kontrolde bilinmeyen F1 %94,19,
+  genel yanlış ret %1,66 ve Dropcam yanlış ret %6,39 oldu. Sınıf
+  başına %5 sınırı aşılınca panel için yeni aday önerilmedi.
+- 43 günlük RF'nin Belkin tahminlerinde özgün 13 günlük RF'nin en
+  yüksek skorunu ret için kullanan karşılaştırmada bilinmeyen F1 %95,88,
+  genel yanlış ret %1,01, en yüksek sınıf yanlış reddi %3,33 oldu.
+  Kısa geçmişle Belkin karışmaları 10.751'den 4.044'e indi. 140 yoğun Echo
+  penceresinde doğru kabul 26'dan 91'e çıktı, 49 ret değişmedi.
+  [Ayrıntılı inceleme](rejection-transfer.md) kalibrasyon, maliyet ve
+  kapsama sınırlarını içeriyor.
+
+97 Python ve 2 JavaScript testi geçti. Test veritabanı tanımlı olmadığı
+için PostgreSQL'e özgü iki test atlandı. `pip check` sorun bildirmedi.
+20 Aralık değişiklikleri yerel. Gönderim için ayrı onay gerekiyor.
+
+**Devam noktası** — İki RF'li kuralın ayrı doğrulamasını planla.
+Görülmemiş etiketli veri, özellikle Withings, yoğun Echo, Dropcam ve
+iki Belkin için kapsama gerekiyor. Yeni ölçümden önce aday, eşikler,
+geçmiş ve başarı koşullarını kaydet. Sonraki kontrol sonuçlarına göre
+aday değiştirme. Ocak–Şubat 2017'yi ayar seçiminde kullanma.
+12 Ekim 2016 ile Mart–Nisan 2017 kapalı.
 
 ### 14 Aralık akşamı devir kaydı
 

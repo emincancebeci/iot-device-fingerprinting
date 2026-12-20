@@ -28,14 +28,16 @@
 - Python ortamı `.venv/Scripts/python.exe`; paketler `requirements.txt` içinde sabit.
 - Temel test: `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
 - Bağımlılık kontrolü: `.\.venv\Scripts\python.exe -m pip check`
-- Son doğrulamada PostgreSQL dahil 90 Python testi ve 2 JavaScript testi geçti. PostgreSQL testleri için ayrı `IOT_TEST_POSTGRES_DSN` gerekir. Ham veri, üretilmiş özellikler ve modeller Git dışında. Yeni klonda yerel olduklarını varsayma.
+- 20 Aralık kontrolünde 97 Python testi ve 2 JavaScript testi geçti. Ayrı `IOT_TEST_POSTGRES_DSN` olmadığından 2 PostgreSQL testi atlandı. PostgreSQL 17 Aralık'ta gerçek sunucuda sınandı. Ham veri, üretilmiş özellikler ve modeller Git dışında. Yeni klonda yerel olduklarını varsayma.
 - Sayısal özelliklerin kaynağı ve kuralları `docs/PROJECT_STATUS.md` içinde. Kaynak/hedefi aynı paket, toplamda bir; yön sütunlarının ikisinde sayılır.
 - Joblib/UBJ sınıf kodları ile cihaz adlarının eşlemesini koru. Yapılandırmadaki sınıf sırasını doğrudan olasılık sütunu sırası sanma.
 - Git sahiplik farkı varsa projeye özgü `git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje ...` kullanıldı; global ayarı kendiliğinden değiştirme.
 
 ## Devam noktası
 
-17 Aralık [43 günlük geliştirme karşılaştırması](reports/extended-development-v1.json) tamamlandı. RF'de yoğun Echo ve Belkin iyileşti ama özgün 13 günlük modele göre bilinmeyen F1 düştü. Paneli değiştirme. Ayrıntılar ve devam noktası bölüm 13'te. PostgreSQL ve Compose yerel olarak sınandı. GitHub Actions henüz uzakta çalışmadı.
+20 Aralık [kalibrasyon ve eşik kontrolü](docs/rejection-transfer.md) tamamlandı. Seçilen 13 günlük RF sonraki geliştirme döneminde Dropcam sınırını aştı. İki RF'li kural karşılaştırma olarak kaldı. Sonraki dönemden yeniden seçim yapma. Paneli ve kapalı dönemleri koru. Devam noktası bölüm 13'te.
+
+17 Aralık [43 günlük geliştirme karşılaştırması](reports/extended-development-v1.json) tamamlandı. RF'de yoğun Echo ve Belkin iyileşti ama özgün 13 günlük modele göre bilinmeyen F1 düştü. Paneli değiştirme. PostgreSQL ve Compose yerel olarak sınandı. GitHub Actions `64f3152` için başarılı oldu.
 
 17 Aralık 2026'da [Ocak ve Şubat 2017 değerlendirmesi](docs/iotraffic-2017.md) tamamlandı. [Raporu](reports/iotraffic-2017-v1.json) koru. Bu ayları ayar seçimi veya yeni bağımsız ölçüm için kullanma. 12 Ekim 2016 ile Mart ve Nisan 2017 kapalı. Panel değişmedi. Son devam noktası `docs/PROJECT_STATUS.md` bölüm 13'te.
 

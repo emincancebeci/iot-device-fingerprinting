@@ -2,6 +2,7 @@
 import hashlib
 import json
 import unittest
+from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -21,6 +22,60 @@ def macro_f1(rows, *, observed_only=False):
         denominator = sum(row) + sum(other[i] for other in rows)
         values.append(2 * row[i] / denominator if denominator else 0)
     return sum(values) / len(values)
+
+
+class TransferReportTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        path = ROOT / "reports/rejection-transfer-v1-selection.json"
+        cls.early = read(path)
+        cls.late = read(ROOT / "reports/rejection-transfer-v1-audit.json")
+        cls.source = read(ROOT / "reports/extended-development-v1.json")
+        cls.selection_hash = hashlib.sha256(path.read_bytes()).hexdigest()
+
+    def test_locked_decision_and_original_control_populations(self):
+        self.assertEqual(self.late["selection_sha256"], self.selection_hash)
+        self.assertEqual(self.early["decision"], self.late["decision"])
+        self.assertEqual(self.early["period_utc"][1], self.late["period_utc"][0])
+        for family, model in self.source["models"].items():
+            for variant, reference in model["validation"].items():
+                name = f"{family}/{variant}"
+                a, b = [part["results"][name]["fixed"] for part in (self.early, self.late)]
+                for label, expected in reference["counts_by_true_label"].items():
+                    actual = Counter(a["after_rejection"][label]) + Counter(b["after_rejection"][label])
+                    self.assertEqual(dict(actual), expected["after_rejection"])
+                for key in ("correct", "wrong", "rejected"):
+                    count = sum(m["dense_echo"]["before"][key] for m in (a, b))
+                    self.assertEqual(count, reference["dense_echo"][key if key == "rejected" else key + "_accepted"])
+
+    def test_known_and_unknown_scores_from_counts(self):
+        classes = self.source["known_classes"]
+        reject = "__unknown__"
+        for part in (self.early, self.late):
+            self.assertFalse(part["independent_test"])
+            for key, t in self.early["decision"]["thresholds"].items():
+                row = part["results"][key]["tuned"]
+                if t is None:
+                    self.assertIsNone(row)
+                    continue
+                self.assertEqual(t, row["threshold"])
+                counts = row["after_rejection"]
+                self.assertEqual({k: sum(v.values()) for k, v in counts.items()}, part["support"])
+                matrix = [[counts.get(k, {}).get(col, 0) for col in classes + [reject]] for k in classes]
+                metrics = row["known"]["accepted"]
+                self.assertAlmostEqual(macro_f1(matrix, observed_only=True), metrics["observed_macro_f1"])
+                self.assertAlmostEqual(macro_f1(matrix), metrics["fixed_macro_f1"])
+                fp = sum(r[-1] for r in matrix)
+                rates = [r[-1] / sum(r) for r in matrix if sum(r)]
+                self.assertAlmostEqual(row["false_reject_rate"], fp / sum(map(sum, matrix)))
+                self.assertEqual(row["budget_passed"], max(rates) <= .05)
+                unknown = [v for k, v in counts.items() if k not in classes]
+                tp = sum(v.get(reject, 0) for v in unknown)
+                support = sum(sum(v.values()) for v in unknown)
+                recall = sum(v.get(reject, 0) / sum(v.values()) for v in unknown) / len(unknown)
+                self.assertAlmostEqual(row["unknown"]["macro_recall"], recall)
+                self.assertAlmostEqual(row["unknown"]["f1"], 2 * tp / (support + fp + tp))
+                self.assertEqual(row["dense_echo"]["before"]["rejected"], row["dense_echo"]["after"]["rejected"])
 
 
 class ExtendedReportTest(unittest.TestCase):

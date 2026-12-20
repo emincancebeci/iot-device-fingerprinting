@@ -52,6 +52,11 @@ yoğun Echo doğru kabulü 202 pencerede 12'den 34'e çıktı. Bilinmeyen F1
 %94,63'ten %71,85'e düştü. Panel aynı kaldı. [Yerel demo ve Compose](docs/demo.md)
 ile tek adreste çalıştırılabilir.
 
+[Kalibrasyon ve eşik karşılaştırmasında](docs/rejection-transfer.md)
+önceki doğrulama zaman sırasıyla ikiye ayrıldı. Seçilen 13 günlük RF'nin
+sonraki bölümde bilinmeyen F1'i %94,19 oldu. Dropcam yanlış reddi %6,39
+ile sınırı aştı. İki RF'li kural ve kısa geçmiş ayrı doğrulama bekliyor.
+
 ## İlk model sonucu
 
 Random Forest ilk kez eğitildi: 8 bilinen cihaz/model sınıfı, 10 sayısal özellik; 23 Eylül'de 11.455 eğitim ve 24 Eylül'de 11.450 doğrulama penceresi. **Doğrulama Macro-F1: %89,56; doğruluk: %89,72.** Bu bir test sonucu değildir. Bu ilk deneyde 25 Eylül dosyası kullanılmadı, bilinmeyen cihaz başarısı ölçülmedi.
