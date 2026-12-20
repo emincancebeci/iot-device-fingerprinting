@@ -2,7 +2,9 @@
 
 **Durum tarihi** 20 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü** `aa2aa66`.
 
-**Son durum** — [İki RF için ayrı doğrulama planı](paired-rf-validation.md)
+**Son durum** — [YourThings 10 Nisan kapsamı](../reports/yourthings-2018-04-10-coverage.json)
+iki Belkin için yeterli dakika içeriyor. Yoğun Echo ve sınıf kapsamı
+eksik kaldığı için model puanlanmadı. [İki RF için ayrı doğrulama planı](paired-rf-validation.md)
 ve kayıt kabul kontrolü hazır. Yeni uygulama mevcut 222.619 geliştirme
 penceresinin kayıtlı sonuçlarını doğruladı. Uygun yeni etiketli veri
 bekleniyor. Panel aynı kaldı.
@@ -971,7 +973,33 @@ Geçmiş etkisi ayrı incelenecek. Panel veya önceki seçim değişmedi.
   modelden geçirildi. Yeni bir başarı ölçümü yapılmadı.
 - Yerelde 107 Python ve 2 JavaScript testi geçti. Ayrı PostgreSQL test
   bağlantısı olmadığı için iki test atlandı. `pip check` temiz.
-  Bu hazırlık değişiklikleri yerel. Yeni gönderim ayrı onay bekliyor.
+  Dört hazırlık commit'i onayla gönderildi. [GitHub Actions](https://github.com/emincancebeci/iot-device-fingerprinting/actions/runs/50624677927)
+  `37b9fac` sürümünde PostgreSQL dahil başarılı oldu.
+
+### 20 Aralık 2026 — YourThings kapsamı ve yerel depolama
+
+[YourThings](https://yourthings.info/data/) 10 Nisan 2018 arşivi açıldı.
+13.372.817.312 baytlık TGZ'nin yerel SHA-256 özeti
+`ba0264d20da7f1802d095cc6eb1dfa2be14f21992dafd7c5285df2739d9d8a07`.
+288 Ethernet dosyası (28.729.761.573 bayt) doğrulandıktan sonra TGZ silindi.
+`data/raw/yourthings-2018-04-10/` altında `10/`, yerel manifest ve
+[cihaz eşlemesi](https://yourthings.info/assets/device_mapping.csv) bulunuyor.
+
+`scripts/yourthings_coverage.py` yalnızca kapsamı sayar. IP eşlemesinden
+tekil MAC adayları bulunur. Dakikalar paket zamanına göre gruplanır.
+Günün ilk ve son aktif dakikası ile beş paketten kısa pencereler dışlanır.
+VLAN etiketli ve etiketsiz görünümler aynı trafiği içerebildiği için
+toplanmaz. Etiketsiz / etiketli olarak hareket sensörü 600 / 599,
+anahtar 545 / 543 ve yoğun Echo 8 / 6 pencere verdi. 20 yoğun pencere
+ve tüm sınıflar sağlanmadı. Cihaz modeli eşdeğerliği kanıtlanmadı.
+Başarı ölçümü yapılmadı. Panel ve kapalı dönemler korundu.
+
+Eski kopyalar temizlenerek 8.874.440.132 bayt boşaltıldı. 23–25 Eylül
+PCAP'ları korundu. 28 Eylül–11 Ekim için ham PCAP gerekirse yereldeki
+günlük arşivlerden `prepare_temporal.verify_archive` ile geri açılabilir.
+26–27 Eylül ve kapalı dönemleri de içeren IoTraffic ham kayıtları duruyor.
+451 geliştirme tablosu ile Ocak ve Şubat'a ait 26 tablonun özeti doğrulandı.
+111 Python ve 2 JavaScript testi geçti. İki PostgreSQL testi yerelde atlandı.
 
 **Devam noktası** — Başka bir ortamdan model eşleşmeleri ve kullanım
 koşulları belgeli, görülmemiş kayıt ara. Özellikle Withings, yoğun Echo,

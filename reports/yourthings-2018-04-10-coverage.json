@@ -1,0 +1,72 @@
+{
+  "date_utc": "2018-04-10",
+  "purpose": "coverage_only",
+  "parts": 288,
+  "parts_sha256": "f787aeef153603209477de156f329409a96ff8709e2c8acbe3a6e81a217f026c",
+  "mapping_sha256": "5c390f9337872b5b7d59b32ff698c0b9fcc0842a15aafd37c36aa1e2e816fc30",
+  "packets": {
+    "untagged": 24412399,
+    "tagged": 24084507
+  },
+  "outside_day": 0,
+  "candidates": {
+    "AmazonEchoGen1": {
+      "status": "unique_in_mapping",
+      "untagged": {
+        "packets": 59154,
+        "kept_minutes": 1438,
+        "over_217": 8
+      },
+      "tagged": {
+        "packets": 58446,
+        "kept_minutes": 1438,
+        "over_217": 6
+      }
+    },
+    "BelkinWeMoMotionSensor": {
+      "status": "unique_in_mapping",
+      "untagged": {
+        "packets": 19922,
+        "kept_minutes": 600
+      },
+      "tagged": {
+        "packets": 19743,
+        "kept_minutes": 599
+      }
+    },
+    "BelkinWeMoSwitch": {
+      "status": "unique_in_mapping",
+      "untagged": {
+        "packets": 5994,
+        "kept_minutes": 545
+      },
+      "tagged": {
+        "packets": 5756,
+        "kept_minutes": 543
+      }
+    },
+    "SamsungSmartThingsHub": {
+      "status": "unique_in_mapping",
+      "untagged": {
+        "packets": 2673995,
+        "kept_minutes": 1438
+      },
+      "tagged": {
+        "packets": 2664629,
+        "kept_minutes": 1438
+      }
+    },
+    "TP-LinkWiFiPlug": {
+      "status": "unique_in_mapping",
+      "untagged": {
+        "packets": 4551,
+        "kept_minutes": 447
+      },
+      "tagged": {
+        "packets": 4060,
+        "kept_minutes": 445
+      }
+    }
+  },
+  "model_evaluated": false
+}
