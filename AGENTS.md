@@ -28,12 +28,14 @@
 - Python ortamı `.venv/Scripts/python.exe`; paketler `requirements.txt` içinde sabit.
 - Temel test: `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
 - Bağımlılık kontrolü: `.\.venv\Scripts\python.exe -m pip check`
-- 20 Aralık kontrolünde 118 Python testi ve 2 JavaScript testi geçti. Ayrı `IOT_TEST_POSTGRES_DSN` olmadığından 2 PostgreSQL testi atlandı. Ham veri, üretilmiş özellikler ve modeller Git dışında. Yeni klonda yerel olduklarını varsayma.
+- 20 Aralık kontrolünde 121 Python testi ve 2 JavaScript testi geçti. Ayrı `IOT_TEST_POSTGRES_DSN` olmadığından 2 PostgreSQL testi atlandı. Ham veri, üretilmiş özellikler ve modeller Git dışında. Yeni klonda yerel olduklarını varsayma.
 - Sayısal özelliklerin kaynağı ve kuralları `docs/PROJECT_STATUS.md` içinde. Kaynak/hedefi aynı paket, toplamda bir; yön sütunlarının ikisinde sayılır.
 - Joblib/UBJ sınıf kodları ile cihaz adlarının eşlemesini koru. Yapılandırmadaki sınıf sırasını doğrudan olasılık sütunu sırası sanma.
 - Git sahiplik farkı varsa projeye özgü `git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje ...` kullanıldı; global ayarı kendiliğinden değiştirme.
 
 ## Devam noktası
+
+20 Aralık [göreli zamanlama denemesi](reports/relative-timing-v1.json) tamamlandı. Bilinmeyen F1 iyileşti ancak yoğun Echo ve Belkin doğru kabulleri geriledi. Yeni model seçilmedi. Paneli koru. Bu turdaki model çalışması bitti. Devam noktası bölüm 13'te.
 
 20 Aralık [sınırlı YourThings karşılaştırması](docs/yourthings-transfer.md) tamamlandı. 10 Nisan 2018 puanlandı. Bu günü yeniden seçimde veya bağımsız testte kullanma. VLAN görünümlerini toplama. İki RF %62,47 yanlış ret üretti. Paneli koru. [Tam doğrulama](docs/paired-rf-validation.md) için yeni veri gerekli. Devam noktası bölüm 13'te.
 

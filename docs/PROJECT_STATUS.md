@@ -2,7 +2,11 @@
 
 **Durum tarihi** 20 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü** `aa2aa66`.
 
-**Son durum** — [Sınırlı YourThings karşılaştırmasında](yourthings-transfer.md)
+**Son durum** — [Göreli zamanlama denemesinde](../reports/relative-timing-v1.json)
+bilinmeyen F1 yükseldi. Yoğun Echo ve Belkin sonuçları geriledi.
+İyileştirme turu tamamlandı. Panel aynı kaldı. Ayrıntılar bölüm 13'te.
+
+[Sınırlı YourThings karşılaştırmasında](yourthings-transfer.md)
 iki RF'nin yanlış ret oranı %62,47 oldu. Mevcut panel modelinde de
 %58,07 ile bütçe aşıldı. Panel değişmedi. 10 Nisan 2018 puanlandı.
 [Tam doğrulama](paired-rf-validation.md) için hâlâ ayrı veri gerekiyor.
@@ -1022,9 +1026,48 @@ tam doğrulama veya nihai test olarak kullanılamaz.
   bağlantı tanımlı olmadığından 2 PostgreSQL testi atlandı. Bu aşamanın
   commit'leri yerel, gönderim için yeni onay gerekiyor.
 
-**Devam noktası** — Öncelikle ayrı geliştirme verisinde SmartThings'in
-yüksek trafik koşulunu ve iki Belkin'in doğru kabul kaybını incele.
-Başka bir ortamdan model eşleşmeleri ve kullanım
+### 20 Aralık 2026 — Son geliştirme turu, göreli zamanlama
+
+**Karar** — [Önceden kaydedilen koşullardan](../configs/relative-timing-v1.json)
+altısının ikisi sağlandı. Yeni RF panele alınmadı. [Rapor](../reports/relative-timing-v1.json)
+aynı geliştirme pencerelerinde iki tekil RF'yi karşılaştırıyor.
+İki RF'li kural, panel ve YourThings bu deneye girmedi.
+
+`dcfb139` sürümündeki `scripts/relative_timing.py` bir kez eğitim yaptı.
+43 günlük referansla eğitim (426.543), bilinen kalibrasyonu (26.202)
+ve doğrulama (222.619) satırları ortak. V9 şeması paket boyutu
+istatistiklerini, yön paylarını, yön başına ortalama boyutu, protokol
+oranlarını ve paket aralığının minimum, maksimum ve standart sapmasının
+ortalama aralığa oranlarını kullanır. Payda sıfırsa sonuç sıfırdır.
+Mutlak süre ve toplam hacim çıkarıldı. Bu değişikliklerin etkileri
+tek tek ayrıştırılamaz. Sıcaklık yeniden öğrenildi (1,11875).
+Eşik 0,50 kaldı. Geçmiş kuralı kullanılmadı.
+
+| 18 Kasım–31 Aralık 2016 geliştirme kontrolü | RF 43 gün v5 | RF 43 gün v9 |
+| --- | ---: | ---: |
+| Gözlenen 7 bilinen sınıfta Macro-F1, ret öncesi / sonrası | %90,23 / %90,03 | %90,15 / %90,14 |
+| Bilinmeyen precision / recall / F1 | %93,23 / %58,45 / %71,85 | %97,69 / %93,09 / %95,34 |
+| Bilinen yanlış ret, genel / en yüksek sınıf | %0,69 / %2,64 | %0,36 / %1,15 |
+| Belkin doğru kabul / karşılıklı karışma | 33.301 / 14.649 | 33.105 / 14.800 |
+| Yoğun Echo doğru / yanlış kabul / ret (202 dakika) | 34 / 115 / 53 | 21 / 12 / 169 |
+| Smart Things, 28 paketi aşan 1.728 dakikada doğru kabul | 1.722 | 1.712 |
+| Tek pencere model medyan / p95 | 16,22 / 19,13 ms | 15,76 / 18,84 ms |
+
+Yoğun Echo'da yanlış kabuller azalırken reddedilen dakikalar arttı.
+Smart Things sınırı eğitimin 95. yüzdeliğidir. Dakikada en fazla 495 paket
+eğitimde ve 254 paket doğrulamada görüldü. YourThings'teki yüksek trafik
+koşulu burada sınanamadı. Withings doğrulamada yoktu. Gecikme yalnızca
+200 tek satırlık `predict_proba` çağrısını kapsar.
+
+Kayıtlı v5 sayımları birebir üretildi. V9 dosya özeti ve olasılık sütun
+sırası doğrulandı. 28.930 doğru ret, 684 yanlış ret ve 2.147 yanlış
+kabulden bilinmeyen F1 yeniden hesaplandı. 121 Python ve 2 JavaScript
+testi geçti. İki PostgreSQL testi bağlantı olmadığı için atlandı.
+`pip check` geçti. Yeni commit'ler yerel ve gönderim onayı bekliyor.
+
+**Devam noktası** — Bu turda başka ayar taraması yapma. Mevcut panelle
+demo ve sonuç belgelerini tamamla. Tam doğrulama için başka bir ortamdan
+model eşleşmeleri ve kullanım
 koşulları belgeli, görülmemiş kayıt ara. Özellikle Withings, yoğun Echo,
 Dropcam ve iki Belkin eksik kalmamalı. Kapsamı `scripts/paired_capture.py`
 ile kontrol et. Veri uygunsa manifest özetini ölçüm öncesinde sabitle ve
