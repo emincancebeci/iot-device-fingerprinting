@@ -35,6 +35,8 @@
 
 ## Devam noktası
 
+20 Aralık [proje incelemesi](docs/project-review.md) ilk formu `049e585` ile karşılaştırır. Altı onaylı commit bu sürüme kadar GitHub'a gönderildi ve Actions geçti. Panel aynı kaldı. Puanlanabilir pencere tanımı, ayrı uyarı kaydı, tarih ve güven filtreleri ile iki grafik için öneriler bölüm 19'da. Güncel devir kaydı `docs/PROJECT_STATUS.md` bölüm 13'te.
+
 20 Aralık [göreli zamanlama denemesi](reports/relative-timing-v1.json) tamamlandı. Bilinmeyen F1 iyileşti ancak yoğun Echo ve Belkin doğru kabulleri geriledi. Yeni model seçilmedi. Paneli koru. Bu turdaki model çalışması bitti. Devam noktası bölüm 13'te.
 
 20 Aralık [sınırlı YourThings karşılaştırması](docs/yourthings-transfer.md) tamamlandı. 10 Nisan 2018 puanlandı. Bu günü yeniden seçimde veya bağımsız testte kullanma. VLAN görünümlerini toplama. İki RF %62,47 yanlış ret üretti. Paneli koru. [Tam doğrulama](docs/paired-rf-validation.md) için yeni veri gerekli. Devam noktası bölüm 13'te.

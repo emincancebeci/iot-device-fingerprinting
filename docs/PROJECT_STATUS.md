@@ -2,6 +2,10 @@
 
 **Durum tarihi** 20 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü** `aa2aa66`.
 
+[Proje incelemesi](project-review.md) ilk formdaki 11 gereksinimi uygulama ve
+ölçümlerle karşılaştırır. Klasörler, çalışan mimari, bir dakikalık örnek,
+teslim açıkları ve önerilen kabul kontrolleri aynı rehberde yer alır.
+
 **Son durum** — [Göreli zamanlama denemesinde](../reports/relative-timing-v1.json)
 bilinmeyen F1 yükseldi. Yoğun Echo ve Belkin sonuçları geriledi.
 İyileştirme turu tamamlandı. Panel aynı kaldı. Ayrıntılar bölüm 13'te.
@@ -109,7 +113,7 @@ Hedeflenen kullanıcı akışı:
 | PostgreSQL | Cihaz, analiz, tahmin ve uyarı kayıtları | `analyses` tablosunda iş ve pencere sonuçları saklanıyor. Bağımsız cihaz ve uyarı kayıtları eksik |
 | React/Vite panel | Listeler, filtreler, grafikler | Yerel yükleme, durum, özet ve filtreli pencere listesi ile cihaz geçmişi hazır; grafik yok |
 | Docker Compose | Belgelenmiş tek komutla yerel kurulum | Yerel model ve iki gizli değer hazırken [tek komutla](demo.md) uygulama ve PostgreSQL çalışıyor |
-| Rapor/sunum | Yöntem, deneyler, sınırlılıklar, demo | Teknik notlar var; nihai teslim belgeleri yok |
+| Rapor/sunum | Yöntem, deneyler, sınırlılıklar, demo | [Teknik inceleme](project-review.md) ve [demo](demo.md) hazır. Nihai akademik rapor ve sunum açık |
 | Drift | Cihaz davranışının zamanla sapmasını izleme | İsteğe bağlı; başlanmadı |
 
 Nihai testte bilinen Macro-F1 %85 hedefini geçti. 200 tek pencere model çağrısının tamamı bu makinede 1 saniyenin altında kaldı. Zamansal ayrım ve token korumalı analiz uçları mevcut. Compose model dosyasını ana makineden salt okunur bağlar.
@@ -1075,10 +1079,25 @@ geçti. Yerelde 123 Python testinin 121'i geçti, iki PostgreSQL testi atlandı.
 iki sentetik cihaz, altı pencere, iki puanlama ve SQLite'tan aynı sonucu
 yeniden okumayı doğruladı. Gerçek test kayıtları tekrar puanlanmadı.
 
-**Devam noktası** — Bu turda başka ayar taraması yapma. Mevcut panelle
-demo ve sonuç belgelerini tamamla. Tam doğrulama için başka bir ortamdan
-model eşleşmeleri ve kullanım
-koşulları belgeli, görülmemiş kayıt ara. Özellikle Withings, yoğun Echo,
+### 20 Aralık 2026 — İlk gereksinimlerle karşılaştırma
+
+[İnceleme](project-review.md) `049e585` uygulamasını esas alır. Altı işlevsel
+maddenin ikisi karşılanıyor, üçü kısmen karşılanıyor ve iki grafiği kapsayan
+madde eksik. Kalite hedeflerinde ilk deneyin F1, zaman ayrımı ve model
+gecikmesi kanıtları var. Compose için yerel model ve ortam ayarı gerekiyor.
+Token korumasının kapsamı ve kaynaklara göre paylaşım koşulları belgede
+ayrıldı. Kaynak formun kişisel alanları depoya eklenmedi.
+
+Beş paketli sentetik örneğin 22 değeri okuyucuyla doğrulandı. Yerel model
+özeti ve panel ayarları dondurulmuş kararla eşleşti. Panel, deney kararları,
+eski çıktılar ve kapalı kayıtlar korundu.
+
+**Önerilen devam** — Önce puanlanabilir pencere ve uyarı tanımını netleştir.
+Sonra cihaz özeti, sorgulanabilir uyarı, tarih ve güven aralığı filtreleri
+ile iki grafiği ele al. Bunlar henüz uygulanmadı. Yeni gönderim ayrı onay ister.
+
+Tam doğrulama için başka bir ortamdan model eşleşmeleri ve kullanım
+koşulları belgeli, görülmemiş kayıt gerekiyor. Özellikle Withings, yoğun Echo,
 Dropcam ve iki Belkin eksik kalmamalı. Kapsamı `scripts/paired_capture.py`
 ile kontrol et. Veri uygunsa manifest özetini ölçüm öncesinde sabitle ve
 ayrı veri raporlamasını tamamla. `scripts/verify_paired_rf.py` sadece
