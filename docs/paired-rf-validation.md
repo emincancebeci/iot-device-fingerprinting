@@ -3,7 +3,10 @@
 20 Aralık 2026 · [Sabit ayarlar](../configs/paired-rf-validation-v1.json) ·
 [Önceki geliştirme bulgusu](rejection-transfer.md)
 
-**Durum** — Yeni kayıt puanlanmadı. Soru, 43 günlük RF'nin Belkin olarak
+**Durum** — Tam doğrulama için gerekli kapsam henüz sağlanmadı.
+[10 Nisan 2018 karşılaştırması](yourthings-transfer.md) ayrı ve sınırlı
+bir deneydir. Bu kayıt artık görülmemiş veri olarak kullanılamaz.
+Soru, 43 günlük RF'nin Belkin olarak
 etiketlediği pencerelerde yalnızca ret kararını 13 günlük RF'ye vermenin
 ayrı bir ortamda da işe yarayıp yaramadığı. Önceki seçimde birinci olan
 13 günlük RF kaydı korunuyor. Bu deney panelde model değişikliği yapmaz.

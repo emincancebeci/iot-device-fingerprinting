@@ -2,12 +2,10 @@
 
 **Durum tarihi** 20 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü** `aa2aa66`.
 
-**Son durum** — [YourThings 10 Nisan kapsamı](../reports/yourthings-2018-04-10-coverage.json)
-iki Belkin için yeterli dakika içeriyor. Yoğun Echo ve sınıf kapsamı
-eksik kaldığı için model puanlanmadı. [İki RF için ayrı doğrulama planı](paired-rf-validation.md)
-ve kayıt kabul kontrolü hazır. Yeni uygulama mevcut 222.619 geliştirme
-penceresinin kayıtlı sonuçlarını doğruladı. Uygun yeni etiketli veri
-bekleniyor. Panel aynı kaldı.
+**Son durum** — [Sınırlı YourThings karşılaştırmasında](yourthings-transfer.md)
+iki RF'nin yanlış ret oranı %62,47 oldu. Mevcut panel modelinde de
+%58,07 ile bütçe aşıldı. Panel değişmedi. 10 Nisan 2018 puanlandı.
+[Tam doğrulama](paired-rf-validation.md) için hâlâ ayrı veri gerekiyor.
 GitHub gönderimleri ve devam noktası bölüm 13'te.
 
 [Ocak ve Şubat 2017 değerlendirmesi](iotraffic-2017.md) tamamlandı.
@@ -992,7 +990,7 @@ VLAN etiketli ve etiketsiz görünümler aynı trafiği içerebildiği için
 toplanmaz. Etiketsiz / etiketli olarak hareket sensörü 600 / 599,
 anahtar 545 / 543 ve yoğun Echo 8 / 6 pencere verdi. 20 yoğun pencere
 ve tüm sınıflar sağlanmadı. Cihaz modeli eşdeğerliği kanıtlanmadı.
-Başarı ölçümü yapılmadı. Panel ve kapalı dönemler korundu.
+Bu envanter aşamasında başarı ölçülmedi. Aşağıdaki sınırlı deney ayrıdır.
 
 Eski kopyalar temizlenerek 8.874.440.132 bayt boşaltıldı. 23–25 Eylül
 PCAP'ları korundu. 28 Eylül–11 Ekim için ham PCAP gerekirse yereldeki
@@ -1000,8 +998,33 @@ günlük arşivlerden `prepare_temporal.verify_archive` ile geri açılabilir.
 26–27 Eylül ve kapalı dönemleri de içeren IoTraffic ham kayıtları duruyor.
 451 geliştirme tablosu ile Ocak ve Şubat'a ait 26 tablonun özeti doğrulandı.
 111 Python ve 2 JavaScript testi geçti. İki PostgreSQL testi yerelde atlandı.
+Envanter GitHub'da `cd00858` ile yayımlandı. [Actions](https://github.com/emincancebeci/iot-device-fingerprinting/actions/runs/50627459954) geçti.
 
-**Devam noktası** — Başka bir ortamdan model eşleşmeleri ve kullanım
+### 20 Aralık 2026 — YourThings'te sınırlı cihaz karşılaştırması
+
+[Plan](../configs/yourthings-transfer-v1.json) `7cf08ff` ile ölçümden önce
+sabitlendi. `5b87b1c` ile 288 parçanın özeti ve beş cihazın dakika
+sayımları doğrulandı. `9107a9c` ile VLAN etiketi taşımayan çerçevelerden
+üretilen 4.468 pencerede panel referansı, 13 günlük RF, 43 günlük RF ve iki RF'li
+kural karşılaştırıldı. Donanım eşdeğerliği kanıtlanmadı. Dört bilinen
+tür ve tek TP-Link prizi üzerinden elde edilen [sonuçlar](../reports/yourthings-transfer-v1.json)
+tam doğrulama veya nihai test olarak kullanılamaz.
+
+- İki RF, 43 günlük modele kıyasla 2 ek doğru TP-Link reddi karşılığında
+  193 ek yanlış ret üretti. Geçmiş dört yanlış kabulü düzeltti. Retler
+  değişmedi. Hiçbir yöntem %5 ret sınırını sağlayamadı.
+- SmartThings'te dakikada en az 1.631 paket gözlendi. 43 günlük eğitim
+  maksimumu 495'ti. İki RF tüm 1.438 hub dakikasını reddetti.
+  [Karar ve ölçümler](yourthings-transfer.md) kaydedildi. Panel ve
+  model ayarları değişmedi. 10 Nisan'ı yeniden seçimde veya bağımsız
+  testte kullanma.
+- 118 Python ve 2 JavaScript testi geçti. `pip check` temiz. Ayrı
+  bağlantı tanımlı olmadığından 2 PostgreSQL testi atlandı. Bu aşamanın
+  commit'leri yerel, gönderim için yeni onay gerekiyor.
+
+**Devam noktası** — Öncelikle ayrı geliştirme verisinde SmartThings'in
+yüksek trafik koşulunu ve iki Belkin'in doğru kabul kaybını incele.
+Başka bir ortamdan model eşleşmeleri ve kullanım
 koşulları belgeli, görülmemiş kayıt ara. Özellikle Withings, yoğun Echo,
 Dropcam ve iki Belkin eksik kalmamalı. Kapsamı `scripts/paired_capture.py`
 ile kontrol et. Veri uygunsa manifest özetini ölçüm öncesinde sabitle ve

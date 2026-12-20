@@ -1,3 +1,4 @@
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -5,6 +6,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
 import numpy as np
+from sklearn.metrics import f1_score, precision_recall_fscore_support
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import evaluate_yourthings as study
@@ -54,3 +56,31 @@ class YourThingsEvaluationTest(unittest.TestCase):
             with patch.object(study, "OUTPUT", path), self.assertRaises(FileExistsError):
                 study.run()
             self.assertEqual(path.read_bytes(), b"preserve")
+
+    def test_published_counts_reproduce_metrics_without_private_data(self):
+        report = json.loads(study.OUTPUT.read_bytes())
+        self.assertFalse(report["independent_test"] or report["panel_changed"])
+        self.assertEqual(report["receipt_sha256_lf"], study.RECEIPT_SHA)
+        receipt = study.checked_json(study.data.RECEIPT, study.RECEIPT_SHA)
+        self.assertEqual(receipt["plan_sha256_lf"], study.data.PLAN_SHA)
+        known = list(self.plan["known_proxies"].values())
+        plug, = self.plan["unknown_proxies"].values()
+        switch, motion = self.paired["belkin_history"]["pair"]
+        for arm in self.plan["arms"]:
+            row = report["results"][arm]
+            counts = row["accepted_or_rejected"]
+            self.assertEqual({k: sum(v.values()) for k, v in counts.items()}, report["support"])
+            labels, predictions = zip(*[(k, p) for k in known for p, n in counts[k].items() for _ in range(n)])
+            self.assertEqual(len(labels), 4021)
+            self.assertEqual(sum(counts[plug].values()), 447)
+            f1 = f1_score(labels, predictions, average="macro", labels=known, zero_division=0)
+            self.assertAlmostEqual(f1, row["after"]["observed_macro_f1"])
+            swaps = counts[switch].get(motion, 0) + counts[motion].get(switch, 0)
+            self.assertEqual(swaps, row["after"]["pair_swaps"])
+            self.assertEqual(predictions.count(REJECT) / len(labels), row["false_reject_rate"])
+            truth = [False] * len(labels) + [True] * 447
+            rejected = [p == REJECT for p in predictions]
+            rejected.extend(p == REJECT for p, n in counts[plug].items() for _ in range(n))
+            metrics = precision_recall_fscore_support(truth, rejected, average="binary", zero_division=0)
+            for key, value in zip(("precision", "recall", "f1"), metrics[:3], strict=True):
+                self.assertAlmostEqual(row["unknown"][key], value)

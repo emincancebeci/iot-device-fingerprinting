@@ -1,0 +1,482 @@
+{
+  "experiment": "yourthings-transfer-v1",
+  "revision": "9107a9c996108bac947342a4910610d123795f49",
+  "plan_sha256_lf": "4979a089df5996308feb971e99a9a0cd1f9ea1b2553b09154c91387dbccb10fd",
+  "receipt_sha256_lf": "90497ae93da4e615a8437d3526e55b98492a949771920e638aadd8385f348dcb",
+  "independent_test": false,
+  "panel_changed": false,
+  "support": {
+    "Amazon Echo": 1438,
+    "Belkin wemo motion sensor": 600,
+    "Belkin Wemo switch": 545,
+    "Smart Things": 1438,
+    "TP-Link Smart plug": 447
+  },
+  "results": {
+    "panel": {
+      "known_rows": 4021,
+      "false_reject_rate": 0.5807013180800796,
+      "class_rates": {
+        "Amazon Echo": 0.050764951321279554,
+        "Belkin wemo motion sensor": 0.8933333333333333,
+        "Belkin Wemo switch": 0.9100917431192661,
+        "Smart Things": 0.8553546592489569
+      },
+      "observed_budget_passed": false,
+      "before": {
+        "fixed_macro_f1": 0.24304531733821,
+        "observed_macro_f1": 0.48609063467642,
+        "per_class_f1": {
+          "Amazon Echo": 0.9894736842105263,
+          "Smart Things": 0.0,
+          "Belkin Wemo switch": 0.5552825552825553,
+          "Belkin wemo motion sensor": 0.39960629921259844
+        },
+        "switch_as_motion": 190,
+        "motion_as_switch": 337,
+        "pair_swaps": 527
+      },
+      "after": {
+        "fixed_macro_f1": 0.1346072921907498,
+        "observed_macro_f1": 0.2692145843814996,
+        "per_class_f1": {
+          "Amazon Echo": 0.9735902926481085,
+          "Smart Things": 0.0,
+          "Belkin Wemo switch": 0.03914590747330961,
+          "Belkin wemo motion sensor": 0.06412213740458016
+        },
+        "switch_as_motion": 33,
+        "motion_as_switch": 6,
+        "pair_swaps": 39
+      },
+      "unknown": {
+        "rows": 447,
+        "tp": 447,
+        "fp": 2335,
+        "fn": 0,
+        "precision": 0.16067577282530554,
+        "recall": 1.0,
+        "f1": 0.27686590275627126,
+        "macro_recall": 1.0,
+        "recall_by_class": {
+          "TP-Link Smart plug": 1.0
+        }
+      },
+      "dense_echo": {
+        "support": 8,
+        "correct": 0,
+        "rejected": 8,
+        "wrong": 0
+      },
+      "accepted_or_rejected": {
+        "Amazon Echo": {
+          "Amazon Echo": 1364,
+          "__unknown__": 73,
+          "Belkin wemo motion sensor": 1
+        },
+        "Belkin wemo motion sensor": {
+          "__unknown__": 536,
+          "Belkin Wemo switch": 6,
+          "Netatmo Welcome": 37,
+          "Belkin wemo motion sensor": 21
+        },
+        "Belkin Wemo switch": {
+          "__unknown__": 496,
+          "Belkin wemo motion sensor": 33,
+          "Belkin Wemo switch": 11,
+          "Netatmo Welcome": 5
+        },
+        "Smart Things": {
+          "Dropcam": 208,
+          "__unknown__": 1230
+        },
+        "TP-Link Smart plug": {
+          "__unknown__": 447
+        }
+      }
+    },
+    "rf13": {
+      "known_rows": 4021,
+      "false_reject_rate": 0.6291967172345188,
+      "class_rates": {
+        "Amazon Echo": 0.03824756606397774,
+        "Belkin wemo motion sensor": 0.8966666666666666,
+        "Belkin Wemo switch": 0.9155963302752294,
+        "Smart Things": 1.0
+      },
+      "observed_budget_passed": false,
+      "before": {
+        "fixed_macro_f1": 0.19541874831686712,
+        "observed_macro_f1": 0.39083749663373424,
+        "per_class_f1": {
+          "Amazon Echo": 0.9843260188087775,
+          "Smart Things": 0.0,
+          "Belkin Wemo switch": 0.37049316203895566,
+          "Belkin wemo motion sensor": 0.20853080568720378
+        },
+        "switch_as_motion": 72,
+        "motion_as_switch": 433,
+        "pair_swaps": 505
+      },
+      "after": {
+        "fixed_macro_f1": 0.1386117501612285,
+        "observed_macro_f1": 0.277223500322457,
+        "per_class_f1": {
+          "Amazon Echo": 0.9790705924086556,
+          "Smart Things": 0.0,
+          "Belkin Wemo switch": 0.12322274881516587,
+          "Belkin wemo motion sensor": 0.006600660066006601
+        },
+        "switch_as_motion": 1,
+        "motion_as_switch": 49,
+        "pair_swaps": 50
+      },
+      "unknown": {
+        "rows": 447,
+        "tp": 445,
+        "fp": 2530,
+        "fn": 2,
+        "precision": 0.1495798319327731,
+        "recall": 0.9955257270693513,
+        "f1": 0.26008182349503217,
+        "macro_recall": 0.9955257270693513,
+        "recall_by_class": {
+          "TP-Link Smart plug": 0.9955257270693513
+        }
+      },
+      "dense_echo": {
+        "support": 8,
+        "correct": 0,
+        "rejected": 5,
+        "wrong": 3
+      },
+      "accepted_or_rejected": {
+        "Amazon Echo": {
+          "Amazon Echo": 1380,
+          "Belkin wemo motion sensor": 3,
+          "__unknown__": 55
+        },
+        "Belkin wemo motion sensor": {
+          "__unknown__": 538,
+          "Belkin wemo motion sensor": 2,
+          "Belkin Wemo switch": 49,
+          "Netatmo Welcome": 11
+        },
+        "Belkin Wemo switch": {
+          "__unknown__": 499,
+          "Belkin Wemo switch": 39,
+          "Belkin wemo motion sensor": 1,
+          "Amazon Echo": 1,
+          "Netatmo Welcome": 5
+        },
+        "Smart Things": {
+          "__unknown__": 1438
+        },
+        "TP-Link Smart plug": {
+          "__unknown__": 445,
+          "Smart Things": 1,
+          "Belkin Wemo switch": 1
+        }
+      }
+    },
+    "rf43": {
+      "known_rows": 4021,
+      "false_reject_rate": 0.5767222084058692,
+      "class_rates": {
+        "Amazon Echo": 0.034075104311543813,
+        "Belkin wemo motion sensor": 0.7666666666666667,
+        "Belkin Wemo switch": 0.691743119266055,
+        "Smart Things": 0.9965229485396384
+      },
+      "observed_budget_passed": false,
+      "before": {
+        "fixed_macro_f1": 0.20153906638690866,
+        "observed_macro_f1": 0.4030781327738173,
+        "per_class_f1": {
+          "Amazon Echo": 0.9649778986739205,
+          "Smart Things": 0.0,
+          "Belkin Wemo switch": 0.43373493975903615,
+          "Belkin wemo motion sensor": 0.2135996926623127
+        },
+        "switch_as_motion": 275,
+        "motion_as_switch": 232,
+        "pair_swaps": 507
+      },
+      "after": {
+        "fixed_macro_f1": 0.16305698890334713,
+        "observed_macro_f1": 0.32611397780669427,
+        "per_class_f1": {
+          "Amazon Echo": 0.9781227946365562,
+          "Smart Things": 0.0,
+          "Belkin Wemo switch": 0.19913419913419914,
+          "Belkin wemo motion sensor": 0.12719891745602166
+        },
+        "switch_as_motion": 84,
+        "motion_as_switch": 79,
+        "pair_swaps": 163
+      },
+      "unknown": {
+        "rows": 447,
+        "tp": 443,
+        "fp": 2319,
+        "fn": 4,
+        "precision": 0.16039102099927588,
+        "recall": 0.9910514541387024,
+        "f1": 0.27609847304456214,
+        "macro_recall": 0.9910514541387024,
+        "recall_by_class": {
+          "TP-Link Smart plug": 0.9910514541387024
+        }
+      },
+      "dense_echo": {
+        "support": 8,
+        "correct": 0,
+        "rejected": 5,
+        "wrong": 3
+      },
+      "accepted_or_rejected": {
+        "Amazon Echo": {
+          "Amazon Echo": 1386,
+          "Belkin wemo motion sensor": 3,
+          "__unknown__": 49
+        },
+        "Belkin wemo motion sensor": {
+          "__unknown__": 460,
+          "Belkin wemo motion sensor": 47,
+          "Belkin Wemo switch": 79,
+          "Netatmo Welcome": 10,
+          "Amazon Echo": 4
+        },
+        "Belkin Wemo switch": {
+          "Belkin Wemo switch": 69,
+          "__unknown__": 377,
+          "Amazon Echo": 6,
+          "Belkin wemo motion sensor": 84,
+          "Netatmo Welcome": 9
+        },
+        "Smart Things": {
+          "__unknown__": 1433,
+          "Belkin wemo motion sensor": 5
+        },
+        "TP-Link Smart plug": {
+          "__unknown__": 443,
+          "Belkin Wemo switch": 3,
+          "Smart Things": 1
+        }
+      }
+    },
+    "paired": {
+      "known_rows": 4021,
+      "false_reject_rate": 0.6247202188510321,
+      "class_rates": {
+        "Amazon Echo": 0.034075104311543813,
+        "Belkin wemo motion sensor": 0.8916666666666667,
+        "Belkin Wemo switch": 0.8990825688073395,
+        "Smart Things": 1.0
+      },
+      "observed_budget_passed": false,
+      "before": {
+        "fixed_macro_f1": 0.20153906638690866,
+        "observed_macro_f1": 0.4030781327738173,
+        "per_class_f1": {
+          "Amazon Echo": 0.9649778986739205,
+          "Smart Things": 0.0,
+          "Belkin Wemo switch": 0.43373493975903615,
+          "Belkin wemo motion sensor": 0.2135996926623127
+        },
+        "switch_as_motion": 275,
+        "motion_as_switch": 232,
+        "pair_swaps": 507
+      },
+      "after": {
+        "fixed_macro_f1": 0.13923609804366985,
+        "observed_macro_f1": 0.2784721960873397,
+        "per_class_f1": {
+          "Amazon Echo": 0.9781227946365562,
+          "Smart Things": 0.0,
+          "Belkin Wemo switch": 0.10355987055016182,
+          "Belkin wemo motion sensor": 0.0322061191626409
+        },
+        "switch_as_motion": 8,
+        "motion_as_switch": 41,
+        "pair_swaps": 49
+      },
+      "unknown": {
+        "rows": 447,
+        "tp": 445,
+        "fp": 2512,
+        "fn": 2,
+        "precision": 0.15049036185322962,
+        "recall": 0.9955257270693513,
+        "f1": 0.26145710928319627,
+        "macro_recall": 0.9955257270693513,
+        "recall_by_class": {
+          "TP-Link Smart plug": 0.9955257270693513
+        }
+      },
+      "dense_echo": {
+        "support": 8,
+        "correct": 0,
+        "rejected": 5,
+        "wrong": 3
+      },
+      "accepted_or_rejected": {
+        "Amazon Echo": {
+          "Amazon Echo": 1386,
+          "Belkin wemo motion sensor": 3,
+          "__unknown__": 49
+        },
+        "Belkin wemo motion sensor": {
+          "__unknown__": 535,
+          "Belkin wemo motion sensor": 10,
+          "Belkin Wemo switch": 41,
+          "Netatmo Welcome": 10,
+          "Amazon Echo": 4
+        },
+        "Belkin Wemo switch": {
+          "__unknown__": 490,
+          "Belkin Wemo switch": 32,
+          "Amazon Echo": 6,
+          "Belkin wemo motion sensor": 8,
+          "Netatmo Welcome": 9
+        },
+        "Smart Things": {
+          "__unknown__": 1438
+        },
+        "TP-Link Smart plug": {
+          "__unknown__": 445,
+          "Smart Things": 1,
+          "Belkin Wemo switch": 1
+        }
+      }
+    },
+    "paired_history": {
+      "known_rows": 4021,
+      "false_reject_rate": 0.6247202188510321,
+      "class_rates": {
+        "Amazon Echo": 0.034075104311543813,
+        "Belkin wemo motion sensor": 0.8916666666666667,
+        "Belkin Wemo switch": 0.8990825688073395,
+        "Smart Things": 1.0
+      },
+      "observed_budget_passed": false,
+      "before": {
+        "fixed_macro_f1": 0.20153906638690866,
+        "observed_macro_f1": 0.4030781327738173,
+        "per_class_f1": {
+          "Amazon Echo": 0.9649778986739205,
+          "Smart Things": 0.0,
+          "Belkin Wemo switch": 0.43373493975903615,
+          "Belkin wemo motion sensor": 0.2135996926623127
+        },
+        "switch_as_motion": 275,
+        "motion_as_switch": 232,
+        "pair_swaps": 507
+      },
+      "after": {
+        "fixed_macro_f1": 0.14014759418103553,
+        "observed_macro_f1": 0.28029518836207107,
+        "per_class_f1": {
+          "Amazon Echo": 0.9788434414668548,
+          "Smart Things": 0.0,
+          "Belkin Wemo switch": 0.10679611650485436,
+          "Belkin wemo motion sensor": 0.035541195476575124
+        },
+        "switch_as_motion": 7,
+        "motion_as_switch": 40,
+        "pair_swaps": 47
+      },
+      "unknown": {
+        "rows": 447,
+        "tp": 445,
+        "fp": 2512,
+        "fn": 2,
+        "precision": 0.15049036185322962,
+        "recall": 0.9955257270693513,
+        "f1": 0.26145710928319627,
+        "macro_recall": 0.9955257270693513,
+        "recall_by_class": {
+          "TP-Link Smart plug": 0.9955257270693513
+        }
+      },
+      "dense_echo": {
+        "support": 8,
+        "correct": 2,
+        "rejected": 5,
+        "wrong": 1
+      },
+      "accepted_or_rejected": {
+        "Amazon Echo": {
+          "Amazon Echo": 1388,
+          "__unknown__": 49,
+          "Belkin wemo motion sensor": 1
+        },
+        "Belkin wemo motion sensor": {
+          "__unknown__": 535,
+          "Belkin wemo motion sensor": 11,
+          "Belkin Wemo switch": 40,
+          "Netatmo Welcome": 10,
+          "Amazon Echo": 4
+        },
+        "Belkin Wemo switch": {
+          "__unknown__": 490,
+          "Belkin Wemo switch": 33,
+          "Amazon Echo": 6,
+          "Belkin wemo motion sensor": 7,
+          "Netatmo Welcome": 9
+        },
+        "Smart Things": {
+          "__unknown__": 1438
+        },
+        "TP-Link Smart plug": {
+          "__unknown__": 445,
+          "Smart Things": 1,
+          "Belkin Wemo switch": 1
+        }
+      }
+    }
+  },
+  "secondary_windows": 2899,
+  "history": {
+    "corrected": 4,
+    "lost_correct": 0
+  },
+  "model_latency": {
+    "panel": {
+      "operation": "predict_proba",
+      "batch_size": 1,
+      "warmup": 10,
+      "samples": 200,
+      "seed": 42,
+      "median_ms": 16.20235,
+      "p95_ms": 20.64781,
+      "max_ms": 27.5216
+    },
+    "rf13": {
+      "operation": "predict_proba",
+      "batch_size": 1,
+      "warmup": 10,
+      "samples": 200,
+      "seed": 42,
+      "median_ms": 16.78425,
+      "p95_ms": 21.71090999999999,
+      "max_ms": 36.2622
+    },
+    "rf43": {
+      "operation": "predict_proba",
+      "batch_size": 1,
+      "warmup": 10,
+      "samples": 200,
+      "seed": 42,
+      "median_ms": 16.271,
+      "p95_ms": 19.741909999999997,
+      "max_ms": 33.8988
+    },
+    "paired": {
+      "samples": 200,
+      "secondary_calls": 135,
+      "median_ms": 27.6872,
+      "p95_ms": 41.79094
+    }
+  }
+}

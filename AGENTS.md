@@ -28,14 +28,14 @@
 - Python ortamı `.venv/Scripts/python.exe`; paketler `requirements.txt` içinde sabit.
 - Temel test: `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
 - Bağımlılık kontrolü: `.\.venv\Scripts\python.exe -m pip check`
-- 20 Aralık kontrolünde 111 Python testi ve 2 JavaScript testi geçti. Ayrı `IOT_TEST_POSTGRES_DSN` olmadığından 2 PostgreSQL testi atlandı. Ham veri, üretilmiş özellikler ve modeller Git dışında. Yeni klonda yerel olduklarını varsayma.
+- 20 Aralık kontrolünde 118 Python testi ve 2 JavaScript testi geçti. Ayrı `IOT_TEST_POSTGRES_DSN` olmadığından 2 PostgreSQL testi atlandı. Ham veri, üretilmiş özellikler ve modeller Git dışında. Yeni klonda yerel olduklarını varsayma.
 - Sayısal özelliklerin kaynağı ve kuralları `docs/PROJECT_STATUS.md` içinde. Kaynak/hedefi aynı paket, toplamda bir; yön sütunlarının ikisinde sayılır.
 - Joblib/UBJ sınıf kodları ile cihaz adlarının eşlemesini koru. Yapılandırmadaki sınıf sırasını doğrudan olasılık sütunu sırası sanma.
 - Git sahiplik farkı varsa projeye özgü `git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje ...` kullanıldı; global ayarı kendiliğinden değiştirme.
 
 ## Devam noktası
 
-20 Aralık [iki RF için ayrı doğrulama planı](docs/paired-rf-validation.md) GitHub'da. Actions `37b9fac` için geçti. [YourThings kapsamı](reports/yourthings-2018-04-10-coverage.json) yetersiz. İki VLAN görünümünü toplama. Yeni veri puanlanmadı. Temizlik ve devam noktası bölüm 13'te.
+20 Aralık [sınırlı YourThings karşılaştırması](docs/yourthings-transfer.md) tamamlandı. 10 Nisan 2018 puanlandı. Bu günü yeniden seçimde veya bağımsız testte kullanma. VLAN görünümlerini toplama. İki RF %62,47 yanlış ret üretti. Paneli koru. [Tam doğrulama](docs/paired-rf-validation.md) için yeni veri gerekli. Devam noktası bölüm 13'te.
 
 20 Aralık [kalibrasyon ve eşik kontrolü](docs/rejection-transfer.md) tamamlandı. Seçilen 13 günlük RF sonraki geliştirme döneminde Dropcam sınırını aştı. İki RF'li kural karşılaştırma olarak kaldı. Sonraki dönemden yeniden seçim yapma. Paneli ve kapalı dönemleri koru. Devam noktası bölüm 13'te.
 
