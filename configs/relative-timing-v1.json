@@ -1,0 +1,34 @@
+{
+  "experiment": "relative-timing-v1",
+  "feature_schema": "window-view-v9-relative-timing",
+  "features": [
+    "mean_packet_bytes", "min_packet_bytes", "max_packet_bytes", "std_packet_bytes",
+    "sent_packet_direction_share", "sent_byte_direction_share",
+    "mean_sent_packet_bytes", "mean_received_packet_bytes",
+    "min_iat_over_mean", "max_iat_over_mean", "std_iat_over_mean",
+    "ipv4_tcp_fraction", "ipv4_udp_fraction", "ipv4_icmp_fraction",
+    "ipv4_other_fraction", "arp_fraction", "ipv6_fraction", "other_l2_fraction"
+  ],
+  "zero_denominator": 0,
+  "base_plan_sha256_lf": "77b3fbd0388b570d8ff3b63593866e744991333fdb32e9cbdb19d2bb45c4e6b0",
+  "control_report_sha256_lf": "935be4dbf2229efa7beb2b0624f8fde6bfc065d88c6545a20f5868b3c60b8d89",
+  "control": "rf/43d",
+  "same_windows_as": "extended-development-v1",
+  "model": "random_forest",
+  "fits": 1,
+  "threshold": 0.5,
+  "calibration": "temperature_known_nll",
+  "history": false,
+  "busy_hub": "Smart Things",
+  "busy_hub_packets_strictly_above_training_quantile": 0.95,
+  "dense_echo_packets_gt": 217,
+  "false_reject_limit_global_and_observed_class": 0.05,
+  "development_gain_requires": [
+    "more_correct_belkin_accepts", "no_increase_in_belkin_swaps",
+    "no_loss_of_correct_busy_hub_or_dense_echo_accepts",
+    "no_loss_of_observed_macro_f1_before_or_after_rejection",
+    "no_loss_of_unknown_f1", "false_reject_budget_met"
+  ],
+  "independent_test": false,
+  "select_for_panel": false
+}

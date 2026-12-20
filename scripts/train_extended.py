@@ -35,11 +35,11 @@ def calibrate(bundle, calibration):
     return dict(bundle, temperature=fit_temperature(raw, y, columns), probability_column_labels=columns), raw
 
 
-def train(folder, family, plan, source, training, calibration, versions):
+def train(folder, family, plan, source, training, calibration, versions, *, experiment=NAME):
     x, y = training
     if set(y) != set(source["known_classes"]):
         raise ValueError("Expected all eight known classes and no unknown rows")
-    name = f"{family}-{NAME}"
+    name = f"{family}-{experiment}"
     captures = {"train": baseline_plan()["train"], **{k: v for k, v in plan.items() if k.endswith("_utc")}}
     config = dict(source, experiment=name, captures=captures)
     model, target, weights, encoder = make_estimator(config, y)
