@@ -1,0 +1,3319 @@
+{
+  "revision": "13a8dfeac76750beb2a0b8265283771a01e135aa",
+  "plan_sha256_lf": "aba64f2150c335fcd5cc9ba6fb7d3925085a2210268503c9353c38de16859bb0",
+  "phase": "selection",
+  "independent_test": false,
+  "period_utc": [
+    "2016-11-18",
+    "2016-11-23"
+  ],
+  "decision": {
+    "winner": "rf/13d_original",
+    "thresholds": {
+      "rf/13d_original": 0.5,
+      "rf/13d_recalibrated": 0.51,
+      "rf/13d_raw": 0.51,
+      "rf/43d": 0.51,
+      "rf/43d_raw": 0.5,
+      "rf/43d_pair": 0.51,
+      "rf/43d_pair_13d_gate": 0.5,
+      "xgb/13d_original": 0.5,
+      "xgb/13d_recalibrated": 0.5,
+      "xgb/13d_raw": 0.5,
+      "xgb/43d": 0.5,
+      "xgb/43d_raw": 0.51,
+      "xgb/43d_pair": 0.5,
+      "xgb/43d_pair_13d_gate": 0.5
+    }
+  },
+  "support": {
+    "Amazon Echo": 7189,
+    "Belkin wemo motion sensor": 7101,
+    "Belkin Wemo switch": 7051,
+    "Dropcam": 7190,
+    "Netatmo Welcome": 7121,
+    "Samsung SmartCam": 7190,
+    "Smart Things": 7190,
+    "HP Printer": 5230,
+    "TP-Link Smart plug": 1771
+  },
+  "missing_known": [
+    "Withings Smart Baby Monitor"
+  ],
+  "results": {
+    "rf/13d_original": {
+      "temperature": 1.132657213432419,
+      "columns": [
+        "Amazon Echo",
+        "Belkin Wemo switch",
+        "Belkin wemo motion sensor",
+        "Dropcam",
+        "Netatmo Welcome",
+        "Samsung SmartCam",
+        "Smart Things",
+        "Withings Smart Baby Monitor"
+      ],
+      "known_calibration": {
+        "rows": 50032,
+        "nll": 0.1414794715274267,
+        "multiclass_brier": 0.0941734491643711,
+        "confidence_ece_10": 0.020808451981407614,
+        "accuracy": 0.9149344419571475
+      },
+      "before_rejection": {
+        "fixed_macro_f1": 0.7998899115492961,
+        "observed_macro_f1": 0.9141598989134813,
+        "per_class_f1": {
+          "Amazon Echo": 0.9869130100076983,
+          "Belkin Wemo switch": 0.7103054242787614,
+          "Belkin wemo motion sensor": 0.7077619114944154,
+          "Dropcam": 0.9998609372827145,
+          "Netatmo Welcome": 0.9967079918750438,
+          "Samsung SmartCam": 0.9995829278465175,
+          "Smart Things": 0.9979870896092178
+        },
+        "switch_as_motion": 1943,
+        "motion_as_switch": 2091,
+        "pair_swaps": 4034
+      },
+      "fixed": {
+        "threshold": 0.5,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.7997841479500857,
+            "observed_macro_f1": 0.9140390262286693,
+            "pair_swaps": 3985
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.8689605841867977,
+            "observed_macro_f1": 0.9930978104991973,
+            "pair_swaps": 93
+          },
+          "both": {
+            "fixed_macro_f1": 0.8694554765596402,
+            "observed_macro_f1": 0.9936634017824458,
+            "pair_swaps": 93
+          }
+        },
+        "false_reject_rate": 0.007814998401023345,
+        "class_rates": {
+          "Amazon Echo": 0.023229934622339684,
+          "Belkin wemo motion sensor": 0.007463737501760315,
+          "Belkin Wemo switch": 0.022266345199262516,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0015447268642044658,
+          "Samsung SmartCam": 0.00013908205841446454,
+          "Smart Things": 0.0002781641168289291
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 6849,
+          "fp": 391,
+          "fn": 152,
+          "precision": 0.9459944751381215,
+          "recall": 0.9782888158834452,
+          "f1": 0.9618706551506214,
+          "macro_recall": 0.9666093196852197,
+          "recall_by_class": {
+            "HP Printer": 0.9902485659655832,
+            "TP-Link Smart plug": 0.9429700734048561
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 1,
+            "rejected": 32,
+            "wrong": 29
+          },
+          "after": {
+            "support": 62,
+            "correct": 29,
+            "rejected": 32,
+            "wrong": 1
+          }
+        },
+        "echo_rule": {
+          "corrected": 28,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "__unknown__": 167,
+            "Amazon Echo": 6974,
+            "Netatmo Welcome": 9,
+            "Belkin wemo motion sensor": 39
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin wemo motion sensor": 4973,
+            "Belkin Wemo switch": 2073,
+            "__unknown__": 53,
+            "Samsung SmartCam": 1,
+            "Dropcam": 1
+          },
+          "Belkin Wemo switch": {
+            "Belkin wemo motion sensor": 1912,
+            "Belkin Wemo switch": 4980,
+            "__unknown__": 157,
+            "Samsung SmartCam": 1,
+            "Amazon Echo": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7110,
+            "__unknown__": 11
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7189,
+            "__unknown__": 1
+          },
+          "Smart Things": {
+            "Smart Things": 7188,
+            "__unknown__": 2
+          },
+          "HP Printer": {
+            "__unknown__": 5179,
+            "Belkin wemo motion sensor": 47,
+            "Belkin Wemo switch": 3,
+            "Samsung SmartCam": 1
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 2,
+            "__unknown__": 1670,
+            "Belkin Wemo switch": 91,
+            "Belkin wemo motion sensor": 6,
+            "Netatmo Welcome": 2
+          }
+        }
+      },
+      "tuned": {
+        "threshold": 0.5,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.7997841479500857,
+            "observed_macro_f1": 0.9140390262286693,
+            "pair_swaps": 3985
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.8689605841867977,
+            "observed_macro_f1": 0.9930978104991973,
+            "pair_swaps": 93
+          },
+          "both": {
+            "fixed_macro_f1": 0.8694554765596402,
+            "observed_macro_f1": 0.9936634017824458,
+            "pair_swaps": 93
+          }
+        },
+        "false_reject_rate": 0.007814998401023345,
+        "class_rates": {
+          "Amazon Echo": 0.023229934622339684,
+          "Belkin wemo motion sensor": 0.007463737501760315,
+          "Belkin Wemo switch": 0.022266345199262516,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0015447268642044658,
+          "Samsung SmartCam": 0.00013908205841446454,
+          "Smart Things": 0.0002781641168289291
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 6849,
+          "fp": 391,
+          "fn": 152,
+          "precision": 0.9459944751381215,
+          "recall": 0.9782888158834452,
+          "f1": 0.9618706551506214,
+          "macro_recall": 0.9666093196852197,
+          "recall_by_class": {
+            "HP Printer": 0.9902485659655832,
+            "TP-Link Smart plug": 0.9429700734048561
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 1,
+            "rejected": 32,
+            "wrong": 29
+          },
+          "after": {
+            "support": 62,
+            "correct": 29,
+            "rejected": 32,
+            "wrong": 1
+          }
+        },
+        "echo_rule": {
+          "corrected": 28,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "__unknown__": 167,
+            "Amazon Echo": 6974,
+            "Netatmo Welcome": 9,
+            "Belkin wemo motion sensor": 39
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin wemo motion sensor": 4973,
+            "Belkin Wemo switch": 2073,
+            "__unknown__": 53,
+            "Samsung SmartCam": 1,
+            "Dropcam": 1
+          },
+          "Belkin Wemo switch": {
+            "Belkin wemo motion sensor": 1912,
+            "Belkin Wemo switch": 4980,
+            "__unknown__": 157,
+            "Samsung SmartCam": 1,
+            "Amazon Echo": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7110,
+            "__unknown__": 11
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7189,
+            "__unknown__": 1
+          },
+          "Smart Things": {
+            "Smart Things": 7188,
+            "__unknown__": 2
+          },
+          "HP Printer": {
+            "__unknown__": 5179,
+            "Belkin wemo motion sensor": 47,
+            "Belkin Wemo switch": 3,
+            "Samsung SmartCam": 1
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 2,
+            "__unknown__": 1670,
+            "Belkin Wemo switch": 91,
+            "Belkin wemo motion sensor": 6,
+            "Netatmo Welcome": 2
+          }
+        }
+      }
+    },
+    "rf/13d_recalibrated": {
+      "temperature": 0.6748246144884789,
+      "columns": [
+        "Amazon Echo",
+        "Belkin Wemo switch",
+        "Belkin wemo motion sensor",
+        "Dropcam",
+        "Netatmo Welcome",
+        "Samsung SmartCam",
+        "Smart Things",
+        "Withings Smart Baby Monitor"
+      ],
+      "known_calibration": {
+        "rows": 50032,
+        "nll": 0.1421471436894839,
+        "multiclass_brier": 0.09978369735890008,
+        "confidence_ece_10": 0.026288394276234722,
+        "accuracy": 0.9149344419571475
+      },
+      "before_rejection": {
+        "fixed_macro_f1": 0.7998899115492961,
+        "observed_macro_f1": 0.9141598989134813,
+        "per_class_f1": {
+          "Amazon Echo": 0.9869130100076983,
+          "Belkin Wemo switch": 0.7103054242787614,
+          "Belkin wemo motion sensor": 0.7077619114944154,
+          "Dropcam": 0.9998609372827145,
+          "Netatmo Welcome": 0.9967079918750438,
+          "Samsung SmartCam": 0.9995829278465175,
+          "Smart Things": 0.9979870896092178
+        },
+        "switch_as_motion": 1943,
+        "motion_as_switch": 2091,
+        "pair_swaps": 4034
+      },
+      "fixed": {
+        "threshold": 0.5,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.8002163005519253,
+            "observed_macro_f1": 0.914532914916486,
+            "pair_swaps": 4011
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.8676576722032294,
+            "observed_macro_f1": 0.9916087682322622,
+            "pair_swaps": 200
+          },
+          "both": {
+            "fixed_macro_f1": 0.8684095092312323,
+            "observed_macro_f1": 0.9924680105499798,
+            "pair_swaps": 200
+          }
+        },
+        "false_reject_rate": 0.0036976335145506877,
+        "class_rates": {
+          "Amazon Echo": 0.006955070246209487,
+          "Belkin wemo motion sensor": 0.001408252358822701,
+          "Belkin Wemo switch": 0.01687703871791235,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0008425782895660722,
+          "Samsung SmartCam": 0.0,
+          "Smart Things": 0.0
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 3894,
+          "fp": 185,
+          "fn": 3107,
+          "precision": 0.9546457465064967,
+          "recall": 0.5562062562491072,
+          "f1": 0.7028880866425993,
+          "macro_recall": 0.6557224801966676,
+          "recall_by_class": {
+            "HP Printer": 0.454302103250478,
+            "TP-Link Smart plug": 0.8571428571428571
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 7,
+            "rejected": 10,
+            "wrong": 45
+          },
+          "after": {
+            "support": 62,
+            "correct": 50,
+            "rejected": 10,
+            "wrong": 2
+          }
+        },
+        "echo_rule": {
+          "corrected": 43,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "Amazon Echo": 7023,
+            "Netatmo Welcome": 31,
+            "__unknown__": 50,
+            "Belkin wemo motion sensor": 83,
+            "Smart Things": 1,
+            "Samsung SmartCam": 1
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin wemo motion sensor": 5000,
+            "Belkin Wemo switch": 2089,
+            "__unknown__": 10,
+            "Samsung SmartCam": 1,
+            "Dropcam": 1
+          },
+          "Belkin Wemo switch": {
+            "Belkin wemo motion sensor": 1922,
+            "Belkin Wemo switch": 5006,
+            "__unknown__": 119,
+            "Amazon Echo": 3,
+            "Samsung SmartCam": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7115,
+            "__unknown__": 6
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7190
+          },
+          "Smart Things": {
+            "Smart Things": 7189,
+            "Belkin wemo motion sensor": 1
+          },
+          "HP Printer": {
+            "Belkin Wemo switch": 541,
+            "Belkin wemo motion sensor": 2304,
+            "__unknown__": 2376,
+            "Samsung SmartCam": 8,
+            "Amazon Echo": 1
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 2,
+            "__unknown__": 1518,
+            "Belkin Wemo switch": 216,
+            "Netatmo Welcome": 9,
+            "Belkin wemo motion sensor": 25,
+            "Amazon Echo": 1
+          }
+        }
+      },
+      "tuned": {
+        "threshold": 0.51,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.7995673057674063,
+            "observed_macro_f1": 0.9137912065913215,
+            "pair_swaps": 3878
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.8645410599764617,
+            "observed_macro_f1": 0.9880469256873848,
+            "pair_swaps": 241
+          },
+          "both": {
+            "fixed_macro_f1": 0.865274643544495,
+            "observed_macro_f1": 0.9888853069079944,
+            "pair_swaps": 241
+          }
+        },
+        "false_reject_rate": 0.009114166933162776,
+        "class_rates": {
+          "Amazon Echo": 0.007928780080678814,
+          "Belkin wemo motion sensor": 0.019997183495282355,
+          "Belkin Wemo switch": 0.03559778754786555,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0008425782895660722,
+          "Samsung SmartCam": 0.0,
+          "Smart Things": 0.0
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 4190,
+          "fp": 456,
+          "fn": 2811,
+          "precision": 0.9018510546706845,
+          "recall": 0.5984859305813455,
+          "f1": 0.7194985833261784,
+          "macro_recall": 0.6939171353212421,
+          "recall_by_class": {
+            "HP Printer": 0.5007648183556406,
+            "TP-Link Smart plug": 0.8870694522868436
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 7,
+            "rejected": 11,
+            "wrong": 44
+          },
+          "after": {
+            "support": 62,
+            "correct": 49,
+            "rejected": 11,
+            "wrong": 2
+          }
+        },
+        "echo_rule": {
+          "corrected": 42,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "Amazon Echo": 7021,
+            "Netatmo Welcome": 28,
+            "__unknown__": 57,
+            "Belkin wemo motion sensor": 81,
+            "Smart Things": 1,
+            "Samsung SmartCam": 1
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin wemo motion sensor": 4941,
+            "Belkin Wemo switch": 2016,
+            "__unknown__": 142,
+            "Samsung SmartCam": 1,
+            "Dropcam": 1
+          },
+          "Belkin Wemo switch": {
+            "Belkin wemo motion sensor": 1862,
+            "Belkin Wemo switch": 4934,
+            "__unknown__": 251,
+            "Amazon Echo": 3,
+            "Samsung SmartCam": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7115,
+            "__unknown__": 6
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7190
+          },
+          "Smart Things": {
+            "Smart Things": 7189,
+            "Belkin wemo motion sensor": 1
+          },
+          "HP Printer": {
+            "Belkin Wemo switch": 443,
+            "__unknown__": 2619,
+            "Belkin wemo motion sensor": 2159,
+            "Samsung SmartCam": 8,
+            "Amazon Echo": 1
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 2,
+            "__unknown__": 1571,
+            "Belkin Wemo switch": 170,
+            "Netatmo Welcome": 8,
+            "Belkin wemo motion sensor": 20
+          }
+        }
+      }
+    },
+    "rf/13d_raw": {
+      "temperature": 1.0,
+      "columns": [
+        "Amazon Echo",
+        "Belkin Wemo switch",
+        "Belkin wemo motion sensor",
+        "Dropcam",
+        "Netatmo Welcome",
+        "Samsung SmartCam",
+        "Smart Things",
+        "Withings Smart Baby Monitor"
+      ],
+      "known_calibration": {
+        "rows": 50032,
+        "nll": 0.13924685975468293,
+        "multiclass_brier": 0.09468009370053232,
+        "confidence_ece_10": 0.02086840346412606,
+        "accuracy": 0.9149344419571475
+      },
+      "before_rejection": {
+        "fixed_macro_f1": 0.7998899115492961,
+        "observed_macro_f1": 0.9141598989134813,
+        "per_class_f1": {
+          "Amazon Echo": 0.9869130100076983,
+          "Belkin Wemo switch": 0.7103054242787614,
+          "Belkin wemo motion sensor": 0.7077619114944154,
+          "Dropcam": 0.9998609372827145,
+          "Netatmo Welcome": 0.9967079918750438,
+          "Samsung SmartCam": 0.9995829278465175,
+          "Smart Things": 0.9979870896092178
+        },
+        "switch_as_motion": 1943,
+        "motion_as_switch": 2091,
+        "pair_swaps": 4034
+      },
+      "fixed": {
+        "threshold": 0.5,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.7998918251595275,
+            "observed_macro_f1": 0.9141620858966029,
+            "pair_swaps": 3994
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.8688440526359,
+            "observed_macro_f1": 0.9929646315838857,
+            "pair_swaps": 108
+          },
+          "both": {
+            "fixed_macro_f1": 0.8694255663830349,
+            "observed_macro_f1": 0.9936292187234685,
+            "pair_swaps": 108
+          }
+        },
+        "false_reject_rate": 0.006495842660697154,
+        "class_rates": {
+          "Amazon Echo": 0.018083182640144666,
+          "Belkin wemo motion sensor": 0.004788058019997183,
+          "Belkin Wemo switch": 0.02098993050631116,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0015447268642044658,
+          "Samsung SmartCam": 0.0,
+          "Smart Things": 0.0002781641168289291
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 6400,
+          "fp": 325,
+          "fn": 601,
+          "precision": 0.9516728624535316,
+          "recall": 0.9141551206970433,
+          "f1": 0.9325367914906018,
+          "macro_recall": 0.9193892357538547,
+          "recall_by_class": {
+            "HP Printer": 0.9087954110898662,
+            "TP-Link Smart plug": 0.9299830604178431
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 1,
+            "rejected": 27,
+            "wrong": 34
+          },
+          "after": {
+            "support": 62,
+            "correct": 34,
+            "rejected": 27,
+            "wrong": 1
+          }
+        },
+        "echo_rule": {
+          "corrected": 33,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "__unknown__": 130,
+            "Amazon Echo": 6986,
+            "Netatmo Welcome": 14,
+            "Belkin wemo motion sensor": 59
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin wemo motion sensor": 4987,
+            "Belkin Wemo switch": 2078,
+            "__unknown__": 34,
+            "Samsung SmartCam": 1,
+            "Dropcam": 1
+          },
+          "Belkin Wemo switch": {
+            "Belkin wemo motion sensor": 1916,
+            "Belkin Wemo switch": 4985,
+            "__unknown__": 148,
+            "Samsung SmartCam": 1,
+            "Amazon Echo": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7110,
+            "__unknown__": 11
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7190
+          },
+          "Smart Things": {
+            "Smart Things": 7188,
+            "__unknown__": 2
+          },
+          "HP Printer": {
+            "__unknown__": 4753,
+            "Belkin wemo motion sensor": 460,
+            "Belkin Wemo switch": 12,
+            "Samsung SmartCam": 5
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 2,
+            "__unknown__": 1647,
+            "Belkin Wemo switch": 112,
+            "Belkin wemo motion sensor": 8,
+            "Netatmo Welcome": 2
+          }
+        }
+      },
+      "tuned": {
+        "threshold": 0.51,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.798958701902278,
+            "observed_macro_f1": 0.9130956593168892,
+            "pair_swaps": 3794
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.8641431968120543,
+            "observed_macro_f1": 0.9875922249280621,
+            "pair_swaps": 172
+          },
+          "both": {
+            "fixed_macro_f1": 0.8646886120958789,
+            "observed_macro_f1": 0.9882155566810044,
+            "pair_swaps": 172
+          }
+        },
+        "false_reject_rate": 0.014530700351774863,
+        "class_rates": {
+          "Amazon Echo": 0.01961329809431075,
+          "Belkin wemo motion sensor": 0.032953105196451206,
+          "Belkin Wemo switch": 0.04793646291306198,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0015447268642044658,
+          "Samsung SmartCam": 0.00013908205841446454,
+          "Smart Things": 0.0002781641168289291
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 6607,
+          "fp": 727,
+          "fn": 394,
+          "precision": 0.9008726479410962,
+          "recall": 0.9437223253820882,
+          "f1": 0.921799790722009,
+          "macro_recall": 0.9408594273795039,
+          "recall_by_class": {
+            "HP Printer": 0.9466539196940726,
+            "TP-Link Smart plug": 0.935064935064935
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 1,
+            "rejected": 29,
+            "wrong": 32
+          },
+          "after": {
+            "support": 62,
+            "correct": 32,
+            "rejected": 29,
+            "wrong": 1
+          }
+        },
+        "echo_rule": {
+          "corrected": 31,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "__unknown__": 141,
+            "Amazon Echo": 6982,
+            "Netatmo Welcome": 13,
+            "Belkin wemo motion sensor": 53
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin wemo motion sensor": 4894,
+            "Belkin Wemo switch": 1971,
+            "__unknown__": 234,
+            "Samsung SmartCam": 1,
+            "Dropcam": 1
+          },
+          "Belkin Wemo switch": {
+            "Belkin wemo motion sensor": 1823,
+            "Belkin Wemo switch": 4888,
+            "__unknown__": 338,
+            "Samsung SmartCam": 1,
+            "Amazon Echo": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7110,
+            "__unknown__": 11
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7189,
+            "__unknown__": 1
+          },
+          "Smart Things": {
+            "Smart Things": 7188,
+            "__unknown__": 2
+          },
+          "HP Printer": {
+            "__unknown__": 4951,
+            "Belkin Wemo switch": 7,
+            "Belkin wemo motion sensor": 268,
+            "Samsung SmartCam": 4
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 2,
+            "__unknown__": 1656,
+            "Belkin Wemo switch": 105,
+            "Belkin wemo motion sensor": 6,
+            "Netatmo Welcome": 2
+          }
+        }
+      }
+    },
+    "rf/43d": {
+      "temperature": 0.9614728577541496,
+      "columns": [
+        "Amazon Echo",
+        "Belkin Wemo switch",
+        "Belkin wemo motion sensor",
+        "Dropcam",
+        "Netatmo Welcome",
+        "Samsung SmartCam",
+        "Smart Things",
+        "Withings Smart Baby Monitor"
+      ],
+      "known_calibration": {
+        "rows": 50032,
+        "nll": 0.13171933687431184,
+        "multiclass_brier": 0.09175587376916827,
+        "confidence_ece_10": 0.01816813875093639,
+        "accuracy": 0.9206307962903741
+      },
+      "before_rejection": {
+        "fixed_macro_f1": 0.8048454182502711,
+        "observed_macro_f1": 0.9198233351431669,
+        "per_class_f1": {
+          "Amazon Echo": 0.9934951388403161,
+          "Belkin Wemo switch": 0.7386149285906763,
+          "Belkin wemo motion sensor": 0.7077696458933984,
+          "Dropcam": 0.9998609372827145,
+          "Netatmo Welcome": 0.9995788882650196,
+          "Samsung SmartCam": 0.9996524157108099,
+          "Smart Things": 0.9997913914192337
+        },
+        "switch_as_motion": 1556,
+        "motion_as_switch": 2310,
+        "pair_swaps": 3866
+      },
+      "fixed": {
+        "threshold": 0.5,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.8040048314216577,
+            "observed_macro_f1": 0.9188626644818945,
+            "pair_swaps": 3845
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.8699262833708565,
+            "observed_macro_f1": 0.9942014667095503,
+            "pair_swaps": 130
+          },
+          "both": {
+            "fixed_macro_f1": 0.8705391907939053,
+            "observed_macro_f1": 0.9949019323358917,
+            "pair_swaps": 130
+          }
+        },
+        "false_reject_rate": 0.003557723057243364,
+        "class_rates": {
+          "Amazon Echo": 0.0054249547920434,
+          "Belkin wemo motion sensor": 0.0018307280664695113,
+          "Belkin Wemo switch": 0.017302510282229473,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0004212891447830361,
+          "Samsung SmartCam": 0.0,
+          "Smart Things": 0.00013908205841446454
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 3924,
+          "fp": 178,
+          "fn": 3077,
+          "precision": 0.9566065333983422,
+          "recall": 0.5604913583773746,
+          "f1": 0.7068359902728992,
+          "macro_recall": 0.4371357962845202,
+          "recall_by_class": {
+            "HP Printer": 0.6868068833652008,
+            "TP-Link Smart plug": 0.18746470920383965
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 8,
+            "rejected": 19,
+            "wrong": 35
+          },
+          "after": {
+            "support": 62,
+            "correct": 43,
+            "rejected": 19,
+            "wrong": 0
+          }
+        },
+        "echo_rule": {
+          "corrected": 35,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "Amazon Echo": 7086,
+            "Belkin wemo motion sensor": 64,
+            "__unknown__": 39
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin wemo motion sensor": 4780,
+            "Belkin Wemo switch": 2306,
+            "__unknown__": 13,
+            "Dropcam": 2
+          },
+          "Belkin Wemo switch": {
+            "Belkin Wemo switch": 5388,
+            "Belkin wemo motion sensor": 1539,
+            "__unknown__": 122,
+            "Samsung SmartCam": 1,
+            "Amazon Echo": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7118,
+            "__unknown__": 3
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7190
+          },
+          "Smart Things": {
+            "Smart Things": 7189,
+            "__unknown__": 1
+          },
+          "HP Printer": {
+            "__unknown__": 3592,
+            "Belkin wemo motion sensor": 1564,
+            "Belkin Wemo switch": 71,
+            "Amazon Echo": 2,
+            "Samsung SmartCam": 1
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 2,
+            "Belkin wemo motion sensor": 1364,
+            "__unknown__": 332,
+            "Belkin Wemo switch": 61,
+            "Amazon Echo": 11,
+            "Netatmo Welcome": 1
+          }
+        }
+      },
+      "tuned": {
+        "threshold": 0.51,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.8030974204940418,
+            "observed_macro_f1": 0.917825623421762,
+            "pair_swaps": 3643
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.865354285810336,
+            "observed_macro_f1": 0.988976326640384,
+            "pair_swaps": 183
+          },
+          "both": {
+            "fixed_macro_f1": 0.8659308564958618,
+            "observed_macro_f1": 0.9896352645666991,
+            "pair_swaps": 183
+          }
+        },
+        "false_reject_rate": 0.011552606331947553,
+        "class_rates": {
+          "Amazon Echo": 0.005981360411740158,
+          "Belkin wemo motion sensor": 0.02577101816645543,
+          "Belkin Wemo switch": 0.04921287760601333,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0005617188597107148,
+          "Samsung SmartCam": 0.0,
+          "Smart Things": 0.00013908205841446454
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 4181,
+          "fp": 578,
+          "fn": 2820,
+          "precision": 0.8785459130069342,
+          "recall": 0.5972003999428653,
+          "f1": 0.7110544217687075,
+          "macro_recall": 0.46394627485740625,
+          "recall_by_class": {
+            "HP Printer": 0.7336520076481835,
+            "TP-Link Smart plug": 0.19424054206662902
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 6,
+            "rejected": 23,
+            "wrong": 33
+          },
+          "after": {
+            "support": 62,
+            "correct": 39,
+            "rejected": 23,
+            "wrong": 0
+          }
+        },
+        "echo_rule": {
+          "corrected": 33,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "Amazon Echo": 7084,
+            "Belkin wemo motion sensor": 62,
+            "__unknown__": 43
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin wemo motion sensor": 4697,
+            "__unknown__": 183,
+            "Belkin Wemo switch": 2219,
+            "Dropcam": 2
+          },
+          "Belkin Wemo switch": {
+            "Belkin Wemo switch": 5278,
+            "Belkin wemo motion sensor": 1424,
+            "__unknown__": 347,
+            "Samsung SmartCam": 1,
+            "Amazon Echo": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7117,
+            "__unknown__": 4
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7190
+          },
+          "Smart Things": {
+            "Smart Things": 7189,
+            "__unknown__": 1
+          },
+          "HP Printer": {
+            "__unknown__": 3837,
+            "Belkin wemo motion sensor": 1337,
+            "Belkin Wemo switch": 54,
+            "Amazon Echo": 2
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 2,
+            "Belkin wemo motion sensor": 1353,
+            "__unknown__": 344,
+            "Belkin Wemo switch": 61,
+            "Amazon Echo": 10,
+            "Netatmo Welcome": 1
+          }
+        }
+      }
+    },
+    "rf/43d_pair": {
+      "temperature": 0.9614728577541496,
+      "columns": [
+        "Amazon Echo",
+        "Belkin Wemo switch",
+        "Belkin wemo motion sensor",
+        "Dropcam",
+        "Netatmo Welcome",
+        "Samsung SmartCam",
+        "Smart Things",
+        "Withings Smart Baby Monitor"
+      ],
+      "tuned": {
+        "threshold": 0.51,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.8031238436197792,
+            "observed_macro_f1": 0.9178558212797477,
+            "pair_swaps": 3643
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.8653807089360736,
+            "observed_macro_f1": 0.9890065244983698,
+            "pair_swaps": 183
+          },
+          "both": {
+            "fixed_macro_f1": 0.8659571983365728,
+            "observed_macro_f1": 0.9896653695275117,
+            "pair_swaps": 183
+          }
+        },
+        "false_reject_rate": 0.011492644707387272,
+        "class_rates": {
+          "Amazon Echo": 0.005703157601891779,
+          "Belkin wemo motion sensor": 0.02577101816645543,
+          "Belkin Wemo switch": 0.04921287760601333,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0004212891447830361,
+          "Samsung SmartCam": 0.0,
+          "Smart Things": 0.00013908205841446454
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 4179,
+          "fp": 575,
+          "fn": 2822,
+          "precision": 0.8790492217080353,
+          "recall": 0.5969147264676474,
+          "f1": 0.7110165886856656,
+          "macro_recall": 0.4635683461936683,
+          "recall_by_class": {
+            "HP Printer": 0.7334608030592734,
+            "TP-Link Smart plug": 0.19367588932806323
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 8,
+            "rejected": 21,
+            "wrong": 33
+          },
+          "after": {
+            "support": 62,
+            "correct": 41,
+            "rejected": 21,
+            "wrong": 0
+          }
+        },
+        "echo_rule": {
+          "corrected": 33,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "Amazon Echo": 7086,
+            "Belkin wemo motion sensor": 62,
+            "__unknown__": 41
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin wemo motion sensor": 4697,
+            "__unknown__": 183,
+            "Belkin Wemo switch": 2219,
+            "Dropcam": 2
+          },
+          "Belkin Wemo switch": {
+            "Belkin Wemo switch": 5278,
+            "Belkin wemo motion sensor": 1424,
+            "__unknown__": 347,
+            "Samsung SmartCam": 1,
+            "Amazon Echo": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7118,
+            "__unknown__": 3
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7190
+          },
+          "Smart Things": {
+            "Smart Things": 7189,
+            "__unknown__": 1
+          },
+          "HP Printer": {
+            "__unknown__": 3836,
+            "Belkin wemo motion sensor": 1337,
+            "Belkin Wemo switch": 54,
+            "Amazon Echo": 2,
+            "Samsung SmartCam": 1
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 2,
+            "Belkin wemo motion sensor": 1353,
+            "__unknown__": 343,
+            "Belkin Wemo switch": 61,
+            "Amazon Echo": 11,
+            "Netatmo Welcome": 1
+          }
+        }
+      }
+    },
+    "rf/43d_pair_13d_gate": {
+      "temperature": 0.9614728577541496,
+      "columns": [
+        "Amazon Echo",
+        "Belkin Wemo switch",
+        "Belkin wemo motion sensor",
+        "Dropcam",
+        "Netatmo Welcome",
+        "Samsung SmartCam",
+        "Smart Things",
+        "Withings Smart Baby Monitor"
+      ],
+      "tuned": {
+        "threshold": 0.5,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.8035989352011204,
+            "observed_macro_f1": 0.9183987830869946,
+            "pair_swaps": 3829
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.8692364008455096,
+            "observed_macro_f1": 0.9934130295377253,
+            "pair_swaps": 143
+          },
+          "both": {
+            "fixed_macro_f1": 0.8697449643212114,
+            "observed_macro_f1": 0.9939942449385274,
+            "pair_swaps": 143
+          }
+        },
+        "false_reject_rate": 0.005556443875919412,
+        "class_rates": {
+          "Amazon Echo": 0.008902489915148143,
+          "Belkin wemo motion sensor": 0.007463737501760315,
+          "Belkin Wemo switch": 0.022266345199262516,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0004212891447830361,
+          "Samsung SmartCam": 0.0,
+          "Smart Things": 0.00013908205841446454
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 6837,
+          "fp": 278,
+          "fn": 164,
+          "precision": 0.9609276177090653,
+          "recall": 0.9765747750321383,
+          "f1": 0.9686880136015869,
+          "macro_recall": 0.9635948514034806,
+          "recall_by_class": {
+            "HP Printer": 0.9898661567877629,
+            "TP-Link Smart plug": 0.9373235460191982
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 8,
+            "rejected": 25,
+            "wrong": 29
+          },
+          "after": {
+            "support": 62,
+            "correct": 37,
+            "rejected": 25,
+            "wrong": 0
+          }
+        },
+        "echo_rule": {
+          "corrected": 29,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "Amazon Echo": 7086,
+            "Belkin wemo motion sensor": 39,
+            "__unknown__": 64
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin wemo motion sensor": 4751,
+            "Belkin Wemo switch": 2295,
+            "__unknown__": 53,
+            "Dropcam": 2
+          },
+          "Belkin Wemo switch": {
+            "Belkin Wemo switch": 5358,
+            "Belkin wemo motion sensor": 1534,
+            "__unknown__": 157,
+            "Samsung SmartCam": 1,
+            "Amazon Echo": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7118,
+            "__unknown__": 3
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7190
+          },
+          "Smart Things": {
+            "Smart Things": 7189,
+            "__unknown__": 1
+          },
+          "HP Printer": {
+            "__unknown__": 5177,
+            "Belkin wemo motion sensor": 45,
+            "Amazon Echo": 2,
+            "Belkin Wemo switch": 5,
+            "Samsung SmartCam": 1
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 2,
+            "__unknown__": 1660,
+            "Belkin Wemo switch": 66,
+            "Belkin wemo motion sensor": 31,
+            "Amazon Echo": 11,
+            "Netatmo Welcome": 1
+          }
+        }
+      }
+    },
+    "rf/43d_raw": {
+      "temperature": 1.0,
+      "columns": [
+        "Amazon Echo",
+        "Belkin Wemo switch",
+        "Belkin wemo motion sensor",
+        "Dropcam",
+        "Netatmo Welcome",
+        "Samsung SmartCam",
+        "Smart Things",
+        "Withings Smart Baby Monitor"
+      ],
+      "known_calibration": {
+        "rows": 50032,
+        "nll": 0.13160625225359288,
+        "multiclass_brier": 0.09140310320841849,
+        "confidence_ece_10": 0.017712356589493102,
+        "accuracy": 0.9206307962903741
+      },
+      "before_rejection": {
+        "fixed_macro_f1": 0.8048454182502711,
+        "observed_macro_f1": 0.9198233351431669,
+        "per_class_f1": {
+          "Amazon Echo": 0.9934951388403161,
+          "Belkin Wemo switch": 0.7386149285906763,
+          "Belkin wemo motion sensor": 0.7077696458933984,
+          "Dropcam": 0.9998609372827145,
+          "Netatmo Welcome": 0.9995788882650196,
+          "Samsung SmartCam": 0.9996524157108099,
+          "Smart Things": 0.9997913914192337
+        },
+        "switch_as_motion": 1556,
+        "motion_as_switch": 2310,
+        "pair_swaps": 3866
+      },
+      "fixed": {
+        "threshold": 0.5,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.8040293721665157,
+            "observed_macro_f1": 0.9188907110474466,
+            "pair_swaps": 3842
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.8700661514699943,
+            "observed_macro_f1": 0.9943613159657078,
+            "pair_swaps": 122
+          },
+          "both": {
+            "fixed_macro_f1": 0.8705919452528306,
+            "observed_macro_f1": 0.9949622231460922,
+            "pair_swaps": 122
+          }
+        },
+        "false_reject_rate": 0.003877518388231532,
+        "class_rates": {
+          "Amazon Echo": 0.006676867436361107,
+          "Belkin wemo motion sensor": 0.0022532037741163215,
+          "Belkin Wemo switch": 0.01772798184654659,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0005617188597107148,
+          "Samsung SmartCam": 0.0,
+          "Smart Things": 0.00013908205841446454
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 4189,
+          "fp": 194,
+          "fn": 2812,
+          "precision": 0.9557380789413643,
+          "recall": 0.5983430938437366,
+          "f1": 0.7359451862262825,
+          "macro_recall": 0.46527126543753033,
+          "recall_by_class": {
+            "HP Printer": 0.7346080305927343,
+            "TP-Link Smart plug": 0.19593450028232637
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 6,
+            "rejected": 26,
+            "wrong": 30
+          },
+          "after": {
+            "support": 62,
+            "correct": 36,
+            "rejected": 26,
+            "wrong": 0
+          }
+        },
+        "echo_rule": {
+          "corrected": 30,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "Amazon Echo": 7084,
+            "Belkin wemo motion sensor": 57,
+            "__unknown__": 48
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin wemo motion sensor": 4779,
+            "Belkin Wemo switch": 2304,
+            "__unknown__": 16,
+            "Dropcam": 2
+          },
+          "Belkin Wemo switch": {
+            "Belkin Wemo switch": 5387,
+            "Belkin wemo motion sensor": 1538,
+            "__unknown__": 125,
+            "Samsung SmartCam": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7117,
+            "__unknown__": 4
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7190
+          },
+          "Smart Things": {
+            "Smart Things": 7189,
+            "__unknown__": 1
+          },
+          "HP Printer": {
+            "__unknown__": 3842,
+            "Belkin wemo motion sensor": 1333,
+            "Belkin Wemo switch": 53,
+            "Amazon Echo": 2
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 2,
+            "Belkin wemo motion sensor": 1352,
+            "__unknown__": 347,
+            "Belkin Wemo switch": 61,
+            "Amazon Echo": 8,
+            "Netatmo Welcome": 1
+          }
+        }
+      },
+      "tuned": {
+        "threshold": 0.5,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.8040293721665157,
+            "observed_macro_f1": 0.9188907110474466,
+            "pair_swaps": 3842
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.8700661514699943,
+            "observed_macro_f1": 0.9943613159657078,
+            "pair_swaps": 122
+          },
+          "both": {
+            "fixed_macro_f1": 0.8705919452528306,
+            "observed_macro_f1": 0.9949622231460922,
+            "pair_swaps": 122
+          }
+        },
+        "false_reject_rate": 0.003877518388231532,
+        "class_rates": {
+          "Amazon Echo": 0.006676867436361107,
+          "Belkin wemo motion sensor": 0.0022532037741163215,
+          "Belkin Wemo switch": 0.01772798184654659,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0005617188597107148,
+          "Samsung SmartCam": 0.0,
+          "Smart Things": 0.00013908205841446454
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 4189,
+          "fp": 194,
+          "fn": 2812,
+          "precision": 0.9557380789413643,
+          "recall": 0.5983430938437366,
+          "f1": 0.7359451862262825,
+          "macro_recall": 0.46527126543753033,
+          "recall_by_class": {
+            "HP Printer": 0.7346080305927343,
+            "TP-Link Smart plug": 0.19593450028232637
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 6,
+            "rejected": 26,
+            "wrong": 30
+          },
+          "after": {
+            "support": 62,
+            "correct": 36,
+            "rejected": 26,
+            "wrong": 0
+          }
+        },
+        "echo_rule": {
+          "corrected": 30,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "Amazon Echo": 7084,
+            "Belkin wemo motion sensor": 57,
+            "__unknown__": 48
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin wemo motion sensor": 4779,
+            "Belkin Wemo switch": 2304,
+            "__unknown__": 16,
+            "Dropcam": 2
+          },
+          "Belkin Wemo switch": {
+            "Belkin Wemo switch": 5387,
+            "Belkin wemo motion sensor": 1538,
+            "__unknown__": 125,
+            "Samsung SmartCam": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7117,
+            "__unknown__": 4
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7190
+          },
+          "Smart Things": {
+            "Smart Things": 7189,
+            "__unknown__": 1
+          },
+          "HP Printer": {
+            "__unknown__": 3842,
+            "Belkin wemo motion sensor": 1333,
+            "Belkin Wemo switch": 53,
+            "Amazon Echo": 2
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 2,
+            "Belkin wemo motion sensor": 1352,
+            "__unknown__": 347,
+            "Belkin Wemo switch": 61,
+            "Amazon Echo": 8,
+            "Netatmo Welcome": 1
+          }
+        }
+      }
+    },
+    "xgb/13d_original": {
+      "temperature": 1.0991183692657065,
+      "columns": [
+        "Amazon Echo",
+        "Belkin Wemo switch",
+        "Belkin wemo motion sensor",
+        "Dropcam",
+        "Netatmo Welcome",
+        "Samsung SmartCam",
+        "Smart Things",
+        "Withings Smart Baby Monitor"
+      ],
+      "known_calibration": {
+        "rows": 50032,
+        "nll": 0.12860782100178597,
+        "multiclass_brier": 0.08912303166805792,
+        "confidence_ece_10": 0.008461435000657545,
+        "accuracy": 0.9167133034857691
+      },
+      "before_rejection": {
+        "fixed_macro_f1": 0.8014834712624158,
+        "observed_macro_f1": 0.9159811100141895,
+        "per_class_f1": {
+          "Amazon Echo": 0.9923664122137404,
+          "Belkin Wemo switch": 0.7186002916059154,
+          "Belkin wemo motion sensor": 0.706389088298636,
+          "Dropcam": 0.9972260748959778,
+          "Netatmo Welcome": 0.9995788291450232,
+          "Samsung SmartCam": 0.9993050729673384,
+          "Smart Things": 0.998402000972695
+        },
+        "switch_as_motion": 1813,
+        "motion_as_switch": 2175,
+        "pair_swaps": 3988
+      },
+      "fixed": {
+        "threshold": 0.5,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.8016474416965759,
+            "observed_macro_f1": 0.9161685047960867,
+            "pair_swaps": 3966
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.870318777721973,
+            "observed_macro_f1": 0.9946500316822549,
+            "pair_swaps": 81
+          },
+          "both": {
+            "fixed_macro_f1": 0.8712786720977055,
+            "observed_macro_f1": 0.9957470538259492,
+            "pair_swaps": 81
+          }
+        },
+        "false_reject_rate": 0.001139270866645347,
+        "class_rates": {
+          "Amazon Echo": 0.00027820280984837946,
+          "Belkin wemo motion sensor": 0.0012674271229404308,
+          "Belkin Wemo switch": 0.0062402496099844,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0001404297149276787,
+          "Samsung SmartCam": 0.0,
+          "Smart Things": 0.00013908205841446454
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 1224,
+          "fp": 57,
+          "fn": 5777,
+          "precision": 0.955503512880562,
+          "recall": 0.17483216683330952,
+          "f1": 0.2955807775899541,
+          "macro_recall": 0.19226701056861503,
+          "recall_by_class": {
+            "HP Printer": 0.1569789674952199,
+            "TP-Link Smart plug": 0.22755505364201017
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 6,
+            "rejected": 0,
+            "wrong": 56
+          },
+          "after": {
+            "support": 62,
+            "correct": 61,
+            "rejected": 0,
+            "wrong": 1
+          }
+        },
+        "echo_rule": {
+          "corrected": 55,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "Amazon Echo": 7084,
+            "Belkin wemo motion sensor": 95,
+            "Netatmo Welcome": 3,
+            "__unknown__": 2,
+            "Withings Smart Baby Monitor": 2,
+            "Samsung SmartCam": 1,
+            "Belkin Wemo switch": 2
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin Wemo switch": 2169,
+            "Belkin wemo motion sensor": 4917,
+            "Amazon Echo": 1,
+            "__unknown__": 9,
+            "Netatmo Welcome": 1,
+            "Samsung SmartCam": 2,
+            "Dropcam": 2
+          },
+          "Belkin Wemo switch": {
+            "Belkin wemo motion sensor": 1797,
+            "Belkin Wemo switch": 5165,
+            "__unknown__": 44,
+            "Dropcam": 35,
+            "Netatmo Welcome": 1,
+            "Samsung SmartCam": 4,
+            "Smart Things": 4,
+            "Amazon Echo": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7120,
+            "__unknown__": 1
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7190
+          },
+          "Smart Things": {
+            "Smart Things": 7185,
+            "Dropcam": 3,
+            "__unknown__": 1,
+            "Withings Smart Baby Monitor": 1
+          },
+          "HP Printer": {
+            "Belkin wemo motion sensor": 2849,
+            "Belkin Wemo switch": 1442,
+            "__unknown__": 821,
+            "Smart Things": 108,
+            "Samsung SmartCam": 9,
+            "Amazon Echo": 1
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 4,
+            "Belkin wemo motion sensor": 554,
+            "Belkin Wemo switch": 793,
+            "__unknown__": 403,
+            "Withings Smart Baby Monitor": 3,
+            "Amazon Echo": 10,
+            "Smart Things": 1,
+            "Netatmo Welcome": 2,
+            "Samsung SmartCam": 1
+          }
+        }
+      },
+      "tuned": {
+        "threshold": 0.5,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.8016474416965759,
+            "observed_macro_f1": 0.9161685047960867,
+            "pair_swaps": 3966
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.870318777721973,
+            "observed_macro_f1": 0.9946500316822549,
+            "pair_swaps": 81
+          },
+          "both": {
+            "fixed_macro_f1": 0.8712786720977055,
+            "observed_macro_f1": 0.9957470538259492,
+            "pair_swaps": 81
+          }
+        },
+        "false_reject_rate": 0.001139270866645347,
+        "class_rates": {
+          "Amazon Echo": 0.00027820280984837946,
+          "Belkin wemo motion sensor": 0.0012674271229404308,
+          "Belkin Wemo switch": 0.0062402496099844,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0001404297149276787,
+          "Samsung SmartCam": 0.0,
+          "Smart Things": 0.00013908205841446454
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 1224,
+          "fp": 57,
+          "fn": 5777,
+          "precision": 0.955503512880562,
+          "recall": 0.17483216683330952,
+          "f1": 0.2955807775899541,
+          "macro_recall": 0.19226701056861503,
+          "recall_by_class": {
+            "HP Printer": 0.1569789674952199,
+            "TP-Link Smart plug": 0.22755505364201017
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 6,
+            "rejected": 0,
+            "wrong": 56
+          },
+          "after": {
+            "support": 62,
+            "correct": 61,
+            "rejected": 0,
+            "wrong": 1
+          }
+        },
+        "echo_rule": {
+          "corrected": 55,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "Amazon Echo": 7084,
+            "Belkin wemo motion sensor": 95,
+            "Netatmo Welcome": 3,
+            "__unknown__": 2,
+            "Withings Smart Baby Monitor": 2,
+            "Samsung SmartCam": 1,
+            "Belkin Wemo switch": 2
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin Wemo switch": 2169,
+            "Belkin wemo motion sensor": 4917,
+            "Amazon Echo": 1,
+            "__unknown__": 9,
+            "Netatmo Welcome": 1,
+            "Samsung SmartCam": 2,
+            "Dropcam": 2
+          },
+          "Belkin Wemo switch": {
+            "Belkin wemo motion sensor": 1797,
+            "Belkin Wemo switch": 5165,
+            "__unknown__": 44,
+            "Dropcam": 35,
+            "Netatmo Welcome": 1,
+            "Samsung SmartCam": 4,
+            "Smart Things": 4,
+            "Amazon Echo": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7120,
+            "__unknown__": 1
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7190
+          },
+          "Smart Things": {
+            "Smart Things": 7185,
+            "Dropcam": 3,
+            "__unknown__": 1,
+            "Withings Smart Baby Monitor": 1
+          },
+          "HP Printer": {
+            "Belkin wemo motion sensor": 2849,
+            "Belkin Wemo switch": 1442,
+            "__unknown__": 821,
+            "Smart Things": 108,
+            "Samsung SmartCam": 9,
+            "Amazon Echo": 1
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 4,
+            "Belkin wemo motion sensor": 554,
+            "Belkin Wemo switch": 793,
+            "__unknown__": 403,
+            "Withings Smart Baby Monitor": 3,
+            "Amazon Echo": 10,
+            "Smart Things": 1,
+            "Netatmo Welcome": 2,
+            "Samsung SmartCam": 1
+          }
+        }
+      }
+    },
+    "xgb/13d_recalibrated": {
+      "temperature": 1.0829752845767804,
+      "columns": [
+        "Amazon Echo",
+        "Belkin Wemo switch",
+        "Belkin wemo motion sensor",
+        "Dropcam",
+        "Netatmo Welcome",
+        "Samsung SmartCam",
+        "Smart Things",
+        "Withings Smart Baby Monitor"
+      ],
+      "known_calibration": {
+        "rows": 50032,
+        "nll": 0.1287723060938299,
+        "multiclass_brier": 0.08918670236525071,
+        "confidence_ece_10": 0.008630679093946495,
+        "accuracy": 0.9167133034857691
+      },
+      "before_rejection": {
+        "fixed_macro_f1": 0.8014834712624158,
+        "observed_macro_f1": 0.9159811100141895,
+        "per_class_f1": {
+          "Amazon Echo": 0.9923664122137404,
+          "Belkin Wemo switch": 0.7186002916059154,
+          "Belkin wemo motion sensor": 0.706389088298636,
+          "Dropcam": 0.9972260748959778,
+          "Netatmo Welcome": 0.9995788291450232,
+          "Samsung SmartCam": 0.9993050729673384,
+          "Smart Things": 0.998402000972695
+        },
+        "switch_as_motion": 1813,
+        "motion_as_switch": 2175,
+        "pair_swaps": 3988
+      },
+      "fixed": {
+        "threshold": 0.5,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.8016579716160659,
+            "observed_macro_f1": 0.9161805389897896,
+            "pair_swaps": 3968
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.8703545690878493,
+            "observed_macro_f1": 0.9946909361003992,
+            "pair_swaps": 81
+          },
+          "both": {
+            "fixed_macro_f1": 0.8713144650066255,
+            "observed_macro_f1": 0.995787960007572,
+            "pair_swaps": 81
+          }
+        },
+        "false_reject_rate": 0.001059322033898305,
+        "class_rates": {
+          "Amazon Echo": 0.00027820280984837946,
+          "Belkin wemo motion sensor": 0.0009857766511758908,
+          "Belkin Wemo switch": 0.005956601900439654,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0001404297149276787,
+          "Samsung SmartCam": 0.0,
+          "Smart Things": 0.00013908205841446454
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 1205,
+          "fp": 53,
+          "fn": 5796,
+          "precision": 0.9578696343402225,
+          "recall": 0.17211826881874018,
+          "f1": 0.2918028817048069,
+          "macro_recall": 0.19045056697396875,
+          "recall_by_class": {
+            "HP Printer": 0.15334608030592733,
+            "TP-Link Smart plug": 0.22755505364201017
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 6,
+            "rejected": 0,
+            "wrong": 56
+          },
+          "after": {
+            "support": 62,
+            "correct": 61,
+            "rejected": 0,
+            "wrong": 1
+          }
+        },
+        "echo_rule": {
+          "corrected": 55,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "Amazon Echo": 7084,
+            "Belkin wemo motion sensor": 95,
+            "Netatmo Welcome": 3,
+            "__unknown__": 2,
+            "Withings Smart Baby Monitor": 2,
+            "Samsung SmartCam": 1,
+            "Belkin Wemo switch": 2
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin Wemo switch": 2169,
+            "Belkin wemo motion sensor": 4919,
+            "Amazon Echo": 1,
+            "__unknown__": 7,
+            "Netatmo Welcome": 1,
+            "Samsung SmartCam": 2,
+            "Dropcam": 2
+          },
+          "Belkin Wemo switch": {
+            "Belkin wemo motion sensor": 1799,
+            "Belkin Wemo switch": 5165,
+            "__unknown__": 42,
+            "Dropcam": 35,
+            "Netatmo Welcome": 1,
+            "Samsung SmartCam": 4,
+            "Smart Things": 4,
+            "Amazon Echo": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7120,
+            "__unknown__": 1
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7190
+          },
+          "Smart Things": {
+            "Smart Things": 7185,
+            "Dropcam": 3,
+            "__unknown__": 1,
+            "Withings Smart Baby Monitor": 1
+          },
+          "HP Printer": {
+            "Belkin wemo motion sensor": 2861,
+            "Belkin Wemo switch": 1447,
+            "__unknown__": 802,
+            "Smart Things": 110,
+            "Samsung SmartCam": 9,
+            "Amazon Echo": 1
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 4,
+            "Belkin wemo motion sensor": 554,
+            "Belkin Wemo switch": 793,
+            "__unknown__": 403,
+            "Withings Smart Baby Monitor": 3,
+            "Amazon Echo": 10,
+            "Smart Things": 1,
+            "Netatmo Welcome": 2,
+            "Samsung SmartCam": 1
+          }
+        }
+      },
+      "tuned": {
+        "threshold": 0.5,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.8016579716160659,
+            "observed_macro_f1": 0.9161805389897896,
+            "pair_swaps": 3968
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.8703545690878493,
+            "observed_macro_f1": 0.9946909361003992,
+            "pair_swaps": 81
+          },
+          "both": {
+            "fixed_macro_f1": 0.8713144650066255,
+            "observed_macro_f1": 0.995787960007572,
+            "pair_swaps": 81
+          }
+        },
+        "false_reject_rate": 0.001059322033898305,
+        "class_rates": {
+          "Amazon Echo": 0.00027820280984837946,
+          "Belkin wemo motion sensor": 0.0009857766511758908,
+          "Belkin Wemo switch": 0.005956601900439654,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0001404297149276787,
+          "Samsung SmartCam": 0.0,
+          "Smart Things": 0.00013908205841446454
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 1205,
+          "fp": 53,
+          "fn": 5796,
+          "precision": 0.9578696343402225,
+          "recall": 0.17211826881874018,
+          "f1": 0.2918028817048069,
+          "macro_recall": 0.19045056697396875,
+          "recall_by_class": {
+            "HP Printer": 0.15334608030592733,
+            "TP-Link Smart plug": 0.22755505364201017
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 6,
+            "rejected": 0,
+            "wrong": 56
+          },
+          "after": {
+            "support": 62,
+            "correct": 61,
+            "rejected": 0,
+            "wrong": 1
+          }
+        },
+        "echo_rule": {
+          "corrected": 55,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "Amazon Echo": 7084,
+            "Belkin wemo motion sensor": 95,
+            "Netatmo Welcome": 3,
+            "__unknown__": 2,
+            "Withings Smart Baby Monitor": 2,
+            "Samsung SmartCam": 1,
+            "Belkin Wemo switch": 2
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin Wemo switch": 2169,
+            "Belkin wemo motion sensor": 4919,
+            "Amazon Echo": 1,
+            "__unknown__": 7,
+            "Netatmo Welcome": 1,
+            "Samsung SmartCam": 2,
+            "Dropcam": 2
+          },
+          "Belkin Wemo switch": {
+            "Belkin wemo motion sensor": 1799,
+            "Belkin Wemo switch": 5165,
+            "__unknown__": 42,
+            "Dropcam": 35,
+            "Netatmo Welcome": 1,
+            "Samsung SmartCam": 4,
+            "Smart Things": 4,
+            "Amazon Echo": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7120,
+            "__unknown__": 1
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7190
+          },
+          "Smart Things": {
+            "Smart Things": 7185,
+            "Dropcam": 3,
+            "__unknown__": 1,
+            "Withings Smart Baby Monitor": 1
+          },
+          "HP Printer": {
+            "Belkin wemo motion sensor": 2861,
+            "Belkin Wemo switch": 1447,
+            "__unknown__": 802,
+            "Smart Things": 110,
+            "Samsung SmartCam": 9,
+            "Amazon Echo": 1
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 4,
+            "Belkin wemo motion sensor": 554,
+            "Belkin Wemo switch": 793,
+            "__unknown__": 403,
+            "Withings Smart Baby Monitor": 3,
+            "Amazon Echo": 10,
+            "Smart Things": 1,
+            "Netatmo Welcome": 2,
+            "Samsung SmartCam": 1
+          }
+        }
+      }
+    },
+    "xgb/13d_raw": {
+      "temperature": 1.0,
+      "columns": [
+        "Amazon Echo",
+        "Belkin Wemo switch",
+        "Belkin wemo motion sensor",
+        "Dropcam",
+        "Netatmo Welcome",
+        "Samsung SmartCam",
+        "Smart Things",
+        "Withings Smart Baby Monitor"
+      ],
+      "known_calibration": {
+        "rows": 50032,
+        "nll": 0.1297911752022837,
+        "multiclass_brier": 0.08954463334573554,
+        "confidence_ece_10": 0.00952081975616749,
+        "accuracy": 0.9167133034857691
+      },
+      "before_rejection": {
+        "fixed_macro_f1": 0.8014834712624158,
+        "observed_macro_f1": 0.9159811100141895,
+        "per_class_f1": {
+          "Amazon Echo": 0.9923664122137404,
+          "Belkin Wemo switch": 0.7186002916059154,
+          "Belkin wemo motion sensor": 0.706389088298636,
+          "Dropcam": 0.9972260748959778,
+          "Netatmo Welcome": 0.9995788291450232,
+          "Samsung SmartCam": 0.9993050729673384,
+          "Smart Things": 0.998402000972695
+        },
+        "switch_as_motion": 1813,
+        "motion_as_switch": 2175,
+        "pair_swaps": 3988
+      },
+      "fixed": {
+        "threshold": 0.5,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.8016662007364996,
+            "observed_macro_f1": 0.9161899436988566,
+            "pair_swaps": 3972
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.8703644455341173,
+            "observed_macro_f1": 0.9947022234675625,
+            "pair_swaps": 84
+          },
+          "both": {
+            "fixed_macro_f1": 0.8713242722436987,
+            "observed_macro_f1": 0.9957991682785128,
+            "pair_swaps": 84
+          }
+        },
+        "false_reject_rate": 0.0009194115765909817,
+        "class_rates": {
+          "Amazon Echo": 0.00027820280984837946,
+          "Belkin wemo motion sensor": 0.0007041261794113505,
+          "Belkin Wemo switch": 0.00524748262657779,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0001404297149276787,
+          "Samsung SmartCam": 0.0,
+          "Smart Things": 0.00013908205841446454
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 1115,
+          "fp": 46,
+          "fn": 5886,
+          "precision": 0.9603789836347976,
+          "recall": 0.159262962433938,
+          "f1": 0.2732173486890468,
+          "macro_recall": 0.18053929194921797,
+          "recall_by_class": {
+            "HP Printer": 0.13747609942638622,
+            "TP-Link Smart plug": 0.2236024844720497
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 6,
+            "rejected": 0,
+            "wrong": 56
+          },
+          "after": {
+            "support": 62,
+            "correct": 61,
+            "rejected": 0,
+            "wrong": 1
+          }
+        },
+        "echo_rule": {
+          "corrected": 55,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "Amazon Echo": 7084,
+            "Belkin wemo motion sensor": 95,
+            "Netatmo Welcome": 3,
+            "__unknown__": 2,
+            "Withings Smart Baby Monitor": 2,
+            "Samsung SmartCam": 1,
+            "Belkin Wemo switch": 2
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin Wemo switch": 2171,
+            "Belkin wemo motion sensor": 4919,
+            "Amazon Echo": 1,
+            "__unknown__": 5,
+            "Netatmo Welcome": 1,
+            "Samsung SmartCam": 2,
+            "Dropcam": 2
+          },
+          "Belkin Wemo switch": {
+            "Belkin wemo motion sensor": 1801,
+            "Belkin Wemo switch": 5168,
+            "__unknown__": 37,
+            "Dropcam": 35,
+            "Netatmo Welcome": 1,
+            "Samsung SmartCam": 4,
+            "Smart Things": 4,
+            "Amazon Echo": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7120,
+            "__unknown__": 1
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7190
+          },
+          "Smart Things": {
+            "Smart Things": 7185,
+            "Dropcam": 3,
+            "__unknown__": 1,
+            "Withings Smart Baby Monitor": 1
+          },
+          "HP Printer": {
+            "Belkin wemo motion sensor": 2910,
+            "Belkin Wemo switch": 1475,
+            "__unknown__": 719,
+            "Smart Things": 115,
+            "Samsung SmartCam": 9,
+            "Netatmo Welcome": 1,
+            "Amazon Echo": 1
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 5,
+            "Belkin wemo motion sensor": 556,
+            "Belkin Wemo switch": 797,
+            "__unknown__": 396,
+            "Withings Smart Baby Monitor": 3,
+            "Amazon Echo": 10,
+            "Smart Things": 1,
+            "Netatmo Welcome": 2,
+            "Samsung SmartCam": 1
+          }
+        }
+      },
+      "tuned": {
+        "threshold": 0.5,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.8016662007364996,
+            "observed_macro_f1": 0.9161899436988566,
+            "pair_swaps": 3972
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.8703644455341173,
+            "observed_macro_f1": 0.9947022234675625,
+            "pair_swaps": 84
+          },
+          "both": {
+            "fixed_macro_f1": 0.8713242722436987,
+            "observed_macro_f1": 0.9957991682785128,
+            "pair_swaps": 84
+          }
+        },
+        "false_reject_rate": 0.0009194115765909817,
+        "class_rates": {
+          "Amazon Echo": 0.00027820280984837946,
+          "Belkin wemo motion sensor": 0.0007041261794113505,
+          "Belkin Wemo switch": 0.00524748262657779,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0001404297149276787,
+          "Samsung SmartCam": 0.0,
+          "Smart Things": 0.00013908205841446454
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 1115,
+          "fp": 46,
+          "fn": 5886,
+          "precision": 0.9603789836347976,
+          "recall": 0.159262962433938,
+          "f1": 0.2732173486890468,
+          "macro_recall": 0.18053929194921797,
+          "recall_by_class": {
+            "HP Printer": 0.13747609942638622,
+            "TP-Link Smart plug": 0.2236024844720497
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 6,
+            "rejected": 0,
+            "wrong": 56
+          },
+          "after": {
+            "support": 62,
+            "correct": 61,
+            "rejected": 0,
+            "wrong": 1
+          }
+        },
+        "echo_rule": {
+          "corrected": 55,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "Amazon Echo": 7084,
+            "Belkin wemo motion sensor": 95,
+            "Netatmo Welcome": 3,
+            "__unknown__": 2,
+            "Withings Smart Baby Monitor": 2,
+            "Samsung SmartCam": 1,
+            "Belkin Wemo switch": 2
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin Wemo switch": 2171,
+            "Belkin wemo motion sensor": 4919,
+            "Amazon Echo": 1,
+            "__unknown__": 5,
+            "Netatmo Welcome": 1,
+            "Samsung SmartCam": 2,
+            "Dropcam": 2
+          },
+          "Belkin Wemo switch": {
+            "Belkin wemo motion sensor": 1801,
+            "Belkin Wemo switch": 5168,
+            "__unknown__": 37,
+            "Dropcam": 35,
+            "Netatmo Welcome": 1,
+            "Samsung SmartCam": 4,
+            "Smart Things": 4,
+            "Amazon Echo": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7120,
+            "__unknown__": 1
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7190
+          },
+          "Smart Things": {
+            "Smart Things": 7185,
+            "Dropcam": 3,
+            "__unknown__": 1,
+            "Withings Smart Baby Monitor": 1
+          },
+          "HP Printer": {
+            "Belkin wemo motion sensor": 2910,
+            "Belkin Wemo switch": 1475,
+            "__unknown__": 719,
+            "Smart Things": 115,
+            "Samsung SmartCam": 9,
+            "Netatmo Welcome": 1,
+            "Amazon Echo": 1
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 5,
+            "Belkin wemo motion sensor": 556,
+            "Belkin Wemo switch": 797,
+            "__unknown__": 396,
+            "Withings Smart Baby Monitor": 3,
+            "Amazon Echo": 10,
+            "Smart Things": 1,
+            "Netatmo Welcome": 2,
+            "Samsung SmartCam": 1
+          }
+        }
+      }
+    },
+    "xgb/43d": {
+      "temperature": 1.252961489567369,
+      "columns": [
+        "Amazon Echo",
+        "Belkin Wemo switch",
+        "Belkin wemo motion sensor",
+        "Dropcam",
+        "Netatmo Welcome",
+        "Samsung SmartCam",
+        "Smart Things",
+        "Withings Smart Baby Monitor"
+      ],
+      "known_calibration": {
+        "rows": 50032,
+        "nll": 0.11824222832226604,
+        "multiclass_brier": 0.0833148523011657,
+        "confidence_ece_10": 0.0028396915512818675,
+        "accuracy": 0.9257075471698113
+      },
+      "before_rejection": {
+        "fixed_macro_f1": 0.8084622217122978,
+        "observed_macro_f1": 0.9239568248140546,
+        "per_class_f1": {
+          "Amazon Echo": 0.9934201315973681,
+          "Belkin Wemo switch": 0.772978402812657,
+          "Belkin wemo motion sensor": 0.7026896828582898,
+          "Dropcam": 0.9995134496420379,
+          "Netatmo Welcome": 1.0,
+          "Samsung SmartCam": 0.9995829278465175,
+          "Smart Things": 0.9995131789415119
+        },
+        "switch_as_motion": 891,
+        "motion_as_switch": 2720,
+        "pair_swaps": 3611
+      },
+      "fixed": {
+        "threshold": 0.5,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.8083862602585734,
+            "observed_macro_f1": 0.9238700117240839,
+            "pair_swaps": 3597
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.8720035231067955,
+            "observed_macro_f1": 0.9965754549791949,
+            "pair_swaps": 51
+          },
+          "both": {
+            "fixed_macro_f1": 0.8728264868817219,
+            "observed_macro_f1": 0.9975159850076822,
+            "pair_swaps": 51
+          }
+        },
+        "false_reject_rate": 0.0009194115765909817,
+        "class_rates": {
+          "Amazon Echo": 0.0018083182640144665,
+          "Belkin wemo motion sensor": 0.0018307280664695113,
+          "Belkin Wemo switch": 0.002836477095447454,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0,
+          "Samsung SmartCam": 0.0,
+          "Smart Things": 0.0
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 585,
+          "fp": 46,
+          "fn": 6416,
+          "precision": 0.9270998415213946,
+          "recall": 0.08355949150121411,
+          "f1": 0.15330188679245282,
+          "macro_recall": 0.08001474790900345,
+          "recall_by_class": {
+            "HP Printer": 0.08718929254302103,
+            "TP-Link Smart plug": 0.07284020327498589
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 10,
+            "rejected": 5,
+            "wrong": 47
+          },
+          "after": {
+            "support": 62,
+            "correct": 57,
+            "rejected": 5,
+            "wrong": 0
+          }
+        },
+        "echo_rule": {
+          "corrected": 47,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "Amazon Echo": 7091,
+            "Belkin wemo motion sensor": 82,
+            "__unknown__": 13,
+            "Samsung SmartCam": 1,
+            "Dropcam": 1,
+            "Belkin Wemo switch": 1
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin wemo motion sensor": 4370,
+            "Belkin Wemo switch": 2713,
+            "__unknown__": 13,
+            "Amazon Echo": 1,
+            "Samsung SmartCam": 1,
+            "Dropcam": 3
+          },
+          "Belkin Wemo switch": {
+            "Belkin Wemo switch": 6144,
+            "Belkin wemo motion sensor": 884,
+            "__unknown__": 20,
+            "Smart Things": 2,
+            "Samsung SmartCam": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7121
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7190
+          },
+          "Smart Things": {
+            "Smart Things": 7186,
+            "Dropcam": 3,
+            "Withings Smart Baby Monitor": 1
+          },
+          "HP Printer": {
+            "__unknown__": 456,
+            "Belkin wemo motion sensor": 1719,
+            "Belkin Wemo switch": 2997,
+            "Smart Things": 49,
+            "Amazon Echo": 3,
+            "Samsung SmartCam": 6
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 7,
+            "Belkin wemo motion sensor": 1162,
+            "Belkin Wemo switch": 433,
+            "__unknown__": 129,
+            "Amazon Echo": 31,
+            "Netatmo Welcome": 5,
+            "Samsung SmartCam": 3,
+            "Withings Smart Baby Monitor": 1
+          }
+        }
+      },
+      "tuned": {
+        "threshold": 0.5,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.8083862602585734,
+            "observed_macro_f1": 0.9238700117240839,
+            "pair_swaps": 3597
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.8720035231067955,
+            "observed_macro_f1": 0.9965754549791949,
+            "pair_swaps": 51
+          },
+          "both": {
+            "fixed_macro_f1": 0.8728264868817219,
+            "observed_macro_f1": 0.9975159850076822,
+            "pair_swaps": 51
+          }
+        },
+        "false_reject_rate": 0.0009194115765909817,
+        "class_rates": {
+          "Amazon Echo": 0.0018083182640144665,
+          "Belkin wemo motion sensor": 0.0018307280664695113,
+          "Belkin Wemo switch": 0.002836477095447454,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0,
+          "Samsung SmartCam": 0.0,
+          "Smart Things": 0.0
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 585,
+          "fp": 46,
+          "fn": 6416,
+          "precision": 0.9270998415213946,
+          "recall": 0.08355949150121411,
+          "f1": 0.15330188679245282,
+          "macro_recall": 0.08001474790900345,
+          "recall_by_class": {
+            "HP Printer": 0.08718929254302103,
+            "TP-Link Smart plug": 0.07284020327498589
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 10,
+            "rejected": 5,
+            "wrong": 47
+          },
+          "after": {
+            "support": 62,
+            "correct": 57,
+            "rejected": 5,
+            "wrong": 0
+          }
+        },
+        "echo_rule": {
+          "corrected": 47,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "Amazon Echo": 7091,
+            "Belkin wemo motion sensor": 82,
+            "__unknown__": 13,
+            "Samsung SmartCam": 1,
+            "Dropcam": 1,
+            "Belkin Wemo switch": 1
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin wemo motion sensor": 4370,
+            "Belkin Wemo switch": 2713,
+            "__unknown__": 13,
+            "Amazon Echo": 1,
+            "Samsung SmartCam": 1,
+            "Dropcam": 3
+          },
+          "Belkin Wemo switch": {
+            "Belkin Wemo switch": 6144,
+            "Belkin wemo motion sensor": 884,
+            "__unknown__": 20,
+            "Smart Things": 2,
+            "Samsung SmartCam": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7121
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7190
+          },
+          "Smart Things": {
+            "Smart Things": 7186,
+            "Dropcam": 3,
+            "Withings Smart Baby Monitor": 1
+          },
+          "HP Printer": {
+            "__unknown__": 456,
+            "Belkin wemo motion sensor": 1719,
+            "Belkin Wemo switch": 2997,
+            "Smart Things": 49,
+            "Amazon Echo": 3,
+            "Samsung SmartCam": 6
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 7,
+            "Belkin wemo motion sensor": 1162,
+            "Belkin Wemo switch": 433,
+            "__unknown__": 129,
+            "Amazon Echo": 31,
+            "Netatmo Welcome": 5,
+            "Samsung SmartCam": 3,
+            "Withings Smart Baby Monitor": 1
+          }
+        }
+      }
+    },
+    "xgb/43d_pair": {
+      "temperature": 1.252961489567369,
+      "columns": [
+        "Amazon Echo",
+        "Belkin Wemo switch",
+        "Belkin wemo motion sensor",
+        "Dropcam",
+        "Netatmo Welcome",
+        "Samsung SmartCam",
+        "Smart Things",
+        "Withings Smart Baby Monitor"
+      ],
+      "tuned": {
+        "threshold": 0.5,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.8083862602585734,
+            "observed_macro_f1": 0.9238700117240839,
+            "pair_swaps": 3597
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.8720035231067955,
+            "observed_macro_f1": 0.9965754549791949,
+            "pair_swaps": 51
+          },
+          "both": {
+            "fixed_macro_f1": 0.8728264868817219,
+            "observed_macro_f1": 0.9975159850076822,
+            "pair_swaps": 51
+          }
+        },
+        "false_reject_rate": 0.0009194115765909817,
+        "class_rates": {
+          "Amazon Echo": 0.0018083182640144665,
+          "Belkin wemo motion sensor": 0.0018307280664695113,
+          "Belkin Wemo switch": 0.002836477095447454,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0,
+          "Samsung SmartCam": 0.0,
+          "Smart Things": 0.0
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 585,
+          "fp": 46,
+          "fn": 6416,
+          "precision": 0.9270998415213946,
+          "recall": 0.08355949150121411,
+          "f1": 0.15330188679245282,
+          "macro_recall": 0.08001474790900345,
+          "recall_by_class": {
+            "HP Printer": 0.08718929254302103,
+            "TP-Link Smart plug": 0.07284020327498589
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 10,
+            "rejected": 5,
+            "wrong": 47
+          },
+          "after": {
+            "support": 62,
+            "correct": 57,
+            "rejected": 5,
+            "wrong": 0
+          }
+        },
+        "echo_rule": {
+          "corrected": 47,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "Amazon Echo": 7091,
+            "Belkin wemo motion sensor": 82,
+            "__unknown__": 13,
+            "Samsung SmartCam": 1,
+            "Dropcam": 1,
+            "Belkin Wemo switch": 1
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin wemo motion sensor": 4370,
+            "Belkin Wemo switch": 2713,
+            "__unknown__": 13,
+            "Amazon Echo": 1,
+            "Samsung SmartCam": 1,
+            "Dropcam": 3
+          },
+          "Belkin Wemo switch": {
+            "Belkin Wemo switch": 6144,
+            "Belkin wemo motion sensor": 884,
+            "__unknown__": 20,
+            "Smart Things": 2,
+            "Samsung SmartCam": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7121
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7190
+          },
+          "Smart Things": {
+            "Smart Things": 7186,
+            "Dropcam": 3,
+            "Withings Smart Baby Monitor": 1
+          },
+          "HP Printer": {
+            "__unknown__": 456,
+            "Belkin wemo motion sensor": 1719,
+            "Belkin Wemo switch": 2997,
+            "Smart Things": 49,
+            "Amazon Echo": 3,
+            "Samsung SmartCam": 6
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 7,
+            "Belkin wemo motion sensor": 1162,
+            "Belkin Wemo switch": 433,
+            "__unknown__": 129,
+            "Amazon Echo": 31,
+            "Netatmo Welcome": 5,
+            "Samsung SmartCam": 3,
+            "Withings Smart Baby Monitor": 1
+          }
+        }
+      }
+    },
+    "xgb/43d_pair_13d_gate": {
+      "temperature": 1.252961489567369,
+      "columns": [
+        "Amazon Echo",
+        "Belkin Wemo switch",
+        "Belkin wemo motion sensor",
+        "Dropcam",
+        "Netatmo Welcome",
+        "Samsung SmartCam",
+        "Smart Things",
+        "Withings Smart Baby Monitor"
+      ],
+      "tuned": {
+        "threshold": 0.5,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.8081186852195357,
+            "observed_macro_f1": 0.9235642116794693,
+            "pair_swaps": 3600
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.8717816762365637,
+            "observed_macro_f1": 0.9963219156989299,
+            "pair_swaps": 51
+          },
+          "both": {
+            "fixed_macro_f1": 0.8726393663389337,
+            "observed_macro_f1": 0.9973021329587813,
+            "pair_swaps": 51
+          }
+        },
+        "false_reject_rate": 0.001219219699392389,
+        "class_rates": {
+          "Amazon Echo": 0.0011128112393935178,
+          "Belkin wemo motion sensor": 0.0012674271229404308,
+          "Belkin Wemo switch": 0.0062402496099844,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0,
+          "Samsung SmartCam": 0.0,
+          "Smart Things": 0.0
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 1215,
+          "fp": 61,
+          "fn": 5786,
+          "precision": 0.9521943573667712,
+          "recall": 0.17354663619482932,
+          "f1": 0.29358463211308444,
+          "macro_recall": 0.19009952139472466,
+          "recall_by_class": {
+            "HP Printer": 0.15659655831739963,
+            "TP-Link Smart plug": 0.2236024844720497
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 10,
+            "rejected": 3,
+            "wrong": 49
+          },
+          "after": {
+            "support": 62,
+            "correct": 59,
+            "rejected": 3,
+            "wrong": 0
+          }
+        },
+        "echo_rule": {
+          "corrected": 49,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "Amazon Echo": 7091,
+            "Belkin wemo motion sensor": 87,
+            "__unknown__": 8,
+            "Samsung SmartCam": 1,
+            "Dropcam": 1,
+            "Belkin Wemo switch": 1
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin wemo motion sensor": 4373,
+            "Belkin Wemo switch": 2714,
+            "Amazon Echo": 1,
+            "__unknown__": 9,
+            "Samsung SmartCam": 1,
+            "Dropcam": 3
+          },
+          "Belkin Wemo switch": {
+            "Belkin Wemo switch": 6118,
+            "Belkin wemo motion sensor": 886,
+            "__unknown__": 44,
+            "Smart Things": 2,
+            "Samsung SmartCam": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7121
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7190
+          },
+          "Smart Things": {
+            "Smart Things": 7186,
+            "Dropcam": 3,
+            "Withings Smart Baby Monitor": 1
+          },
+          "HP Printer": {
+            "Belkin Wemo switch": 2531,
+            "Belkin wemo motion sensor": 1822,
+            "__unknown__": 819,
+            "Smart Things": 49,
+            "Amazon Echo": 3,
+            "Samsung SmartCam": 6
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 7,
+            "Belkin wemo motion sensor": 1158,
+            "Belkin Wemo switch": 170,
+            "__unknown__": 396,
+            "Amazon Echo": 31,
+            "Netatmo Welcome": 5,
+            "Samsung SmartCam": 3,
+            "Withings Smart Baby Monitor": 1
+          }
+        }
+      }
+    },
+    "xgb/43d_raw": {
+      "temperature": 1.0,
+      "columns": [
+        "Amazon Echo",
+        "Belkin Wemo switch",
+        "Belkin wemo motion sensor",
+        "Dropcam",
+        "Netatmo Welcome",
+        "Samsung SmartCam",
+        "Smart Things",
+        "Withings Smart Baby Monitor"
+      ],
+      "known_calibration": {
+        "rows": 50032,
+        "nll": 0.11887813645730519,
+        "multiclass_brier": 0.08361813843119327,
+        "confidence_ece_10": 0.002998141846481078,
+        "accuracy": 0.9257075471698113
+      },
+      "before_rejection": {
+        "fixed_macro_f1": 0.8084622217122978,
+        "observed_macro_f1": 0.9239568248140546,
+        "per_class_f1": {
+          "Amazon Echo": 0.9934201315973681,
+          "Belkin Wemo switch": 0.772978402812657,
+          "Belkin wemo motion sensor": 0.7026896828582898,
+          "Dropcam": 0.9995134496420379,
+          "Netatmo Welcome": 1.0,
+          "Samsung SmartCam": 0.9995829278465175,
+          "Smart Things": 0.9995131789415119
+        },
+        "switch_as_motion": 891,
+        "motion_as_switch": 2720,
+        "pair_swaps": 3611
+      },
+      "fixed": {
+        "threshold": 0.5,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.8085007984829508,
+            "observed_macro_f1": 0.9240009125519437,
+            "pair_swaps": 3607
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.8721994508612316,
+            "observed_macro_f1": 0.9967993724128362,
+            "pair_swaps": 53
+          },
+          "both": {
+            "fixed_macro_f1": 0.8730571872546972,
+            "observed_macro_f1": 0.9977796425767967,
+            "pair_swaps": 53
+          }
+        },
+        "false_reject_rate": 0.0002798209146146466,
+        "class_rates": {
+          "Amazon Echo": 0.0011128112393935178,
+          "Belkin wemo motion sensor": 0.0,
+          "Belkin Wemo switch": 0.0008509431286342362,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0,
+          "Samsung SmartCam": 0.0,
+          "Smart Things": 0.0
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 258,
+          "fp": 14,
+          "fn": 6743,
+          "precision": 0.9485294117647058,
+          "recall": 0.03685187830309956,
+          "f1": 0.0709473394747697,
+          "macro_recall": 0.031014010513553285,
+          "recall_by_class": {
+            "HP Printer": 0.04282982791586998,
+            "TP-Link Smart plug": 0.019198193111236588
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 12,
+            "rejected": 1,
+            "wrong": 49
+          },
+          "after": {
+            "support": 62,
+            "correct": 61,
+            "rejected": 1,
+            "wrong": 0
+          }
+        },
+        "echo_rule": {
+          "corrected": 49,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "Amazon Echo": 7094,
+            "Belkin wemo motion sensor": 84,
+            "__unknown__": 8,
+            "Samsung SmartCam": 1,
+            "Dropcam": 1,
+            "Belkin Wemo switch": 1
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin wemo motion sensor": 4376,
+            "Belkin Wemo switch": 2720,
+            "Amazon Echo": 1,
+            "Samsung SmartCam": 1,
+            "Dropcam": 3
+          },
+          "Belkin Wemo switch": {
+            "Belkin Wemo switch": 6154,
+            "Belkin wemo motion sensor": 887,
+            "Smart Things": 3,
+            "__unknown__": 6,
+            "Samsung SmartCam": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7121
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7190
+          },
+          "Smart Things": {
+            "Smart Things": 7186,
+            "Dropcam": 3,
+            "Withings Smart Baby Monitor": 1
+          },
+          "HP Printer": {
+            "Belkin Wemo switch": 3120,
+            "Belkin wemo motion sensor": 1806,
+            "__unknown__": 224,
+            "Smart Things": 71,
+            "Amazon Echo": 3,
+            "Samsung SmartCam": 6
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 7,
+            "Belkin wemo motion sensor": 1173,
+            "Belkin Wemo switch": 516,
+            "__unknown__": 34,
+            "Amazon Echo": 31,
+            "Netatmo Welcome": 5,
+            "Withings Smart Baby Monitor": 2,
+            "Samsung SmartCam": 3
+          }
+        }
+      },
+      "tuned": {
+        "threshold": 0.51,
+        "known": {
+          "accepted": {
+            "fixed_macro_f1": 0.8066840321021264,
+            "observed_macro_f1": 0.9219246081167158,
+            "pair_swaps": 3288
+          },
+          "belkin": {
+            "fixed_macro_f1": 0.8646203860036594,
+            "observed_macro_f1": 0.9881375840041822,
+            "pair_swaps": 137
+          },
+          "both": {
+            "fixed_macro_f1": 0.8654762454081113,
+            "observed_macro_f1": 0.9891157090378414,
+            "pair_swaps": 137
+          }
+        },
+        "false_reject_rate": 0.013611288775183882,
+        "class_rates": {
+          "Amazon Echo": 0.0012519126443177077,
+          "Belkin wemo motion sensor": 0.045768201661737784,
+          "Belkin Wemo switch": 0.04921287760601333,
+          "Dropcam": 0.0,
+          "Netatmo Welcome": 0.0,
+          "Samsung SmartCam": 0.0,
+          "Smart Things": 0.0
+        },
+        "budget_passed": true,
+        "unknown": {
+          "rows": 7001,
+          "tp": 365,
+          "fp": 681,
+          "fn": 6636,
+          "precision": 0.3489483747609943,
+          "recall": 0.05213540922725325,
+          "f1": 0.09071703740524419,
+          "macro_recall": 0.044791213441974106,
+          "recall_by_class": {
+            "HP Printer": 0.05965583173996176,
+            "TP-Link Smart plug": 0.029926595143986448
+          }
+        },
+        "dense_echo": {
+          "before": {
+            "support": 62,
+            "correct": 11,
+            "rejected": 2,
+            "wrong": 49
+          },
+          "after": {
+            "support": 62,
+            "correct": 60,
+            "rejected": 2,
+            "wrong": 0
+          }
+        },
+        "echo_rule": {
+          "corrected": 49,
+          "lost_correct": 0,
+          "unknown_relabelled": 0
+        },
+        "after_rejection": {
+          "Amazon Echo": {
+            "Amazon Echo": 7093,
+            "Belkin wemo motion sensor": 84,
+            "__unknown__": 9,
+            "Samsung SmartCam": 1,
+            "Dropcam": 1,
+            "Belkin Wemo switch": 1
+          },
+          "Belkin wemo motion sensor": {
+            "Belkin wemo motion sensor": 4229,
+            "Belkin Wemo switch": 2542,
+            "__unknown__": 325,
+            "Amazon Echo": 1,
+            "Samsung SmartCam": 1,
+            "Dropcam": 3
+          },
+          "Belkin Wemo switch": {
+            "Belkin Wemo switch": 5954,
+            "Belkin wemo motion sensor": 746,
+            "__unknown__": 347,
+            "Smart Things": 3,
+            "Samsung SmartCam": 1
+          },
+          "Dropcam": {
+            "Dropcam": 7190
+          },
+          "Netatmo Welcome": {
+            "Netatmo Welcome": 7121
+          },
+          "Samsung SmartCam": {
+            "Samsung SmartCam": 7190
+          },
+          "Smart Things": {
+            "Smart Things": 7186,
+            "Dropcam": 3,
+            "Withings Smart Baby Monitor": 1
+          },
+          "HP Printer": {
+            "__unknown__": 312,
+            "Belkin wemo motion sensor": 1767,
+            "Belkin Wemo switch": 3074,
+            "Smart Things": 68,
+            "Amazon Echo": 3,
+            "Samsung SmartCam": 6
+          },
+          "TP-Link Smart plug": {
+            "Dropcam": 7,
+            "Belkin wemo motion sensor": 1160,
+            "Belkin Wemo switch": 510,
+            "__unknown__": 53,
+            "Amazon Echo": 31,
+            "Netatmo Welcome": 5,
+            "Withings Smart Baby Monitor": 2,
+            "Samsung SmartCam": 3
+          }
+        }
+      }
+    }
+  }
+}
