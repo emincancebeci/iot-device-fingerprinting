@@ -1,0 +1,35 @@
+{
+  "experiment": "rejection-transfer-v1",
+  "decision_schema": "calibrated-rejection-v2",
+  "feature_schema": "window-features-v5-protocol",
+  "source": "reports/extended-development-v1.json",
+  "source_sha256_lf": "935be4dbf2229efa7beb2b0624f8fde6bfc065d88c6545a20f5868b3c60b8d89",
+  "periods_utc": {
+    "selection": ["2016-11-18", "2016-11-23"],
+    "audit": ["2016-11-23", "2017-01-01"]
+  },
+  "window_roles": "development_reuse_start_inclusive_end_exclusive",
+  "families": ["rf", "xgb"],
+  "variants": ["13d_original", "13d_recalibrated", "13d_raw", "43d", "43d_raw"],
+  "pair_variants": ["43d_pair", "43d_pair_13d_gate"],
+  "pair_variants_rule": "43d calibrated winners; tune rejection only on predicted Belkin labels using the 43d or original 13d maximum probability, respectively",
+  "control_threshold": 0.5,
+  "reject_when": "score_strictly_below_threshold",
+  "grid_denominator": 100,
+  "max_false_reject_global_and_per_observed_class": 0.05,
+  "threshold_order": ["max_unknown_macro_recall", "min_threshold"],
+  "candidate_order": ["max_unknown_macro_recall", "max_observed_macro_f1_after_rejection", "min_global_false_rejection", "plan_order"],
+  "history": "configs/belkin-history-v1.json",
+  "echo_check": {
+    "applied_after_belkin": true,
+    "packets_gt": 217,
+    "previous_consecutive_minutes": 5,
+    "minimum_accepted_echo_votes": 4,
+    "votes_from": "original_accepted_predictions",
+    "only_relabel_accepted": true,
+    "used_for_selection": false
+  },
+  "refit_models_or_calibration": false,
+  "independent_test": false,
+  "select_for_panel": false
+}
