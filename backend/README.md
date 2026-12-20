@@ -2,10 +2,11 @@
 
 FastAPI, varsayılan SQLite ve isteğe bağlı PostgreSQL ile çalışır.
 
-- [app/api/](app/api/): yükleme, analiz durumu, cihaz, tahmin, uyarı ve özet uçları.
-- [app/core/](app/core/): yapılandırma ve token doğrulama.
-- [app/db/](app/db/): tablolar ve veritabanı erişimi.
-- [app/services/](app/services/): analiz işi yönetimi ve işçi entegrasyonu.
+[app/main.py](app/main.py) token doğrulamasını, yükleme, durum ve sonuç uçlarını
+ve tek arka plan işçisini yönetir. [app/analysis_store.py](app/analysis_store.py)
+işleri ve JSON sonuçlarını saklar. Panel cihaz geçmişini bu sonuçtan çıkarır.
+Ayrı cihaz, tahmin veya uyarı uçları yoktur. `app/api/`, `app/core/`, `app/db/`
+ve `app/services/` ilerideki ayrıştırma için ayrılmış dizinlerdir.
 
 ## Yerel API'yi çalıştırma
 

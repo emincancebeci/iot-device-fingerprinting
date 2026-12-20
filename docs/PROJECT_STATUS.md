@@ -65,7 +65,7 @@ Depo: https://github.com/emincancebeci/iot-device-fingerprinting
 - İlk bilinmeyen deneyi `open-set-v1`: ortak 22 özellikli RF ve XGBoost, yalnız HP Printer / TP-Link Smart plug ile karşılaştırıldı. İlk doğrulama yarısında seçilen **RF + 0,56 eşik** geçici aday. Sonraki yarıda bilinmeyen macro recall **%97,24**, precision **%59,35**, F1 **%74,03**; bilinen yanlış ret **%7,20**, seçimdeki %5 bütçesini aştı. Echo yanlış ret %30,74. Nihai karar dondurulmadı; bu bağımsız test değildir.
 - `calibration-v1`: aynı 22 özellikte 23 Eylül ilk 18 saat fit / son 6 saat bilinen kalibrasyonu yapıldı; ham/temperature kontrolleri karşılaştırıldı. Seçimde **yeni RF + T≈1,203 + eşik 0,50** geçici aday oldu. Sonraki doğrulama yarısında bilinmeyen macro recall **%96,89**, precision **%70,51**, F1 **%81,97**, global yanlış ret **%4,38**; ancak Echo yanlış ret **%30,88**. Sınıf bazlı bütçe başarısız; karar dondurulmadı. Globalde v1'e fark yalnız kalibrasyona bağlanamaz: fit verisi/ret kuralı da değişti.
 - Echo teşhisi tamamlandı: 222 reddin 218'i 02:00–06:00 UTC aralığında, 216'sında eşik öncesi ilk tahmin Netatmo Welcome. Reddedilen grupta medyan 1.248 paket, doğru kabul edilen grupta 22 paket. Bu ilişki, kullanıcı etkinliğini veya tek bir özelliğin nedensel etkisini kanıtlamaz.
-- Son kontrolde **48 Python testi ve 2 JavaScript testi geçti**, `pip check` sorun bildirmedi. Sekiz kapalı-küme modeli, iki ret deneyi ve Echo teşhisi kayıtlı modellerden tekrar doğrulandı.
+- 15 Aralık kontrolünde 48 Python ve 2 JavaScript testi geçti. Önceki geliştirme kontrollerinde sekiz kapalı-küme modeli, iki ret deneyi ve Echo teşhisi kayıtlı modellerden tekrar doğrulandı.
 - Echo dayanıklılık deneyinde ham hacim toplamları yerine iki yön payı kullanıldı. Eğitimdeki Echo maksimumunu aşan 216 sonraki-yarı penceresinde iki ailede de doğru tahmin 0/216 kaldı. Yeni görünüm seçilmedi.
 - İkinci Echo deneyi, birleşik boyut istatistikleri yerine giden/gelen ortalama paket boyutlarını denedi. Yoğun 216 pencerede doğru kabul iki modelde de 0 kaldı, bilinmeyen macro recall geriledi. Aday seçilmedi.
 - Yerel PCAP tahmin demosu çalışıyor: cihaz listesi olmadan v5 özelliklerini çıkarır ve kayıtlı geçici RF-temperature ile pencere kararlarını JSON'a yazar. 24 Eylül ham kaydından üretilen 20.079 unicast pencere içindeki 11.450 puanlanan bilinen pencerenin skor ve kararları kayıtlı v5 CSV yoluyla birebir eşleşti. Bu bir entegrasyon kontrolüdür; yeni model eğitimi, eşik seçimi veya başarı ölçümü değildir.
@@ -106,13 +106,13 @@ Hedeflenen kullanıcı akışı:
 | RF ve XGBoost | Aynı deney düzeninde karşılaştırma | İlk doğrulama karşılaştırması tamam |
 | Bilinmeyen cihaz | Güven skoru, eşik, uyarı | 25 Eylül'de iki tür için bilinmeyen F1 %95,63. Panel pencere kararını gösterir. Yoğun Echo sorunu açık |
 | FastAPI | Yükleme, analiz takibi, cihaz/tahmin/uyarı sorguları | Token korumalı yerel yükleme, durum ve pencere sonucu hazır; ayrı cihaz/uyarı uçları yok |
-| PostgreSQL | Cihaz, analiz, tahmin ve uyarı kayıtları | Tasarım notları var; uygulanmadı |
+| PostgreSQL | Cihaz, analiz, tahmin ve uyarı kayıtları | `analyses` tablosunda iş ve pencere sonuçları saklanıyor. Bağımsız cihaz ve uyarı kayıtları eksik |
 | React/Vite panel | Listeler, filtreler, grafikler | Yerel yükleme, durum, özet ve filtreli pencere listesi ile cihaz geçmişi hazır; grafik yok |
-| Docker Compose | Belgelenmiş tek komutla yerel kurulum | Henüz yok |
+| Docker Compose | Belgelenmiş tek komutla yerel kurulum | Yerel model ve iki gizli değer hazırken [tek komutla](demo.md) uygulama ve PostgreSQL çalışıyor |
 | Rapor/sunum | Yöntem, deneyler, sınırlılıklar, demo | Teknik notlar var; nihai teslim belgeleri yok |
 | Drift | Cihaz davranışının zamanla sapmasını izleme | İsteğe bağlı; başlanmadı |
 
-Nihai testte bilinen Macro-F1 %85 hedefini geçti. 200 tek pencere model çağrısının tamamı bu makinede 1 saniyenin altında kaldı. Zamansal ayrım ve token korumalı API mevcut. Compose ile taşınabilirlik henüz sağlanmadı.
+Nihai testte bilinen Macro-F1 %85 hedefini geçti. 200 tek pencere model çağrısının tamamı bu makinede 1 saniyenin altında kaldı. Zamansal ayrım ve token korumalı analiz uçları mevcut. Compose model dosyasını ana makineden salt okunur bağlar.
 
 Canlı trafik yakalama, otomatik engelleme, firewall entegrasyonu, şifreli içerik çözme, fiziksel cihazlarla veri toplama, çoklu kullanıcı/rol ve bulut dağıtımı kapsam dışındadır.
 
@@ -674,12 +674,12 @@ doğrulandı. Ret öncesi 728 bilinen hatasının 703'ü iki Belkin sınıfı ar
 
 ## 9. Sınırlar ve henüz başaramadıklarımız
 
-- Bir ağdan yalnızca üç ardışık kayıt kullanılıyor. Çoğu cihaz/model sınıfında tek fiziksel örnek var; başka örneklere/ağlara genelleme kanıtlanmadı.
+- İlk nihai deney bir ağdan üç ardışık kayda dayanır. Çoğu sınıfta tek fiziksel örnek var. Sonraki dönemlerde ve YourThings karşılaştırmasında başarı değişti. Farklı cihaz ve ağlara genelleme açık.
 - Pencereler zamansal olarak ilişkili. Binlerce pencere binlerce bağımsız fiziksel deney demek değildir.
 - Doğrulama günü geliştirme için tekrar kullanıldıkça ona uyum riski artar. Bütün denemeler kaydedilmeli; nihai test model/eşik seçiminde kullanılmamalı.
 - Zamanlama, ilk protokol oranları ve dar kapsamlı IPv4 DNS/hedef özellikleri 23/24 Eylül için eklendi. IPv6 tek gruptur; IPv6 hedefleri, TCP/şifreli DNS, mDNS ve sıkıştırılmış sorular ayrıştırılmaz. Eski 10/15/22 özellikli sonuçlar korunuyor; v6 iyileşme sağlamadı.
 - Doğrulamanın ikinci yarısında Echo yanlış reti %30,88, nihai testte %0,63 (9/1.438) oldu. Bu doğrulama yarısında 216 Echo penceresi 23 Eylül maksimumu olan 217 paketi aştı. Testte en yoğun Echo penceresi 211 paket içerdi. Yoğun trafik sorunu açık. Saha yanlış alarm oranı ölçülmedi.
-- Yerel API tek süreçte tek arka plan işçisiyle çalışır. SQLite son sekiz biten işi saklar; yarım işler otomatik tekrar çalıştırılmaz. İlk panel yereldir; PostgreSQL, ayrı işçi servisi ve Docker Compose henüz yoktur.
+- API tek arka plan işçisiyle çalışır. SQLite veya PostgreSQL son sekiz biten işi saklar. Yarım işler otomatik tekrar çalıştırılmaz. Compose uygulama ve veritabanını başlatır. Ayrı işçi servisi yoktur.
 - Son rapor, sunum ve demo videosu hazırlanmadı. Mevcut belge, bitirme raporunun yerine geçmez.
 - Otomatik testler ve ham veri doğrulamaları her olası dosyanın hatasız işleneceğini garanti etmez.
 
@@ -724,8 +724,9 @@ Windows/PowerShell; proje klasörü `C:/Users/Emincan/Desktop/iot_proje`. Python
 
 Sabit paketler [requirements.txt](../requirements.txt) içinde: Scapy 2.8.0, scikit-learn 1.9.1, NumPy 2.5.5, SciPy 1.18.1, joblib 1.6.0, threadpoolctl 3.8.0, XGBoost 3.4.1. Yeni ortamda uyumluluk varsayılmamalı; sürümler ve testler doğrulanmalıdır.
 
-Yerel model dosyaları:
+Yerel model örnekleri
 
+- `models/rf-calibration-v1.joblib` (panel)
 - `models/rf-baseline-v1.joblib`
 - `models/xgb-baseline-v1.joblib`
 - `models/xgb-baseline-v1.ubj`
@@ -1023,8 +1024,7 @@ tam doğrulama veya nihai test olarak kullanılamaz.
   model ayarları değişmedi. 10 Nisan'ı yeniden seçimde veya bağımsız
   testte kullanma.
 - 118 Python ve 2 JavaScript testi geçti. `pip check` temiz. Ayrı
-  bağlantı tanımlı olmadığından 2 PostgreSQL testi atlandı. Bu aşamanın
-  commit'leri yerel, gönderim için yeni onay gerekiyor.
+  bağlantı tanımlı olmadığından 2 PostgreSQL testi atlandı.
 
 ### 20 Aralık 2026 — Son geliştirme turu, göreli zamanlama
 
@@ -1063,7 +1063,17 @@ Kayıtlı v5 sayımları birebir üretildi. V9 dosya özeti ve olasılık sütun
 sırası doğrulandı. 28.930 doğru ret, 684 yanlış ret ve 2.147 yanlış
 kabulden bilinmeyen F1 yeniden hesaplandı. 121 Python ve 2 JavaScript
 testi geçti. İki PostgreSQL testi bağlantı olmadığı için atlandı.
-`pip check` geçti. Yeni commit'ler yerel ve gönderim onayı bekliyor.
+`pip check` geçti.
+
+### 20 Aralık 2026 — GitHub ve demo kontrolü
+
+Onaylanan altı commit (`7cf08ff`, `5b87b1c`, `9107a9c`, `d7046a6`,
+`dcfb139`, `049e585`) GitHub'a gönderildi. Uzak `main` üzerinde `049e585`
+doğrulandı. [PostgreSQL dahil Actions](https://github.com/emincancebeci/iot-device-fingerprinting/actions/runs/50656321709)
+geçti. Yerelde 123 Python testinin 121'i geçti, iki PostgreSQL testi atlandı.
+İki JavaScript testi, Vite derlemesi ve `pip check` geçti. `verify_demo`
+iki sentetik cihaz, altı pencere, iki puanlama ve SQLite'tan aynı sonucu
+yeniden okumayı doğruladı. Gerçek test kayıtları tekrar puanlanmadı.
 
 **Devam noktası** — Bu turda başka ayar taraması yapma. Mevcut panelle
 demo ve sonuç belgelerini tamamla. Tam doğrulama için başka bir ortamdan

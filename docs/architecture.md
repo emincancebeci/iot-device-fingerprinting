@@ -1,45 +1,47 @@
-# Mimari kararlar
+# Çalışan sistemin mimarisi
 
-## Veri yolu
+Uygulamanın ve araştırmanın ortak noktası cihazın bir dakikalık trafiğinden
+üretilen sayısal özelliklerdir. Panel hazır bir modeli kullanır. Bir dosya
+yüklemek modeli eğitmez veya eşiği değiştirmez.
 
-Web paneli → token korumalı API → analiz kaydı → ayrı analiz işçisi → PCAP okuma → cihaz/pencere özellikleri → kayıtlı model → tahmin ve uyarı → PostgreSQL → panel.
+## Bir yüklemenin yolu
 
-Eğitim çevrimdışı komutlarla yapılacak; kullanıcı yüklemeleri modeli yeniden eğitmeyecek.
+1. [React paneli](../frontend/src/main.jsx) Ethernet içeren PCAP veya
+   PCAPNG dosyasını [FastAPI'ye](../backend/app/main.py) gönderir. Analiz
+   uçları Bearer token ister. Paketli modda aynı sunucu paneli de sunar.
+2. API en fazla dört bitmemiş iş için yer ayırır. Akışı geçici dosyaya
+   yazar, 512 MiB sınırını ve biçim imzasını denetler. Sıraya alınan
+   işe kimlik verir. Panel durum ve sonuç için bu kimliği kullanır.
+3. API içindeki tek arka plan işçisi [analiz komutunu](../scripts/analyze-capture.py)
+   alt süreçte çalıştırır. Bu komut [PCAP okuyucusunu](../scripts/inspect-pcap.py)
+   çağırır. Geçici CSV'deki uygun pencerelerin 22 sayısal özelliği RF'ye gider.
+   MAC ve pencere başlangıcı yalnızca gruplama ve sonuç eşlemesinde kullanılır.
+4. [Karar dosyası](../reports/calibration-v1-decision.json) ile modelin
+   özeti, özellikleri, sıcaklığı ve etiket sırası denetlenir. En yüksek
+   kalibre skor 0,50 altındaysa sonuç bilinmeyen adayıdır. Eksik sınır
+   pencereleri ve beş paketten az trafik ayrı durumlarla gösterilir.
+5. [Kayıt katmanı](../backend/app/analysis_store.py) JSON sonucunu veya
+   hatayı saklar. Normal akışta geçici dosyalar temizlenir. Panel sonucu
+   alır ve [cihaz geçmişini](../frontend/src/device-history.js) aynı analizden çıkarır.
 
-İlk yerel dikey kesit [analyze-capture.py](../scripts/analyze-capture.py):
-PCAP → mevcut v5 özellik çıkarımı → kayıtlı geçici RF-temperature → pencere
-kararlarını içeren JSON. Etiket listesi gerekmez; çıktıdaki MAC ve zaman
-modele verilmez. İlk [yerel API](../backend/README.md), bearer token korumalı
-yüklemeyi bu komutu çağıran tek arka plan işçisine bağlar. İş durumları ve
-son sekiz sonuç yerel SQLite dosyasında tutulur. Yeniden başlatmada tamamlanan
-işlere erişilir; yarım kalan işler yeniden çalıştırılmadan başarısız olarak
-işaretlenir. PostgreSQL ve ayrı işçi servisi henüz yoktur.
+## Kayıt ve kurulum
 
-## Sorumluluklar
+`analyses` tablosunun alanları `id`, `status`, `result`, `error` ve
+`finished_at`. Başarılı ve başarısız son sekiz bitmiş iş birlikte tutulur.
+Başlangıçta kesilmiş yüklemeler silinir, sırada veya çalışırken kesilen
+işler başarısız olarak işaretlenir.
 
-- Backend HTTP istekleri ve veritabanı işlemlerini yönetir.
-- Ortak ML paketi paket okuma, pencereleme, özellikler, eğitim ve çıkarımı içerir.
-- İşçi, uzun dosya analizini HTTP isteğinden bağımsız yürütür.
-- Frontend durum, cihaz, tahmin ve uyarıları gösterir.
+- [Windows komutu](../scripts/start-local.ps1) yerel paneli derler.
+  Varsayılan kayıt `data/interim/analyses.sqlite3` dosyasıdır.
+- [Compose](../compose.yaml) uygulamayı ve PostgreSQL 18'i başlatır.
+  Veritabanı kalıcı bir birim kullanır. Model dışarıdan salt okunur bağlanır.
+  SQLite ve PostgreSQL arasında otomatik taşıma yoktur. Kurulum ve
+  sentetik kayıtla doğrulama [demo rehberinde](demo.md) anlatılır.
 
-Başlangıçta ek mesaj kuyruğu zorunlu değil; PostgreSQL analiz işleriyle çalışan tek işçi yeterli olabilir. İş sahiplenme ve yarıda kesilen işlerin durumu uygulama aşamasında tasarlanacak.
+## Tasarımın sınırı
 
-## Planlanan kayıtlar
-
-- Analiz: dosya kimliği, durum, başlangıç/bitiş, hata, model sürümü.
-- Cihaz: analiz/ağ bağlamında yerel kimlik ve ilk/son görülme.
-- Tahmin: cihaz, pencere sınırları, sınıf, skor, karar ve model sürümü.
-- Uyarı: cihaz/pencere, neden, zaman, ilgili analiz.
-
-Durumlar: `queued`, `running`, `completed`, `failed`.
-
-Pencere kararları: bilinen sınıf, bilinmeyen adayı, yetersiz veri. Tek pencerenin kararı cihazın bütün geçmişiyle aynı şey değildir; panelde son karar ve geçmiş ayrılacak.
-
-## Kısıtlar
-
-- Canlı trafik yakalama, otomatik engelleme, donanım toplama ve bulut dağıtımı kapsam dışında.
-- Şifreli içerik çözülmez; trafik metaverisi kullanılır.
-- DNS özellikleri yalnızca gözlenebilir olduğunda hesaplanır.
-- Ham dosya bütünüyle belleğe alınmaz.
-- Kullanıcı yüklemelerine boyut sınırı ve kontrollü hata işleme uygulanır.
-- Docker Compose uygulama kodu oluştuğunda eklenecek; bugünkü iskelet çalışır ürün değildir.
+Cihazlar, tahminler ve düşük güvenli pencereler tek analiz sonucunda
+birlikte yer alır. Bağımsız uyarı kaydı, analizler arası cihaz envanteri
+ve ayrı işçi servisi henüz yoktur. Etiketli araştırma verileri,
+[eğitim ve ölçüm protokolüne](experiment-protocol.md) göre çevrimdışı işlenir.
+`scripts/` çalışan kodu içerir. `ml/src/` gelecekteki düzenleme için iskelettir.
