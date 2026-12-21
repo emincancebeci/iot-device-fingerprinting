@@ -131,6 +131,7 @@ td[data-label="Güven"] { white-space: nowrap; font-variant-numeric: tabular-num
 .chart p { color: var(--muted); font-size: .8rem; }
 .no-chart { display: grid; place-items: center; min-height: 162px; }
 .timeline { position: relative; height: 152px; margin-top: 16px; }
+.timeline canvas { max-width: 100%; }
 .distribution { display: grid; gap: 8px; padding: 0; margin: 15px 0 0; font-size: .82rem; }
 .distribution li { display: grid; grid-template-columns: minmax(110px, 44%) 1fr 3ch; align-items: center; gap: 10px; }
 .distribution b { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
