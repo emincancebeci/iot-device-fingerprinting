@@ -45,6 +45,13 @@ Paket içeren ancak Ethernet çerçevesi bulunmayan kayıtlar analiz hatası dö
   dahil eder. Güven filtresi açıksa puanlanmamış satırlar dışarıda kalır.
   Filtreler birlikte uygulanır. Temizle bütün seçimleri sıfırlar.
 
+Chart.js grafikleri, sekmedeki sayfa yerine filtreye uyan tüm satırları
+kullanır. Tür dağılımında her MAC bir kez sayılır. Son puanlanan karar
+düşük güvenliyse cihaz bilinmeyen adaylarına girer. Puanlanmış penceresi
+olmayan cihazlar ayrı dilimdedir. Zaman grafiği her düşük güvenli pencereyi
+bir kez sayar. Bir cihazın üç uyarısı tek cihaz ve üç olay olarak görünür.
+UTC aralıkları seçimin süresine göre genişler. Aralık başı dahildir.
+
 Tabloda bir MAC adresine tıklayınca yalnız o cihazın geçmişi en yeniden
 eskiye açılır. Özet, bilinen / bilinmeyen adayı / puanlanmayan pencereleri
 ayrı sayar ve son puanlanan pencerenin kararını gösterir. Ana tabloya

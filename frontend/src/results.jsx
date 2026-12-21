@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { emptyFilters, selectAnalysis } from "./analysis.js";
+import { Charts } from "./charts.jsx";
 
 const decisions = {
   known: "Bilinen", unknown_candidate: "Bilinmeyen adayı",
@@ -106,6 +107,7 @@ export function Results({ result, onDeviceSelect }) {
     <Filters devices={result.devices} value={filters} set={(next) => { setFilters(next); setPage(0); }} />
     {selection.error && <p className="error" role="alert">{selection.error}</p>}
     <p className="filter-note">Tür, cihazın tüm analizdeki son kabul edilen sınıfıdır. Uyarı pencerelerine sınıf atanmaz.</p>
+    {onDeviceSelect && <Charts selection={selection} />}
     {onDeviceSelect && <div className="views" role="group" aria-label="Sonuç görünümü">
       {Object.entries(views).map(([key, name]) => <button type="button" key={key} aria-pressed={key === view}
         onClick={() => { setView(key); setPage(0); }}>{name} <span>{number.format(selection[key].length)}</span></button>)}

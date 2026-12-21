@@ -71,6 +71,23 @@ button.secondary:hover:not(:disabled) { background: #e8edf5; }
 .views button { border: 0; background: transparent; font-size: .88rem; color: var(--muted); }
 .views button:hover:not(:disabled), .views button[aria-pressed=true] { background: #e8edf5; color: var(--blue); }
 .views span { margin-left: 5px; font: .78rem var(--mono); }
+.charts { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); margin: 20px 0; }
+.chart { background: #fff; padding: 20px; min-width: 0; border: 1px solid var(--line); border-radius: 12px; }
+.chart h2 { margin: 0 0 4px; }
+.chart p { color: var(--muted); font-size: .8rem; }
+.no-chart { display: grid; place-items: center; min-height: 162px; }
+.timeline { position: relative; height: 152px; margin-top: 16px; }
+.distribution { display: flex; gap: 20px; align-items: center; margin-top: 16px; min-height: 150px; }
+.ring { width: 136px; height: 136px; position: relative; flex: none; }
+.ring strong { position: absolute; inset: 0; align-content: center; text-align: center; font-size: 1.38rem; pointer-events: none; }
+.ring small { display: block; color: var(--muted); font-size: .75rem; font-weight: 500; }
+.distribution ul { flex: 1; padding: 0; margin: 0; display: grid; gap: 8px; font-size: .8rem; }
+.distribution li { display: grid; grid-template-columns: 9px 1fr auto; gap: 8px; align-items: center; }
+.distribution i { width: 9px; height: 9px; border-radius: 3px; }
+@media (max-width: 440px) {
+  .distribution { flex-direction: column; }
+  .distribution ul { width: 100%; }
+}
 @media (max-width: 1230px) {
   .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .filters .clear { grid-column: auto; grid-row: auto; justify-self: start; }
