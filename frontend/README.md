@@ -28,6 +28,9 @@ npm.cmd --prefix frontend run dev
 
 Vite'ın yazdığı yerel adresi aç (varsayılan `http://127.0.0.1:5173`).
 Aynı API tokenı ile Ethernet PCAP/PCAPNG yükle veya kayıtlı bir analiz kimliğini sorgula.
+İlk ekranda dosya seçiciyi kullanabilir veya kaydı bırakma alanına
+sürükleyebilirsin. Birden çok dosya bırakıldığında yalnız ilki seçilir.
+Dosya ancak **Analizi başlat** düğmesiyle gönderilir.
 Paket içeren ancak Ethernet çerçevesi bulunmayan kayıtlar analiz hatası döndürür.
 İstemci analiz durumunu otomatik izler. Token yalnız sayfa belleğinde kalır.
 
@@ -44,6 +47,9 @@ Paket içeren ancak Ethernet çerçevesi bulunmayan kayıtlar analiz hatası dö
 - İki tarih sınırı UTC pencere dakikasını, iki güven sınırı yüzde değerini
   dahil eder. Güven filtresi açıksa puanlanmamış satırlar dışarıda kalır.
   Filtreler birlikte uygulanır. Temizle bütün seçimleri sıfırlar.
+
+Dar ekranlarda sonuçların üstündeki düğme yükleme ve sorgulamayı yeniden açar.
+Filtreler daraltılabilir. Tablo, küçük ekranlarda sütun adlarıyla dikey okunur.
 
 Chart.js grafikleri, sekmedeki sayfa yerine filtreye uyan tüm satırları
 kullanır. Tür dağılımında her MAC bir kez sayılır. Son puanlanan karar

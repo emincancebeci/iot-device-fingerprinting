@@ -9,6 +9,33 @@ const phases = { uploading: "Yükleniyor", queued: "Sırada", running: "Analiz e
   completed: "Tamamlandı", failed: "Başarısız" };
 const uuid = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
+function CapturePrompt({ file, busy, input, onFile }) {
+  const [dragging, setDragging] = useState(false);
+  return <div className={`capture-prompt ${dragging ? "dragging" : ""}`}
+    onDragOver={(event) => { event.preventDefault(); if (!busy) setDragging(true); }}
+    onDragLeave={() => setDragging(false)}
+    onDrop={(event) => {
+      event.preventDefault();
+      setDragging(false);
+      if (busy || !event.dataTransfer.files.length) return;
+      const transfer = new DataTransfer();
+      transfer.items.add(event.dataTransfer.files[0]);
+      input.current.files = transfer.files;
+      onFile(input.current.files[0]);
+    }}>
+    <svg aria-hidden="true" width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="currentColor" strokeWidth="2">
+      <rect width="72" height="72" rx="21" fill="#def3f0" stroke="none" />
+      <path d="M22 33V17h20l9 9v29H22V44M41 17v11h10M16 39h11l4-9 5 16 4-7h6" strokeLinejoin="round" />
+    </svg>
+    <h2>{busy ? "Analiz sürüyor" : file ? file.name : "PCAP kaydını buraya bırak"}</h2>
+    <p>{busy ? "Pencereler hazır olduğunda sonuçlar burada görünecek."
+      : file ? "API tokenını girip analizi başlatabilirsin." : "Ethernet trafiği içeren bir PCAP veya PCAPNG dosyası seç."}</p>
+    {!busy && <button type="button" className="secondary" onClick={() => input.current.click()}>
+      {file ? "Dosyayı değiştir" : "Dosya seç"}
+    </button>}
+  </div>;
+}
+
 async function request(path, token, options = {}) {
   let response;
   try {
@@ -63,6 +90,8 @@ function App() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [selectedMac, setSelectedMac] = useState(null);
+  const [showForm, setShowForm] = useState(false);
+  const input = useRef(null);
   const opener = useRef(null);
   const busy = Boolean(job) || phase === "uploading";
   const hasDevice = Boolean(result && selectedMac);
@@ -84,6 +113,7 @@ function App() {
           );
           if (controller.signal.aborted) return;
           setResult({ ...payload, devices, alerts, id: job.id });
+          setShowForm(false);
           setJob(null);
         } else if (status.status === "failed") {
           setError(status.error === "analysis_interrupted"
@@ -150,15 +180,28 @@ function App() {
   }
 
   return <>
-    <header className="masthead"><span>IoT / Trafik analizi</span><span className="environment">Yerel oturum</span></header>
+    <header className="masthead">
+      <div className="brand">
+        <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32">
+          <rect width="32" height="32" rx="9" fill="#6fe1ca" />
+          <path d="M5 16h5l3-8 5 16 3-8h6" fill="none" stroke="#123944" strokeWidth="2.5" strokeLinejoin="round" />
+        </svg>
+        IoT Trafik Analizi
+      </div>
+      <span className="environment">Yerel oturum</span>
+    </header>
     <main className="shell">
-      <aside className="rail" aria-label="Analiz işlemleri">
+      {result && <button type="button" className="secondary toggle" aria-expanded={showForm}
+        aria-controls="actions" onClick={() => setShowForm(!showForm)}>
+        {showForm ? "İşlemleri kapat" : "Yeni kayıt veya analiz sorgusu"}
+      </button>}
+      <aside id="actions" className={`rail ${result && !showForm ? "folded" : ""}`} aria-label="Analiz işlemleri">
         <section aria-labelledby="upload-title">
           <h2 id="upload-title">Yeni kayıt</h2>
           <form onSubmit={upload}>
             <label>API tokenı<input type="password" autoComplete="off" placeholder="Yerel API tokenını gir" value={token}
               disabled={busy} onChange={(e) => setToken(e.target.value)} /></label>
-            <label><span>PCAP dosyası</span><input type="file" accept=".pcap,.pcapng,.cap" disabled={busy}
+            <label><span>PCAP dosyası</span><input ref={input} type="file" accept=".pcap,.pcapng,.cap" disabled={busy}
               onChange={(e) => setFile(e.target.files[0] ?? null)} /></label>
             <small className="muted">PCAP / PCAPNG · En fazla 512 MiB</small>
             <button type="submit" disabled={busy}>{busy ? "Analiz sürüyor…" : "Analizi başlat"}</button>
@@ -171,7 +214,7 @@ function App() {
               placeholder="Analiz kimliğini yapıştır" /></label>
             <button type="submit" className="secondary" disabled={busy}>Sorgula</button>
           </form>
-          <div className={`status-banner ${busy ? "active" : ""}`} role="status">
+          <div className={`status-banner ${phase}`} role="status">
             <span aria-hidden="true" />{phases[phase] ?? "Analiz seçilmedi"}
           </div>
           {error && <p className="error" role="alert">{error}</p>}
@@ -179,10 +222,14 @@ function App() {
       </aside>
       <section className="workspace" aria-labelledby={hasDevice ? "device-title" : "table-title"}>
         <div hidden={hasDevice}>
-          <h1 id="table-title">{result ? "Analiz özeti" : "Trafik analizi"}</h1>
+          <h1 id="table-title">{result ? "Analiz özeti" : "Cihazları tanı"}</h1>
           {result
             ? <Results key={result.id} result={result} onDeviceSelect={selectDevice} />
-            : <p className="empty-row">{busy ? "Sonuç bekleniyor…" : "Bir PCAP yükle veya kayıtlı bir analizi kimliğiyle aç."}</p>}
+            : <>
+              <p className="intro">Ağ kaydındaki cihazları, güven skorlarını ve düşük güvenli dakikaları incele.</p>
+              <CapturePrompt file={file} busy={busy} input={input} onFile={setFile} />
+              <p className="provisional">Her cihaz için 60 saniyelik pencereler oluşturulur. İlk ve son dakika ile beşten az paket içeren dakikalar puanlanmaz.</p>
+            </>}
         </div>
         {hasDevice && <DeviceDetails mac={selectedMac} result={result} onBack={backToResults} />}
         {result && <p className="provisional">Model · <span>{result.candidate}</span> · Eşik {confidence(result.threshold)}<br />

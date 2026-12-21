@@ -12,6 +12,7 @@ const number = new Intl.NumberFormat("tr-TR");
 const date = new Intl.DateTimeFormat("tr-TR", { dateStyle: "short", timeStyle: "short", timeZone: "UTC" });
 
 export function confidence(value) {
+  if (value < 0.5 && value >= 0.4995) return "< %50";
   return value == null ? "—" : `%${number.format(Math.round(value * 1000) / 10)}`;
 }
 
@@ -63,20 +64,23 @@ function Rows({ view, rows, onDeviceSelect, page, setPage }) {
         <thead><tr>{onDeviceSelect && <th>Cihaz (MAC)</th>}{titles.map((title) => <th key={title}>{title}</th>)}</tr></thead>
         <tbody>{rows.slice(start, start + pageSize).map((row) =>
           <tr key={devices ? row.mac : `${row.mac}/${row.window_start_utc}`}>
-            {onDeviceSelect && <td><button type="button" className="device-link mono"
+            {onDeviceSelect && <td data-label="Cihaz"><button type="button" className="device-link mono"
               onClick={(e) => onDeviceSelect(row.mac, e.currentTarget)}>{row.mac}</button></td>}
-            <td>{date.format(new Date(devices ? row.lastUtc : row.window_start_utc))}</td>
+            <td data-label={titles[0]}>{date.format(new Date(devices ? row.lastUtc : row.window_start_utc))}</td>
             {devices ? <>
-              <td><Decision row={row.latest} /></td><td>{confidence(row.latest?.confidence)}</td>
-              <td>{number.format(row.known + row.unknown + row.unscored)}</td>
-              <td className={row.unknown ? "unknown_candidate" : ""}>{number.format(row.unknown)}</td>
+              <td data-label={titles[1]}><Decision row={row.latest} /></td>
+              <td data-label={titles[2]}>{confidence(row.latest?.confidence)}</td>
+              <td data-label={titles[3]}>{number.format(row.known + row.unknown + row.unscored)}</td>
+              <td data-label={titles[4]} className={row.unknown ? "unknown_candidate" : ""}>{number.format(row.unknown)}</td>
             </> : alerts ? <>
-              <td className="unknown_candidate">Düşük güven</td>
-              <td>{confidence(row.confidence)}</td><td>{confidence(row.threshold)}</td>
+              <td data-label={titles[1]} className="unknown_candidate">Düşük güven</td>
+              <td data-label={titles[2]}>{confidence(row.confidence)}</td>
+              <td data-label={titles[3]}>{confidence(row.threshold)}</td>
             </> : <>
-              <td>{number.format(row.packet_count)}</td>
-              <td className={row.status}>{decisions[row.status]}</td>
-              <td>{row.label ?? "—"}</td><td>{confidence(row.confidence)}</td>
+              <td data-label={titles[1]}>{number.format(row.packet_count)}</td>
+              <td data-label={titles[2]} className={row.status}>{decisions[row.status]}</td>
+              <td data-label={titles[3]}>{row.label ?? "—"}</td>
+              <td data-label={titles[4]}>{confidence(row.confidence)}</td>
             </>}
           </tr>)}</tbody>
       </table>
@@ -95,6 +99,7 @@ export function Results({ result, onDeviceSelect }) {
   const [filters, setFilters] = useState(emptyFilters);
   const [view, setView] = useState(onDeviceSelect ? "devices" : "windows");
   const [page, setPage] = useState(0);
+  const [expanded, setExpanded] = useState(() => window.innerWidth > 760);
   const selection = useMemo(() => selectAnalysis(result, filters), [result, filters]);
   const counts = selection.devices;
   return <section className="results" aria-label="Filtrelenmiş analiz">
@@ -104,9 +109,12 @@ export function Results({ result, onDeviceSelect }) {
       <div><dt>Uyarı</dt><dd>{number.format(selection.alerts.length)}</dd></div>
       <div><dt>Puanlanmayan</dt><dd>{number.format(counts.reduce((n, d) => n + d.unscored, 0))}</dd></div>
     </dl>}
-    <Filters devices={result.devices} value={filters} set={(next) => { setFilters(next); setPage(0); }} />
+    <details className="filter-box" open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)}>
+      <summary>Filtreler <span>{Object.values(filters).filter(Boolean).length || ""}</span></summary>
+      <Filters devices={result.devices} value={filters} set={(next) => { setFilters(next); setPage(0); }} />
+      <p className="filter-note">Tür, cihazın tüm analizdeki son kabul edilen sınıfıdır. Uyarı pencerelerine sınıf atanmaz.</p>
+    </details>
     {selection.error && <p className="error" role="alert">{selection.error}</p>}
-    <p className="filter-note">Tür, cihazın tüm analizdeki son kabul edilen sınıfıdır. Uyarı pencerelerine sınıf atanmaz.</p>
     {onDeviceSelect && <Charts selection={selection} />}
     {onDeviceSelect && <div className="views" role="group" aria-label="Sonuç görünümü">
       {Object.entries(views).map(([key, name]) => <button type="button" key={key} aria-pressed={key === view}
