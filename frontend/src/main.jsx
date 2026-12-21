@@ -185,24 +185,31 @@ function App() {
     <header className="masthead">
       <div className="brand">
         <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32">
-          <rect width="32" height="32" rx="9" fill="#6fe1ca" />
-          <path d="M5 16h5l3-8 5 16 3-8h6" fill="none" stroke="#123944" strokeWidth="2.5" strokeLinejoin="round" />
+          <rect width="32" height="32" rx="9" fill="#336762" />
+          <path d="M5 16h5l3-8 5 16 3-8h6" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinejoin="round" />
         </svg>
         IoT Trafik Analizi
       </div>
-      <span className="environment">Yerel oturum</span>
+      <div className="session">
+        <span className="environment">Yerel oturum</span>
+        {result && <button type="button" className="secondary toggle" aria-expanded={showForm}
+          aria-controls="actions" onClick={() => setShowForm(!showForm)}>
+          {showForm ? "İşlemleri kapat" : "Yeni kayıt / Sorgula"}
+        </button>}
+      </div>
     </header>
-    <main className="shell">
-      {result && <button type="button" className="secondary toggle" aria-expanded={showForm}
-        aria-controls="actions" onClick={() => setShowForm(!showForm)}>
-        {showForm ? "İşlemleri kapat" : "Yeni kayıt veya analiz sorgusu"}
-      </button>}
-      <aside id="actions" className={`rail ${result && !showForm ? "folded" : ""}`} aria-label="Analiz işlemleri">
+    <main className={result && !showForm ? "shell reading" : "shell"}>
+      <aside id="actions" className="rail" hidden={Boolean(result && !showForm)} aria-label="Analiz işlemleri">
         <section aria-labelledby="upload-title">
           <h2 id="upload-title">Yeni kayıt</h2>
           <form onSubmit={upload}>
             <label>API tokenı<input type="password" autoComplete="off" placeholder="Yerel API tokenını gir" value={token}
               disabled={busy} onChange={(e) => setToken(e.target.value)} /></label>
+            <details className="token-help">
+              <summary>Token neden gerekli?</summary>
+              <p>Yerel sunucu, dosya yüklemek ve kayıtlı analizleri okumak için bu anahtarı ister.
+                Panel anahtarı sayfa açıkken bellekte tutar.</p>
+            </details>
             <label><span>PCAP dosyası</span><input ref={input} type="file" accept=".pcap,.pcapng,.cap" disabled={busy}
               onChange={(e) => setFile(e.target.files[0] ?? null)} /></label>
             <small className="muted">PCAP / PCAPNG · En fazla 512 MiB</small>
@@ -213,7 +220,7 @@ function App() {
           <h2 id="status-title">Kayıtlı analiz</h2>
           <form className="lookup" onSubmit={openAnalysis}>
             <label>Analiz kimliği<input className="mono" value={lookup} disabled={busy} onChange={(e) => setLookup(e.target.value)}
-              placeholder="Analiz kimliğini yapıştır" /></label>
+              placeholder="Kimliği yapıştır" /></label>
             <button type="submit" className="secondary" disabled={busy}>Sorgula</button>
           </form>
           <div className={`status-banner ${phase}`} role="status">
@@ -224,7 +231,10 @@ function App() {
       </aside>
       <section className="workspace" aria-labelledby={hasDevice ? "device-title" : "table-title"}>
         <div hidden={hasDevice}>
-          <h1 id="table-title">{result ? "Analiz özeti" : "Cihazları tanı"}</h1>
+          <div className="workspace-title">
+            <h1 id="table-title">{result ? "Analiz özeti" : "Cihazları tanı"}</h1>
+            {result && <span className="analysis-id">Analiz kimliği <code>{result.id}</code></span>}
+          </div>
           {result
             ? <Results key={result.id} result={result} onDeviceSelect={selectDevice} />
             : <>
@@ -234,8 +244,7 @@ function App() {
             </>}
         </div>
         {hasDevice && <DeviceDetails mac={selectedMac} result={result} onBack={backToResults} />}
-        {result && <p className="provisional">Model · <span>{result.candidate}</span> · Eşik {confidence(result.threshold)}<br />
-          Uyarılar modelin düşük güvenli pencerelerini gösterir. Saldırı tespiti yapılmaz.</p>}
+        {result && <p className="provisional">Model · <span>{result.candidate}</span> · Eşik {confidence(result.threshold)}</p>}
       </section>
     </main>
   </>;

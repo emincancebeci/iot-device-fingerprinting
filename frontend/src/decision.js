@@ -31,11 +31,17 @@ export function deviceReason(device, threshold) {
   if (!latest) {
     const title = boundaries === unscored ? "Sadece sınır dakikaları"
       : boundaries === 0 ? "Yetersiz paket" : "Sınır ve yetersiz veri";
-    return [title, `Seçimde ${boundaries} sınır dakikası ve 5 paketten az trafik içeren ${unscored - boundaries} iç dakika var.`];
+    const reasons = [];
+    if (boundaries) reasons.push(`${boundaries} sınır dakikası eksik olabileceği için atlandı.`);
+    if (unscored > boundaries) reasons.push(`${unscored - boundaries} dakikada 5 paketlik alt sınıra ulaşılamadı.`);
+    return [title, reasons.join(" ")];
   }
   const [title, text] = decisionReason(latest, threshold);
   const time = new Date(latest.window_start_utc).toLocaleString("tr-TR", {
     dateStyle: "short", timeStyle: "short", timeZone: "UTC",
   });
-  return [title, `Son puanlanan dakika ${time} UTC. ${text} Seçimde ${known + unknown} puanlı dakikanın ${unknown} tanesi düşük güvenli.`];
+  const summary = !unknown ? "Düşük güven uyarısı yok." : !known
+    ? "Puanlanan tüm dakikalarda güven düşük."
+    : `${known + unknown} puanlı dakikanın ${unknown} tanesinde güven düşük.`;
+  return [title, `Son puanlanan dakika ${time} UTC. ${text} ${summary}`];
 }

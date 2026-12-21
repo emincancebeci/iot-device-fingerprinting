@@ -34,6 +34,12 @@ Dosya ancak **Analizi başlat** düğmesiyle gönderilir.
 Paket içeren ancak Ethernet çerçevesi bulunmayan kayıtlar analiz hatası döndürür.
 İstemci analiz durumunu otomatik izler. Token yalnız sayfa belleğinde kalır.
 
+**Yerel token** yükleme, durum ve sonuç uçlarına erişimi sınırlar. Analiz
+kimliği bir kaydı seçer. Erişim için ayrıca token gerekir. Uygulama başka
+bir yapay zekâ servisine anahtar göndermez. Sayfayı yenilemeden önce sonuç
+başlığındaki analiz kimliğini kopyala. Yeniledikten sonra token ve kimlikle
+aynı kaydı sorgulayabilirsin.
+
 ## Sonuçları okuma
 
 - **Cihazlar** sekmesinde her MAC bir satırdır. Son görülme ve son puanlanan
@@ -48,20 +54,32 @@ Paket içeren ancak Ethernet çerçevesi bulunmayan kayıtlar analiz hatası dö
   dahil eder. Güven filtresi açıksa puanlanmamış satırlar dışarıda kalır.
   Filtreler birlikte uygulanır. Temizle bütün seçimleri sıfırlar.
 
-Dar ekranlarda sonuçların üstündeki düğme yükleme ve sorgulamayı yeniden açar.
-Filtreler daraltılabilir. Tablo, küçük ekranlarda sütun adlarıyla dikey okunur.
+**Sıralama** menüsünden güveni azdan çoğa veya çoktan aza sırala. Masaüstünde
+**Güven** sütun başlığı da yönü değiştirir. Sıralama tüm filtrelenmiş
+satırlarda, sayfalama öncesinde uygulanır. Cihaz için seçimdeki son puanlı
+dakika, uyarı veya pencere için ilgili satırın skoru kullanılır. Eşit puanlar
+önceki sırasını korur. Puansız satırlar iki yönde de sonda kalır.
 
-Chart.js grafikleri, sekmedeki sayfa yerine filtreye uyan tüm satırları
+**Karar gerekçesi** altında kısa açıklamayı aç. Modelin en yüksek skorunun
+eşiği geçip geçmediğini veya o dakikanın neden puanlanmadığını görebilirsin.
+Bu açıklama kayıtlı kararı yorumlar. Hangi özelliğin ne kadar etkili olduğunu
+veya cihazın güvenli olup olmadığını belirlemez.
+
+**Yeni kayıt / Sorgula** düğmesi yükleme ve sorgulamayı yeniden açar.
+Filtreler ve grafikler daraltılabilir. Tablo, küçük ekranlarda sütun
+adlarıyla dikey okunur.
+
+Grafikler filtreye uyan tüm satırları
 kullanır. Tür dağılımında her MAC bir kez sayılır. Son puanlanan karar
 düşük güvenliyse cihaz bilinmeyen adaylarına girer. Puanlanmış penceresi
-olmayan cihazlar ayrı dilimdedir. Zaman grafiği her düşük güvenli pencereyi
+olmayan cihazlar gri çubukla gösterilir. Chart.js zaman grafiği her düşük güvenli pencereyi
 bir kez sayar. Bir cihazın üç uyarısı tek cihaz ve üç olay olarak görünür.
 UTC aralıkları seçimin süresine göre genişler. Aralık başı dahildir.
 
 Tabloda bir MAC adresine tıklayınca yalnız o cihazın geçmişi en yeniden
 eskiye açılır. Özet, bilinen / bilinmeyen adayı / puanlanmayan pencereleri
 ayrı sayar ve son puanlanan pencerenin kararını gösterir. Ana tabloya
-dönüşte görünüm, filtreler ve sayfa korunur. Cihaz ayrıntısı açıldığında o
+dönüşte görünüm, filtreler, sıralama ve sayfa korunur. Cihaz ayrıntısı açıldığında o
 analizdeki tüm geçmiş görünür ve ayrıca filtrelenebilir.
 
 Paketlemek için `npm.cmd --prefix frontend run build`, yerelde paketi önizlemek

@@ -3,7 +3,8 @@
 **Durum tarihi** 21 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü** `aa2aa66`.
 
 **Son durum** — [Panelde](../frontend/README.md) analiz başına cihaz envanteri,
-kalıcı uyarılar, ortak filtreler ve iki grafik hazır. [API](../backend/README.md)
+kalıcı uyarılar, ortak filtreler, güven sıralaması, karar gerekçeleri ve iki
+grafik hazır. [API](../backend/README.md)
 iki yeni sorgu sunuyor. Model ve test ayrımı korundu. Kontroller ve
 sonraki adımlar bölüm 13'te.
 
@@ -116,7 +117,7 @@ Hedeflenen kullanıcı akışı:
 | Bilinmeyen cihaz | Güven skoru, eşik, uyarı | Puanlanan pencerede düşük güven ayrı uyarı üretir. Yoğun Echo sorunu açık |
 | FastAPI | Yükleme, analiz takibi, cihaz/tahmin/uyarı sorguları | Token korumalı yükleme, durum, sonuç, cihaz ve uyarı uçları var |
 | PostgreSQL | Cihaz, analiz, tahmin ve uyarı kayıtları | `analyses` iş ve tahmin JSON'unu tutar. `analysis_devices` ve `analysis_alerts` ayrı tablolardır |
-| React/Vite panel | Listeler, filtreler, grafikler | Cihaz, pencere ve uyarı görünümleri ile iki Chart.js grafiği ortak filtreleri kullanır |
+| React/Vite panel | Listeler, filtreler, grafikler | Sıralanabilir listeler, tür dağılımı ve Chart.js zaman grafiği ortak filtreleri kullanır |
 | Docker Compose | Belgelenmiş tek komutla yerel kurulum | Yerel model ve iki gizli değer hazırken [tek komutla](demo.md) uygulama ve PostgreSQL çalışıyor |
 | Rapor/sunum | Yöntem, deneyler, sınırlılıklar, demo | [Teknik inceleme](project-review.md) ve [demo](demo.md) hazır. Nihai akademik rapor ve sunum açık |
 | Drift | Cihaz davranışının zamanla sapmasını izleme | İsteğe bağlı; başlanmadı |
@@ -786,10 +787,32 @@ git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje status --short
 
 ## 13. Kaldığımız yer ve sonraki oturum
 
+### 21 Aralık 2026 — Güven sıralaması ve karar açıklamaları
+
+Önceki beş commit `ec05dcd` sürümüne kadar onayla GitHub'a gönderildi ve
+uzak `main` doğrulandı. Sonraki yerel değişiklikler için ayrı onay gerekir.
+
+- `f6c5056` cihaz, uyarı, pencere ve cihaz geçmişini güvene göre iki yönde
+  sıralar. Önce filtreler, ardından ham skor sıralaması, en son sayfalama
+  uygulanır. Puansızlar her iki yönde sonda. Cihazda son puanlı dakika esas.
+- `26fc402` satırın eşik, sınır dakikası veya az paket gerekçesini gösterir.
+  Bu, kayıtlı karar kuralının açıklamasıdır. Özellik katkısı veya cihaz
+  güvenliği çıkarımı yapılmaz. Eşikte kabul ve puanlama kuralları değişmedi.
+- Sonuç ekranında yükleme, filtre ve grafikler daraltılabilir. Cihaz türleri
+  etiketli çubuklarla gösterilir. API tokenı korunur ve kullanım amacı giriş
+  alanında açıklanır. Model, API ve veritabanı değişmedi.
+
+13 JavaScript testi, üretim derlemesi ve geçici SQLite ile sentetik demo
+geçti. Chrome'da ayrı bir oturumda 105 kontrollü pencereyle beş sayfalık
+sıralama, eşitlik, puansızlar, cihaz geçmişi ve mobil görünüm sınandı.
+24 Eylül doğrulama kaydından alınan 15 dakikalık yerel örnekte 17 cihaz,
+202 pencere ve 47 uyarı görüntülendi. Bu bir arayüz kontrolüdür.
+Önceki F3, N4 ve N5 teslim adımları açık kalır.
+
 ### 21 Aralık 2026 — Cihaz ve uyarı paneli
 
 20 Aralık belgeleri `34f6d38` ve `d1e06ea` ile GitHub'a gönderildi.
-Bugünkü değişiklikler yereldir. Gönderim ayrı onay ister.
+Bu bölümdeki çalışmalar `ec05dcd` ile GitHub'a ulaştı.
 
 - `00129d5` ile analiz başına cihaz ve uyarı kayıtları eklendi. İlk açılış
   eski JSON'dan eksik satırları üretir. Analiz, MAC ve UTC dakika başına

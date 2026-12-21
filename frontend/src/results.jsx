@@ -110,7 +110,9 @@ export function Results({ result, onDeviceSelect }) {
   const [view, setView] = useState(onDeviceSelect ? "devices" : "windows");
   const [page, setPage] = useState(0);
   const [order, setOrder] = useState("default");
-  const [expanded, setExpanded] = useState(() => window.innerWidth > 760);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [showCharts, setShowCharts] = useState(true);
+  const active = Object.values(filters).filter(Boolean).length;
   const selection = useMemo(() => selectAnalysis(result, filters), [result, filters]);
   const rows = useMemo(() => sortByConfidence(selection[view], order), [selection, view, order]);
   function changeOrder(next) {
@@ -125,13 +127,24 @@ export function Results({ result, onDeviceSelect }) {
       <div><dt>Uyarı</dt><dd>{number.format(selection.alerts.length)}</dd></div>
       <div><dt>Puanlanmayan</dt><dd>{number.format(counts.reduce((n, d) => n + d.unscored, 0))}</dd></div>
     </dl>}
-    <details className="filter-box" open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)}>
-      <summary>Filtreler <span>{Object.values(filters).filter(Boolean).length || ""}</span></summary>
+    <div className="display-options">
+      <button type="button" className="secondary" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <path d="M1 5h4m3 0h7M1 11h7m3 0h4" /><circle cx="6.5" cy="5" r="1.7" /><circle cx="9.5" cy="11" r="1.7" />
+        </svg>
+        Filtreler{active > 0 && ` (${active})`}
+      </button>
+      {active > 0 && !filtersOpen && <button type="button" className="link-action"
+        onClick={() => { setFilters(emptyFilters); setPage(0); }}>Temizle</button>}
+      {onDeviceSelect && <button type="button" className="link-action" aria-expanded={showCharts}
+        onClick={() => setShowCharts(!showCharts)}>{showCharts ? "Grafikleri gizle" : "Grafikleri göster"}</button>}
+    </div>
+    {filtersOpen && <div className="filter-box">
       <Filters devices={result.devices} value={filters} set={(next) => { setFilters(next); setPage(0); }} />
       <p className="filter-note">Tür, cihazın tüm analizdeki son kabul edilen sınıfıdır. Uyarı pencerelerine sınıf atanmaz.</p>
-    </details>
+    </div>}
     {selection.error && <p className="error" role="alert">{selection.error}</p>}
-    {onDeviceSelect && <Charts selection={selection} />}
+    {onDeviceSelect && showCharts && <Charts selection={selection} />}
     <div className="list-tools">
       {onDeviceSelect ? <div className="views" role="group" aria-label="Sonuç görünümü">
         {Object.entries(views).map(([key, name]) => <button type="button" key={key} aria-pressed={key === view}
@@ -145,7 +158,8 @@ export function Results({ result, onDeviceSelect }) {
         </select>
       </label>
     </div>
-    <p className="score-note">Güven, modelin cihaz türü tahminini ölçer. Cihazın güvenliği değerlendirilmez.</p>
+    <p className="score-note">Güven, modelin tahmininden ne kadar emin olduğunu gösterir. Cihaz güvenliği ölçülmez.
+      {view === "devices" && " Skor son puanlanan dakikaya aittir."}</p>
     <Rows view={view} rows={rows} threshold={result.threshold} onDeviceSelect={onDeviceSelect} page={page} setPage={setPage}
       order={order} setOrder={changeOrder} />
   </section>;
