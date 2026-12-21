@@ -28,12 +28,14 @@
 - Python ortamı `.venv/Scripts/python.exe`; paketler `requirements.txt` içinde sabit.
 - Temel test: `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
 - Bağımlılık kontrolü: `.\.venv\Scripts\python.exe -m pip check`
-- 20 Aralık kontrolünde 121 Python testi ve 2 JavaScript testi geçti. Ayrı `IOT_TEST_POSTGRES_DSN` olmadığından 2 PostgreSQL testi atlandı. Ham veri, üretilmiş özellikler ve modeller Git dışında. Yeni klonda yerel olduklarını varsayma.
+- 21 Aralık kontrolünde geçici PostgreSQL 18.4 dahil 127 Python ve 8 JavaScript testi geçti. PostgreSQL için ayrı `IOT_TEST_POSTGRES_DSN` gerekir. Ham veri, üretilmiş özellikler ve modeller Git dışında. Yeni klonda yerel olduklarını varsayma.
 - Sayısal özelliklerin kaynağı ve kuralları `docs/PROJECT_STATUS.md` içinde. Kaynak/hedefi aynı paket, toplamda bir; yön sütunlarının ikisinde sayılır.
 - Joblib/UBJ sınıf kodları ile cihaz adlarının eşlemesini koru. Yapılandırmadaki sınıf sırasını doğrudan olasılık sütunu sırası sanma.
 - Git sahiplik farkı varsa projeye özgü `git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje ...` kullanıldı; global ayarı kendiliğinden değiştirme.
 
 ## Devam noktası
+
+21 Aralık [cihaz ve uyarı paneli](frontend/README.md) tamamlandı. SQLite ve PostgreSQL analiz başına cihaz ve düşük güven uyarılarını ayrı tutuyor. UTC, güven, tür ve karar filtreleri ile iki grafik hazır. Eski paneli koruma notları model ve eşik kararlarıyla ilgilidir. Model değişmedi. Sonraki adım ve kontroller [proje durumunun](docs/PROJECT_STATUS.md) 13. bölümünün başında.
 
 20 Aralık [proje incelemesi](docs/project-review.md) ilk formu `049e585` ile karşılaştırır. Altı onaylı commit bu sürüme kadar GitHub'a gönderildi ve Actions geçti. Panel aynı kaldı. Puanlanabilir pencere tanımı, ayrı uyarı kaydı, tarih ve güven filtreleri ile iki grafik için öneriler bölüm 19'da. Güncel devir kaydı `docs/PROJECT_STATUS.md` bölüm 13'te.
 

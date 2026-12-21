@@ -1,12 +1,17 @@
 # IoT cihaz tanıma: proje ve ilerleme dosyası
 
-**Durum tarihi** 20 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü** `aa2aa66`.
+**Durum tarihi** 21 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü** `aa2aa66`.
+
+**Son durum** — [Panelde](../frontend/README.md) analiz başına cihaz envanteri,
+kalıcı uyarılar, ortak filtreler ve iki grafik hazır. [API](../backend/README.md)
+iki yeni sorgu sunuyor. Model ve test ayrımı korundu. Kontroller ve
+sonraki adımlar bölüm 13'te.
 
 [Proje incelemesi](project-review.md) ilk formdaki 11 gereksinimi uygulama ve
 ölçümlerle karşılaştırır. Klasörler, çalışan mimari, bir dakikalık örnek,
 teslim açıkları ve önerilen kabul kontrolleri aynı rehberde yer alır.
 
-**Son durum** — [Göreli zamanlama denemesinde](../reports/relative-timing-v1.json)
+**20 Aralık model kararı** — [Göreli zamanlama denemesinde](../reports/relative-timing-v1.json)
 bilinmeyen F1 yükseldi. Yoğun Echo ve Belkin sonuçları geriledi.
 İyileştirme turu tamamlandı. Panel aynı kaldı. Ayrıntılar bölüm 13'te.
 
@@ -108,10 +113,10 @@ Hedeflenen kullanıcı akışı:
 | PCAP işleme | Dosyayı cihaz/pencere düzeyinde inceleme | Çalışıyor |
 | Özellik çıkarma | Boyut, yön, zamanlama, protokol, DNS/hedef çeşitliliği | İlk sürümler tamam; IPv4/UDP DNS kapsamlı v6 denendi, toplam skor iyileşmedi |
 | RF ve XGBoost | Aynı deney düzeninde karşılaştırma | İlk doğrulama karşılaştırması tamam |
-| Bilinmeyen cihaz | Güven skoru, eşik, uyarı | 25 Eylül'de iki tür için bilinmeyen F1 %95,63. Panel pencere kararını gösterir. Yoğun Echo sorunu açık |
-| FastAPI | Yükleme, analiz takibi, cihaz/tahmin/uyarı sorguları | Token korumalı yerel yükleme, durum ve pencere sonucu hazır; ayrı cihaz/uyarı uçları yok |
-| PostgreSQL | Cihaz, analiz, tahmin ve uyarı kayıtları | `analyses` tablosunda iş ve pencere sonuçları saklanıyor. Bağımsız cihaz ve uyarı kayıtları eksik |
-| React/Vite panel | Listeler, filtreler, grafikler | Yerel yükleme, durum, özet ve filtreli pencere listesi ile cihaz geçmişi hazır; grafik yok |
+| Bilinmeyen cihaz | Güven skoru, eşik, uyarı | Puanlanan pencerede düşük güven ayrı uyarı üretir. Yoğun Echo sorunu açık |
+| FastAPI | Yükleme, analiz takibi, cihaz/tahmin/uyarı sorguları | Token korumalı yükleme, durum, sonuç, cihaz ve uyarı uçları var |
+| PostgreSQL | Cihaz, analiz, tahmin ve uyarı kayıtları | `analyses` iş ve tahmin JSON'unu tutar. `analysis_devices` ve `analysis_alerts` ayrı tablolardır |
+| React/Vite panel | Listeler, filtreler, grafikler | Cihaz, pencere ve uyarı görünümleri ile iki Chart.js grafiği ortak filtreleri kullanır |
 | Docker Compose | Belgelenmiş tek komutla yerel kurulum | Yerel model ve iki gizli değer hazırken [tek komutla](demo.md) uygulama ve PostgreSQL çalışıyor |
 | Rapor/sunum | Yöntem, deneyler, sınırlılıklar, demo | [Teknik inceleme](project-review.md) ve [demo](demo.md) hazır. Nihai akademik rapor ve sunum açık |
 | Drift | Cihaz davranışının zamanla sapmasını izleme | İsteğe bağlı; başlanmadı |
@@ -780,6 +785,46 @@ git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje status --short
 ```
 
 ## 13. Kaldığımız yer ve sonraki oturum
+
+### 21 Aralık 2026 — Cihaz ve uyarı paneli
+
+20 Aralık belgeleri `34f6d38` ve `d1e06ea` ile GitHub'a gönderildi.
+Bugünkü değişiklikler yereldir. Gönderim ayrı onay ister.
+
+- `00129d5` ile analiz başına cihaz ve uyarı kayıtları eklendi. İlk açılış
+  eski JSON'dan eksik satırları üretir. Analiz, MAC ve UTC dakika başına
+  tek uyarı tutulur. Sekiz iş sınırını aşan analizin bağlı satırları da silinir.
+  Kayıtlı sonuç tekrar açıldığında model çağrılmaz.
+- `4560a8d` cihaz, uyarı ve pencere görünümlerini ekledi. Tür filtresi
+  analizdeki son kabul edilmiş sınıfa dayanır. Tarih filtresi iki UTC
+  sınır dakikasını içerir. Güven yüzdesi süzülürken puansız satırlar elenir.
+- `694f159` ile tür dağılımı her MAC'in filtre içindeki son puanlanan
+  kararını gösterir. Puanlanmayanlar ayrı grupta. Zaman grafiği her düşük
+  güvenli pencereyi bir kez sayar. Filtreler sayfalama öncesinde uygulanır.
+- `1eaf63a` sürükle-bırak, daraltılabilir filtreler ve mobil görünümü ekledi.
+
+**Kriterler** — Formdaki F4, F5 ve F6 için kayıt, filtre ve grafik davranışı
+uygulandı. F3'ün “her pencere” ifadesi hâlâ açıklama gerektiriyor.
+İlk ve son dakika ile beş paketten az trafik puanlanmaz. Düşük güvenli
+pencerede skor gösterilir ancak sınıf atanmaz. Eşitlikte kabul korunur.
+Kural ve model değişmedi. Kapalı dönemler ve geçmiş deneyler korunuyor.
+
+**Kontrol** — Geçici PostgreSQL 18.4 ve SQLite ile 127 Python testi,
+8 JavaScript testi, Vite derlemesi ve `pip check` geçti. [Demo](demo.md)
+gerçek modelle iki sentetik cihaz, altı pencere, iki puanlanan satır ve
+iki uyarı üretti. Geçici SQLite yeniden açıldığında üç sonuç da aynıydı.
+Chrome'da gerçek modelle sentetik yükleme ayrıca denendi. Kontrollü arayüz
+örneğinde 7 cihaz, 105 pencere ve 27 uyarı ile filtreler, grafikler, geri
+dönüş, sayfalama ve kimlikle açma sınandı. 325–1440 piksel arasında altı
+genişlik kontrol edildi. Bu sayılar model başarısı ölçümü değildir.
+
+**Sonraki adım** — F3 kabul metnini teslim belgesinde açıkça tanımla.
+N4 için kaynak ve paylaşım koşullarını, N5 için güncellenmiş panelin temiz
+Compose kurulumunu doğrula. Bu turda Compose yeniden çalıştırılmadı.
+Yeni model seçimi yapılmadı. 12 Ekim 2016 ve Mart–Nisan 2017 kapalıdır.
+Bağımsız değerlendirme için [ayrı veri planı](paired-rf-validation.md) geçerli.
+
+### Önceki oturumlar
 
 **14 Aralık 2026** — Kullanıcı onayıyla [final-test-v1](../configs/final-test-v1.json)
 kararı ölçüm öncesinde donduruldu. `e0f23cd` sürümündeki öneri, protokol ve

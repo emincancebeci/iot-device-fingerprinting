@@ -1,5 +1,10 @@
 # Ağ trafiğinden IoT cihaz tanıma
 
+> **21 Aralık güncellemesi** · Bu inceleme 20 Aralık uygulamasını belgeliyor.
+> Sonraki sürümde analiz başına cihaz ve uyarı kayıtları, ortak filtreler ve
+> iki grafik eklendi. [Güncel panel](../frontend/README.md) ve [demo](demo.md)
+> yeni davranışı açıklar. Aşağıdaki karşılaştırma ilk sürüme aittir.
+
 **Proje Bilgi Formu ile karşılaştırmalı teknik inceleme** · 20 Aralık 2026 · [İncelenen uygulama sürümü 049e585](https://github.com/emincancebeci/iot-device-fingerprinting/tree/049e585e363c0ce071d999a9377fdd2c14019f34)
 
 Bir ev ağında hangi cihazların konuştuğunu, üzerlerine yazılım kurmadan ne kadar anlayabiliriz? Bu proje, önceden kaydedilmiş ağ trafiğine bakarak her cihazın her etkin dakikasını sekiz tanıdık cihaz modelinden biriyle eşleştirmeye çalışıyor. Eşleşme zayıfsa o dakikayı incelemeye ayırıyor.

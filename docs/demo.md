@@ -24,12 +24,17 @@ yerel dosyadaki tokenı kullan; tokenı Git'e, ekran kaydına veya sunuma ekleme
 .\.venv\Scripts\python.exe -m scripts.verify_demo --write-capture data/interim/demo.pcap
 ```
 
-1. `demo.pcap` dosyasını panelden yükle ve durumun **Tamamlandı** olmasını bekle.
-2. Altı pencere ve iki MAC görünmeli. Dört sınır penceresi puanlanmaz; her
-   MAC için bir iç pencere puanlanır. Modelin sentetik kayda verdiği sınıf
-   veya bilinmeyen kararı, doğruluk ölçümü sayılmaz.
-3. Bir MAC adresini aç. Üç pencerenin geçmişini, güven skorunu ve karar
-   sayılarını göster. Sonra aynı analizi kimliğiyle yeniden aç.
+1. `demo.pcap` dosyasını seç veya bırakma alanına sürükle. API tokenını gir,
+   **Analizi başlat** düğmesine bas ve **Tamamlandı** durumunu bekle.
+2. **Cihazlar** altında iki MAC ve **Pencereler** altında altı satır görünmeli.
+   Dört sınır penceresi puanlanmaz. Her MAC için bir iç pencere puanlanır.
+   Cihaz grafiği iki adresi, zaman grafiği yalnız düşük güvenli dakikaları sayar.
+3. **Filtreler** bölümünde en az güveni 0 yap. Dört puansız satır elenir.
+   Temizle, bir MAC'i seç, üç pencereyi incele ve geri dön. Sınır pencerelerini
+   seçince uyarı sayısı sıfır olmalı. Tekrar temizle.
+4. **Uyarılar** altında skor ve eşiği karşılaştır. Skor eşikten küçükse uyarı
+   oluşur. Kimliğiyle tekrar açınca sayılar değişmemeli. Sentetik kayıttan
+   sınıflandırma başarısı veya saldırı sonucu çıkarılamaz.
 
 ## Prova kontrolü ve kalan doğrulamalar
 
@@ -38,8 +43,9 @@ yerel dosyadaki tokenı kullan; tokenı Git'e, ekran kaydına veya sunuma ekleme
 ```
 
 Bu komut önceki adımda derlenen paneli yükler, sunucunun geçici bir örneğine
-sentetik PCAP gönderir ve sonucu geçici SQLite dosyası yeniden açıldıktan
-sonra karşılaştırır. Normal analiz veritabanına ve veri setine dokunmaz.
+sentetik PCAP gönderir. Envanter ve uyarıları ham kararlarla karşılaştırır.
+Geçici SQLite dosyası yeniden açıldığında JSON, cihaz ve uyarı kayıtlarının
+aynı kaldığını kontrol eder. Normal analiz veritabanına ve veri setine dokunmaz.
 
 [25 Eylül ölçümü](final-evaluation.md) tamamlandı. Tekrarlamayın.
 

@@ -5,8 +5,16 @@ Ağ trafiğinin istatistiksel parmak izlerinden IoT cihazlarını sınıflandır
 GitHub: https://github.com/emincancebeci/iot-device-fingerprinting
 
 **İlk kez okuyorsanız** [proje incelemesiyle](docs/project-review.md) başlayın.
-İlk formdaki 11 gereksinimi çalışan sistemle karşılaştırır, bir dakikalık örneği
-paketlerden panel kararına kadar izler ve açık teslim işlerini sıralar.
+İlk formdaki 11 gereksinimi 20 Aralık sürümüyle karşılaştırır ve bir dakikalık
+örneği paketlerden panel kararına kadar izler.
+
+## Güncel panel
+
+21 Aralık'ta [cihaz envanteri, uyarı listesi ve grafikler](frontend/README.md)
+eklendi. Bir MAC tek cihaz, her düşük güvenli pencere ayrı uyarıdır.
+UTC ve güven aralıkları, tür, karar ve arama tüm görünümü birlikte süzer.
+Son sekiz bitmiş analizin kayıtları SQLite veya PostgreSQL'de saklanır.
+[Sentetik demoyla dene](docs/demo.md). Model ve 0,50 eşiği korundu.
 
 **Projeyi devralmak veya kaldığımız yeri görmek için:** [proje ve ilerleme dosyası](docs/PROJECT_STATUS.md). Agent çalışma kuralları: [AGENTS.md](AGENTS.md).
 

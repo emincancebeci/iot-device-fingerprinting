@@ -40,6 +40,11 @@ def await_result(client, path, headers):
     raise RuntimeError("Demo analysis did not finish within 30 seconds")
 
 
+def read_observations(client, path, headers):
+    return tuple(client.get(path + suffix, headers=headers).raise_for_status().json()
+                 for suffix in ("/devices", "/alerts"))
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--write-capture", type=Path, metavar="PCAP", help="Only generate the demo capture")
@@ -73,15 +78,27 @@ def main():
                 raise RuntimeError("Upload did not return an analysis ID")
             path = "/api" + response.headers["Location"]
             result = await_result(client, path, headers)
-            windows = result.json()["windows"]
+            payload = result.json()
+            windows = payload["windows"]
             scored = [row for row in windows if row["confidence"] is not None]
             if len(windows) != 6 or len(scored) != 2 or {row["mac"] for row in scored} != set(MACS):
                 raise RuntimeError("Expected six device windows and exactly one scored window per MAC")
+            devices, alerts = read_observations(client, path, headers)
+            if [d["mac"] for d in devices] != list(MACS) or any(
+                d["unscored"] != 2 or d["known"] + d["unknown"] != 1 for d in devices
+            ):
+                raise RuntimeError("Device inventory differs from the synthetic capture")
+            expected = sorted((row["mac"], row["window_start_utc"], row["confidence"]) for row in scored
+                              if row["confidence"] < payload["threshold"])
+            if sorted((a["mac"], a["window_start_utc"], a["confidence"]) for a in alerts) != expected:
+                raise RuntimeError("Expected one alert per low-confidence window")
         with TestClient(create_app(**options)) as client:
             persisted = client.get(path + "/result", headers=headers).raise_for_status()
             if persisted.content != result.content:
                 raise RuntimeError("Result changed after reopening the database")
-    print("Demo check passed: 2 synthetic devices, 6 windows, 2 scored; result persisted.")
+            if read_observations(client, path, headers) != (devices, alerts):
+                raise RuntimeError("Device inventory or alerts changed after reopening the database")
+    print(f"Demo check passed: 2 synthetic devices, 6 windows, 2 scored, {len(alerts)} alerts; all persisted.")
 
 
 if __name__ == "__main__":
