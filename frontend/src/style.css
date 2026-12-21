@@ -103,11 +103,15 @@ button.secondary:hover:not(:disabled) { background: #f1f5f5; }
 .list-tools, .order { display: flex; align-items: center; gap: 10px; }
 .list-tools { flex-wrap: wrap; justify-content: space-between; margin: 18px 0 8px; }
 .list-tools h2 { margin: 0; }
-.order { color: var(--muted); }
-.order select { width: auto; font-weight: 500; font-size: .85rem; }
+.order { max-width: 100%; color: var(--muted); }
+.order select { width: auto; max-width: 100%; font-weight: 500; font-size: .85rem; }
 .sort-heading, .sort-heading:hover:not(:disabled) {
-  padding: 0; border: none; background: transparent; color: inherit; min-height: 0; font: inherit;
+  padding: 0; border: none; background: transparent; color: inherit; min-height: 32px; font: inherit;
+  width: 100%; text-align: left;
 }
+.sort-heading span { color: #647582; }
+th[aria-sort] { background: #e1eeea; color: #234b48; }
+th[aria-sort] span { color: inherit; font-weight: 700; }
 .sort-heading:hover { text-decoration: underline; }
 .score-note { color: var(--muted); font-size: .82rem; margin: 0 0 12px; }
 td[data-label="Güven"] { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
@@ -146,6 +150,7 @@ td[data-label="Güven"] { white-space: nowrap; font-variant-numeric: tabular-num
 table { border-collapse: collapse; width: 100%; min-width: 635px; text-align: left; font-size: .84rem; }
 th { background: #eef1f3; font-weight: 600; color: #43505c; white-space: nowrap; }
 th, td { padding: 13px 14px; border-bottom: 1px solid var(--line); }
+th { padding-block: 6px; }
 tbody tr:hover { background: #f8fafc; }
 .mono { font-family: var(--mono); }
 .device-link {
@@ -202,9 +207,15 @@ tbody tr:hover { background: #f8fafc; }
   .provisional { overflow-wrap: anywhere; }
   .empty-row strong, .empty-row p { display: block; max-width: min(390px, calc(100vw - 60px)); }
 }
+@media (max-width: 420px) {
+  .order { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
+}
+@media (max-width: 1100px) {
+  th, td { padding-inline: 8px; }
+}
 @media (max-width: 880px) {
   table { display: block; min-width: 0; }
-  thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+  thead { display: none; }
   tbody { display: grid; }
   tr { padding: 12px 16px; border-bottom: 1px solid var(--line); }
   td { display: flex; gap: 10px; justify-content: space-between; text-align: right; padding: 4px 0; border: none; }

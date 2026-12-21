@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { emptyFilters, selectAnalysis, sortByConfidence } from "../src/analysis.js";
+import { emptyFilters, selectAnalysis } from "../src/analysis.js";
+import { sortRows } from "../src/table-order.js";
+
+const sortByConfidence = (rows, order) => sortRows(rows, "confidence", order);
 
 const a = "02:00:00:00:00:aa";
 const b = "02:00:00:00:00:bb";
@@ -24,7 +27,7 @@ test("both confidence orders keep zero, ties and unscored rows distinct before p
   const ids = (order) => sortByConfidence(rows, order).map((row) => row.id);
   assert.deepEqual(ids("ascending"), [2, 3, 1, 4, 0, 5]);
   assert.deepEqual(ids("descending"), [1, 4, 3, 2, 0, 5]);
-  assert.deepEqual(ids("default"), [0, 1, 2, 3, 4, 5]);
+  assert.deepEqual(sortRows(rows, "").map((row) => row.id), [0, 1, 2, 3, 4, 5]);
   const many = Array.from({ length: 51 }, (_, index) => ({ confidence: index / 100 }));
   assert.equal(sortByConfidence(many, "descending").slice(0, 25)[0].confidence, 0.5);
 });
@@ -35,6 +38,16 @@ test("device order follows the latest filtered score, while alerts use their own
   assert.deepEqual(sortByConfidence(selection.devices, "descending").map((d) => d.mac), [a, b, windows[6].mac]);
   assert.deepEqual(sortByConfidence(selection.alerts, "ascending").map((r) => r.confidence), [0.2, 0.25, 0.49]);
   assert.equal(sortByConfidence(select({ status: "known" }).devices, "ascending")[0].latest.confidence, 0.5);
+});
+
+test("device counts and last seen reflect the filtered windows including unscored minutes", () => {
+  const selected = select({ from: "2020-03-04T10:03" }).devices;
+  const ordered = (field) => sortRows(selected, field, "ascending").map((row) => row.mac);
+  assert.deepEqual(ordered("lastSeen"), [b, a]);
+  assert.deepEqual(ordered("windows"), [b, a]);
+  assert.deepEqual(ordered("alerts"), [a, b]);
+  assert.equal(selected[0].unknown, 1);
+  assert.equal(selected[0].lastUtc, windows[0].window_start_utc);
 });
 
 test("inventory keeps a single device, its latest scored decision and all separate alerts", () => {

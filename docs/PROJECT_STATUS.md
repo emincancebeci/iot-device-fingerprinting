@@ -3,8 +3,8 @@
 **Durum tarihi** 21 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü** `aa2aa66`.
 
 **Son durum** — [Panelde](../frontend/README.md) analiz başına cihaz envanteri,
-kalıcı uyarılar, ortak filtreler, güven sıralaması, karar gerekçeleri ve iki
-grafik hazır. [API](../backend/README.md)
+kalıcı uyarılar, ortak filtreler, tüm sütunlarda iki yönlü sıralama,
+karar gerekçeleri ve iki grafik hazır. [API](../backend/README.md)
 iki yeni sorgu sunuyor. Model ve test ayrımı korundu. Kontroller ve
 sonraki adımlar bölüm 13'te.
 
@@ -786,6 +786,23 @@ git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje status --short
 ```
 
 ## 13. Kaldığımız yer ve sonraki oturum
+
+### 21 Aralık 2026 — Tüm sonuç sütunlarında sıralama
+
+[Panelde](../frontend/README.md) cihazlar MAC adresi, son görülme, son
+tahmin, güven, pencere sayısı, uyarı sayısı ve karar gerekçesine göre
+iki yönde sıralanabilir. Uyarı, pencere ve cihaz geçmişi tablolarında da
+her başlık çalışır. Dar ekranda aynı seçenekler Sıralama menüsündedir.
+Sıralama filtrelerden sonra ve sayfalama öncesinde uygulanır. Tarihler
+UTC zamanına, gerekçeler görünen kısa başlığa göre sıralanır. Eşit değerler
+varsayılan sırayı korur. Uyarı listesinde şu anda tek tür düşük güvendir.
+
+19 JavaScript testi ve üretim derlemesi geçti. Chrome'da geçici SQLite
+ile 105 sentetik pencerede dört görünümün tüm başlıkları ve 320–1366 piksel
+genişlikler sınandı. 24 Eylül örneğindeki 17 cihaz, 47 uyarı ve 202 pencereyle
+iki yön ve dokuz sayfada paket sıralaması doğrulandı. Yerel sunucudaki
+HTML, JavaScript ve CSS derlemeyle eşleşti. Model, eşik ve API değişmedi.
+Yeni yerel commit'ler için gönderim onayı bekleniyor. F3, N4 ve N5 açık.
 
 ### 21 Aralık 2026 — Güven sıralaması ve karar açıklamaları
 

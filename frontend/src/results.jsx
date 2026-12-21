@@ -1,12 +1,9 @@
 import React, { useMemo, useState } from "react";
-import { emptyFilters, selectAnalysis, sortByConfidence } from "./analysis.js";
+import { emptyFilters, selectAnalysis } from "./analysis.js";
 import { Charts } from "./charts.jsx";
-import { confidence, decisionReason, deviceReason } from "./decision.js";
+import { confidence } from "./decision.js";
+import { alertLabel, decisionLabel, decisions, rowReason, scoreValue, sortRows, windowCount } from "./table-order.js";
 
-const decisions = {
-  known: "Bilinen", unknown_candidate: "Bilinmeyen adayı",
-  insufficient_data: "Yetersiz veri", boundary_window: "Sınır penceresi",
-};
 const views = { devices: "Cihazlar", alerts: "Uyarılar", windows: "Pencereler" };
 const pageSize = 25;
 const number = new Intl.NumberFormat("tr-TR");
@@ -39,59 +36,87 @@ function Filters({ value, set, devices }) {
 }
 
 function Decision({ row }) {
-  if (!row) return <span className="muted">Puanlanmadı</span>;
-  return <span className={`decision ${row.status}`}>{row.label ?? decisions[row.status]}</span>;
+  return <span className={`decision ${row?.status ?? "muted"}`}>{decisionLabel(row)}</span>;
 }
 
-function Reason({ row, device, threshold }) {
-  const [title, text] = device ? deviceReason(row, threshold) : decisionReason(row, threshold);
+function Reason({ row, threshold }) {
+  const [title, text] = rowReason(row, threshold);
   return <details className="reason">
     <summary>{title}</summary>
     <p>{text}</p>
   </details>;
 }
 
-function Rows({ view, rows, onDeviceSelect, page, setPage, order, setOrder, threshold }) {
+const alphabet = ["A–Z", "Z–A"];
+const numeric = ["Azdan çoğa", "Çoktan aza"];
+const chronological = ["Eskiden yeniye", "Yeniden eskiye"];
+const mac = {
+  field: "mac", title: "Cihaz (MAC)", directions: alphabet,
+  render: (row, select) => <button type="button" className="device-link mono"
+    onClick={(event) => select(row.mac, event.currentTarget)}>{row.mac}</button>,
+};
+const score = {
+  field: "confidence", title: "Güven", directions: numeric,
+  render: (row, _, threshold) => confidence(scoreValue(row), row.threshold ?? threshold),
+};
+const reason = {
+  field: "reason", title: "Karar gerekçesi", directions: alphabet,
+  render: (row, _, threshold) => <Reason row={row} threshold={threshold} />,
+};
+const windowTime = {
+  field: "time", title: "Başlangıç (UTC)", directions: chronological,
+  render: (row) => date.format(new Date(row.window_start_utc)),
+};
+const columnsByView = {
+  devices: [
+    mac,
+    { field: "lastSeen", title: "Son görülme (UTC)", directions: chronological,
+      render: (row) => date.format(new Date(row.lastUtc)) },
+    { field: "prediction", title: "Son tahmin", directions: alphabet, render: (row) => <Decision row={row.latest} /> },
+    score,
+    { field: "windows", title: "Pencere", directions: numeric, render: (row) => number.format(windowCount(row)) },
+    { field: "alerts", title: "Uyarı", directions: numeric,
+      render: (row) => <span className={row.unknown ? "unknown_candidate" : ""}>{number.format(row.unknown)}</span> },
+    reason,
+  ],
+  alerts: [
+    mac, { ...windowTime, title: "Pencere (UTC)" },
+    { field: "alert", title: "Uyarı", directions: alphabet,
+      render: () => <span className="unknown_candidate">{alertLabel}</span> },
+    score, reason,
+  ],
+  windows: [
+    mac, windowTime,
+    { field: "packets", title: "Paket", directions: numeric, render: (row) => number.format(row.packet_count) },
+    { field: "decision", title: "Karar", directions: alphabet, render: (row) => <Decision row={row} /> },
+    score, reason,
+  ],
+};
+
+function Rows({ view, rows, columns, onDeviceSelect, page, setPage, field, direction, setOrder, threshold }) {
   const total = rows.length;
   const start = page * pageSize;
-  const devices = view === "devices";
-  const alerts = view === "alerts";
-  const titles = devices ? ["Son görülme (UTC)", "Son tahmin", "Güven", "Pencere", "Uyarı"]
-    : alerts ? ["Pencere (UTC)", "Uyarı", "Güven"]
-    : ["Başlangıç (UTC)", "Paket", "Karar", "Güven"];
   if (!total) return <div className="empty-row" role="status">
-    {alerts ? "Bu seçimde düşük güven uyarısı yok." : "Bu seçimde kayıt bulunamadı."}
+    {view === "alerts" ? "Bu seçimde düşük güven uyarısı yok." : "Bu seçimde kayıt bulunamadı."}
   </div>;
   return <>
     <div className="table-scroll" role="region" aria-label={views[view]} tabIndex={0}>
       <table>
-        <thead><tr>{onDeviceSelect && <th>Cihaz (MAC)</th>}{titles.map((title) => title === "Güven"
-          ? <th key={title} aria-sort={order === "default" ? "none" : order}>
+        <thead><tr>{columns.map((column) => {
+          const active = column.field === field;
+          const ascending = active && direction === "ascending";
+          return <th key={column.field} scope="col" aria-sort={active ? direction : undefined}>
             <button type="button" className="sort-heading"
-              onClick={() => setOrder(order === "ascending" ? "descending" : "ascending")}>
-              Güven <span aria-hidden="true">{order === "ascending" ? "↑" : order === "descending" ? "↓" : "↕"}</span>
+              onClick={() => setOrder(`${column.field}:${ascending ? "descending" : "ascending"}`)}>
+              {column.title} <span aria-hidden="true">{active ? (ascending ? "↑" : "↓") : "↕"}</span>
             </button>
-          </th>
-          : <th key={title}>{title}</th>)}<th>Karar gerekçesi</th></tr></thead>
+          </th>;
+        })}</tr></thead>
         <tbody>{rows.slice(start, start + pageSize).map((row) =>
-          <tr key={devices ? row.mac : `${row.mac}/${row.window_start_utc}`}>
-            {onDeviceSelect && <td data-label="Cihaz"><button type="button" className="device-link mono"
-              onClick={(e) => onDeviceSelect(row.mac, e.currentTarget)}>{row.mac}</button></td>}
-            <td data-label={titles[0]}>{date.format(new Date(devices ? row.lastUtc : row.window_start_utc))}</td>
-            {devices ? <>
-              <td data-label={titles[1]}><Decision row={row.latest} /></td>
-              <td data-label="Güven">{confidence(row.latest?.confidence, threshold)}</td>
-              <td data-label={titles[3]}>{number.format(row.known + row.unknown + row.unscored)}</td>
-              <td data-label={titles[4]} className={row.unknown ? "unknown_candidate" : ""}>{number.format(row.unknown)}</td>
-            </> : alerts ? <>
-              <td data-label={titles[1]} className="unknown_candidate">Düşük güven</td>
-              <td data-label="Güven">{confidence(row.confidence, row.threshold)}</td>
-            </> : <>
-              <td data-label={titles[1]}>{number.format(row.packet_count)}</td>
-              <td data-label={titles[2]}><Decision row={row} /></td>
-              <td data-label="Güven">{confidence(row.confidence, threshold)}</td>
-            </>}
-            <td data-label="Karar gerekçesi"><Reason row={row} device={devices} threshold={row.threshold ?? threshold} /></td>
+          <tr key={view === "devices" ? row.mac : `${row.mac}/${row.window_start_utc}`}>
+            {columns.map((column) => <td key={column.field} data-label={column.title}>
+              {column.render(row, onDeviceSelect, threshold)}
+            </td>)}
           </tr>)}</tbody>
       </table>
     </div>
@@ -109,12 +134,22 @@ export function Results({ result, onDeviceSelect }) {
   const [filters, setFilters] = useState(emptyFilters);
   const [view, setView] = useState(onDeviceSelect ? "devices" : "windows");
   const [page, setPage] = useState(0);
-  const [order, setOrder] = useState("default");
+  const [order, setOrder] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [showCharts, setShowCharts] = useState(true);
   const active = Object.values(filters).filter(Boolean).length;
   const selection = useMemo(() => selectAnalysis(result, filters), [result, filters]);
-  const rows = useMemo(() => sortByConfidence(selection[view], order), [selection, view, order]);
+  const columns = onDeviceSelect ? columnsByView[view] : columnsByView.windows.slice(1);
+  const [field, direction] = order.split(":");
+  const rows = useMemo(() => sortRows(selection[view], field, direction, result.threshold),
+    [selection, view, field, direction, result.threshold]);
+
+  function changeView(next) {
+    if (!columnsByView[next].some((column) => column.field === field)) setOrder("");
+    setView(next);
+    setPage(0);
+  }
+
   function changeOrder(next) {
     setOrder(next);
     setPage(0);
@@ -148,19 +183,23 @@ export function Results({ result, onDeviceSelect }) {
     <div className="list-tools">
       {onDeviceSelect ? <div className="views" role="group" aria-label="Sonuç görünümü">
         {Object.entries(views).map(([key, name]) => <button type="button" key={key} aria-pressed={key === view}
-          onClick={() => { setView(key); setPage(0); }}>{name} <span>{number.format(selection[key].length)}</span></button>)}
+          onClick={() => changeView(key)}>{name} <span>{number.format(selection[key].length)}</span></button>)}
       </div> : <h2>Pencere geçmişi</h2>}
       <label className="order">Sıralama
         <select value={order} onChange={(event) => changeOrder(event.target.value)}>
-          <option value="default">Varsayılan</option>
-          <option value="ascending">Güven · Azdan çoğa</option>
-          <option value="descending">Güven · Çoktan aza</option>
+          <option value="">Varsayılan</option>
+          {columns.map((column) => <optgroup key={column.field} label={column.title}>
+            {column.directions.map((label, index) => <option key={label}
+              value={`${column.field}:${index === 0 ? "ascending" : "descending"}`}>
+              {column.title} · {label}
+            </option>)}
+          </optgroup>)}
         </select>
       </label>
     </div>
     <p className="score-note">Güven, modelin tahmininden ne kadar emin olduğunu gösterir. Cihaz güvenliği ölçülmez.
       {view === "devices" && " Skor son puanlanan dakikaya aittir."}</p>
     <Rows view={view} rows={rows} threshold={result.threshold} onDeviceSelect={onDeviceSelect} page={page} setPage={setPage}
-      order={order} setOrder={changeOrder} />
+      columns={columns} field={field} direction={direction} setOrder={changeOrder} />
   </section>;
 }

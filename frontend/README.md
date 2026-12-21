@@ -52,13 +52,23 @@ aynı kaydı sorgulayabilirsin.
   Bu tür uyarının kendi tahmini sayılmaz.
 - İki tarih sınırı UTC pencere dakikasını, iki güven sınırı yüzde değerini
   dahil eder. Güven filtresi açıksa puanlanmamış satırlar dışarıda kalır.
-  Filtreler birlikte uygulanır. Temizle bütün seçimleri sıfırlar.
+  Filtreler birlikte uygulanır. Temizle filtreleri sıfırlar ve sıralamayı korur.
 
-**Sıralama** menüsünden güveni azdan çoğa veya çoktan aza sırala. Masaüstünde
-**Güven** sütun başlığı da yönü değiştirir. Sıralama tüm filtrelenmiş
-satırlarda, sayfalama öncesinde uygulanır. Cihaz için seçimdeki son puanlı
-dakika, uyarı veya pencere için ilgili satırın skoru kullanılır. Eşit puanlar
-önceki sırasını korur. Puansız satırlar iki yönde de sonda kalır.
+**Sıralama** için herhangi bir sütun başlığına tıkla. İlk tıklama artan,
+ikincisi azalan sırayı seçer. Ok ve renk seçili sütunu gösterir. Telefonda
+da **Sıralama** menüsünden sütunu ve yönü seçebilirsin. İlk düzene dönmek
+için **Varsayılan** seçeneğini kullan.
+
+- Cihazları MAC adresi, son görülme zamanı, son tahmin, güven, pencere
+  sayısı, uyarı sayısı veya karar gerekçesine göre sıralayabilirsin.
+  Son görülme, puanlanmamış dakikaları da içerir. Son tahmin ve güven
+  filtreye uyan son puanlı dakikaya aittir.
+- Sayılar değerlerine, tarihler UTC zamanına, tahmin ve gerekçe başlıkları
+  görünen Türkçe metne göre sıralanır. Güven sıralaması ham skoru kullanır.
+  Bu sıralamada puansız satırlar her iki yönde de sonda kalır.
+- Uyarılar, pencereler ve cihaz geçmişinde de tüm sütunlar sıralanabilir.
+  Eşit değerler varsayılan sırayı korur. Sıralama filtreye uyan bütün
+  satırlara uygulanır ve sonuçlar ilk sayfadan gösterilir.
 
 **Karar gerekçesi** altında kısa açıklamayı aç. Modelin en yüksek skorunun
 eşiği geçip geçmediğini veya o dakikanın neden puanlanmadığını görebilirsin.
