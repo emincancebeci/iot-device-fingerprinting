@@ -3,7 +3,8 @@
 > **21 Aralık güncellemesi** · Bu inceleme 20 Aralık uygulamasını belgeliyor.
 > Sonraki sürümde analiz başına cihaz ve uyarı kayıtları, ortak filtreler ve
 > iki grafik eklendi. [Güncel panel](../frontend/README.md) ve [demo](demo.md)
-> yeni davranışı açıklar. Aşağıdaki karşılaştırma ilk sürüme aittir.
+> yeni davranışı açıklar. [F3 kabul önerisi](window-acceptance.md) puanlanabilir
+> pencereyi ve istisnaları tanımlar. Aşağıdaki karşılaştırma ilk sürüme aittir.
 
 **Proje Bilgi Formu ile karşılaştırmalı teknik inceleme** · 20 Aralık 2026 · [İncelenen uygulama sürümü 049e585](https://github.com/emincancebeci/iot-device-fingerprinting/tree/049e585e363c0ce071d999a9377fdd2c14019f34)
 

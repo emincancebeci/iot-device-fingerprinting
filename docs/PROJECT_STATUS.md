@@ -6,8 +6,8 @@
 kalıcı uyarılar, ortak filtreler, tüm sütunlarda iki yönlü sıralama,
 karar gerekçeleri ve iki grafik hazır. [Temiz Compose provasında](demo.md)
 PostgreSQL kayıtları iki konteyner yeniden oluşturulunca da korundu.
-Model ve test ayrımı korundu. Kontroller ve
-sonraki adımlar bölüm 13'te.
+[F3 kabul önerisi](window-acceptance.md) her gözlenen pencere için
+beklenen çıktıyı tanımlar. Kontroller ve sonraki adımlar bölüm 13'te.
 
 [Proje incelemesi](project-review.md) ilk formdaki 11 gereksinimi uygulama ve
 ölçümlerle karşılaştırır. Klasörler, çalışan mimari, bir dakikalık örnek,
@@ -787,6 +787,28 @@ git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje status --short
 ```
 
 ## 13. Kaldığımız yer ve sonraki oturum
+
+### 21 Aralık 2026 — F3 için önerilen kabul ölçütü
+
+`ae2d1d1` ve `068dcc4` onayla GitHub'a gönderildi. Uzak `main` doğrulandı
+ve [Actions kontrolleri](https://github.com/emincancebeci/iot-device-fingerprinting/actions/runs/50852561573)
+geçti. Aşağıdaki F3 çalışması yerelde kaldı.
+
+[Kabul metni ve örnek](window-acceptance.md) mevcut davranışı tanımlar.
+Her gözlenen cihaz dakikası için bir satır gösterilir. Kaydın sınırları
+ve beşten az paketli dakikalar gerekçeyle puansız kalır. Diğer dakikalarda
+skor 0,50 ve üstündeyse sınıf adı, altındaysa tek uyarı ve bilinmeyen
+adayı kararı verilir. Model, eşik ve panel değişmedi.
+
+İki yeni test kısa kayıtları ve cihazın kayda sonradan girmesini kapsar.
+Beş dakikalık örnekte skor, etiket ve uyarı sayısı birlikte denetlendi.
+Yerelde 129 Python testinden 126'sı geçti. Ayrı veritabanı olmadığı için
+üç PostgreSQL testi atlandı. 19 JavaScript testi, `pip check` ve gerçek
+modelle sentetik SQLite demosu geçti. Nihai ölçüm tekrarlanmadı.
+
+**Açık karar** — İlk formdaki “her pencereye tür ve güven skoru”
+ifadesinin bu yorumunu danışmanla netleştirmek gerekiyor. N4 için veri
+kaynaklarının ve çıktıların paylaşım koşullarını belgelemek sırada.
 
 ### 21 Aralık 2026 — Temiz Compose kurulumu ve sistem testleri
 

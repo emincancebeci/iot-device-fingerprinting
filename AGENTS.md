@@ -35,7 +35,9 @@
 
 ## Devam noktası
 
-21 Aralık [temiz Compose provasında](docs/demo.md) `ae2d1d1` sürümü yerel model ve geçici ayarlarla doğrulandı. Son GitHub gönderimi `9187f10`. F3 ve N4 için güncel devam noktası [bölüm 13](docs/PROJECT_STATUS.md) başında.
+21 Aralık [F3 kabul önerisi](docs/window-acceptance.md) hazırlandı. Puanlama kuralı korunuyor. F3 için danışman görüşü, N4 için paylaşım koşullarının dökümü bekleniyor. Son GitHub gönderimi `068dcc4`. Güncel kontroller [bölüm 13](docs/PROJECT_STATUS.md) başında.
+
+21 Aralık [temiz Compose provasında](docs/demo.md) `ae2d1d1` sürümü yerel model ve geçici ayarlarla doğrulandı.
 
 21 Aralık [tüm sonuç sütunlarında sıralama ve karar gerekçeleri](frontend/README.md) eklendi. Güven modelin tahminine aittir. Eşiği geçen bir sınıf cihazın güvenli olduğunu göstermez.
 
