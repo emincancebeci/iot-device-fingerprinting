@@ -51,18 +51,51 @@ aynı kaldığını kontrol eder. Normal analiz veritabanına ve veri setine dok
 
 ## Docker Compose ve PostgreSQL
 
-Docker Compose çalışırken proje kökünde Git dışında kalan `.env` dosyasına
+Docker Engine ve Compose eklentisi olan bir ortamda proje kökünde Git dışında kalan `.env` dosyasına
 `IOT_API_TOKEN` ve `IOT_DB_PASSWORD` için iki ayrı uzun, rastgele değer yazın.
 Veritabanı parolasını ilk kurulumdan sonra aynı tutun. Mevcut
 `models/rf-calibration-v1.joblib` dosyası salt okunur bağlanır.
-Yerel Windows demosu açıksa önce kapatın.
+Varsayılan bağlantı noktası `127.0.0.1:8000` aynı ortamda boş olmalı.
+Modeli yeni bir kopyaya ayrıca getirin. Aşağıdaki ön kontrol dosya
+özetini panelin kullandığı karar kaydıyla karşılaştırır.
+
+```powershell
+$decision = Get-Content -Raw -Encoding UTF8 reports/calibration-v1-decision.json | ConvertFrom-Json
+$model = Get-FileHash -Algorithm SHA256 -LiteralPath $decision.model_path -ErrorAction Stop
+if ($model.Hash -ne $decision.model_sha256) { throw 'Model özeti uyuşmuyor.' }
+docker compose config --quiet
+```
+
+Hazırlık tamamlandığında iki servisi tek komutla başlatın.
 
 ```powershell
 docker compose up --build --wait
 ```
 
 Paneli `http://127.0.0.1:8000/` adresinde açın. API tokenını kullanarak
-yukarıdaki sentetik kaydı yükleyin. `docker compose down` veritabanı
-birimini korur. Tekrar açınca önceki analiz kimliğini sorgulayabilirsiniz.
-SQLite ve PostgreSQL kayıtları ayrıdır. 17 Aralık'ta geçici WSL ortamında
-iki konteyner yeniden oluşturuldu ve aynı analiz sonucu doğrulandı.
+yukarıdaki sentetik kaydı yükleyin. Analiz kimliğini ve sayıları kaydedin.
+SQLite ve PostgreSQL kayıtları ayrıdır.
+
+### Kalıcılık provası
+
+Bu adımları yalnız prova için ayırdığınız Compose projesinde, işler bitince
+uygulayın. Aynı dizin, proje adı ve veritabanı parolasını koruyun.
+
+```powershell
+docker compose ps
+docker compose down
+docker compose up --wait
+docker compose ps
+```
+
+`down` komutuna `-v` eklemeyin. İki yeni konteyner de sağlıklı olunca
+paneli yenileyin ve token ile kayıtlı analiz kimliğini girip **Sorgula**
+düğmesini kullanın. Yeni bir yükleme yapmadan aynı iki cihazın, altı
+pencerenin ve iki uyarının açıldığını doğrulayın. Sınır filtresinde dört
+pencere ve sıfır uyarı, en az güveni tek başına 0 seçince iki pencere kalır.
+
+**21 Aralık 2026 kontrolü** — `ae2d1d1` sürümü temiz bir Git arşivinden
+boş PostgreSQL 18.7 birimiyle başlatıldı. Panelin gerçek modeli salt okunur
+bağlandı. Konteynerler yeniden oluşturulduğunda iki örnekte de sonuç,
+cihaz ve uyarı yanıtları korundu. [Kapsam ve sınırlar](PROJECT_STATUS.md#13-kaldığımız-yer-ve-sonraki-oturum)
+proje durumunda kayıtlıdır.

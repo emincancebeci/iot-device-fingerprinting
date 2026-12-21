@@ -1,6 +1,6 @@
 # Doğrulama planı
 
-Kod geliştikçe aşağıdaki anlamlı davranışlar sınanacak:
+## Testlerin kapsadığı temel davranışlar
 
 - Sınır zamanındaki paket doğru pencereye yerleşir.
 - Cihaz yönü doğru belirlenir; hedef cihaz kimlikleri özelliklere sızmaz.
@@ -31,8 +31,15 @@ oranlarını, aynı MAC'in çift sayılmamasını, VLAN/LLC-SNAP, IPv4 fragmentl
 iç tünel yerine dış protokolün kullanımını ve eksik/geçersiz IPv4 başlıklarını
 kontrol eder. Ham byte okuyucusuyla çapraz kontrol, toplamı değişmeden bozulmuş
 oranların reddi, 22 sütunluk yükleyicide kimlik dışlama ve mevcut çıktıların
-üzerine yazılmadan durma davranışı da sınanır. API/servis kontrolleri yukarıdaki
-gelecek plandır; bu bileşenler henüz uygulanmadı.
+üzerine yazılmadan durma davranışı da sınanır.
+
+[API testleri](test_analysis_api.py) yükleme, erişim, hata durumları ve
+yarım işlerin yeniden açılışını denetler. [Kayıt testleri](test_analysis_store.py)
+cihaz ve uyarı kayıtları, kuyruk sınırı ve eski işlerin temizlenmesini
+SQLite ile sınar. PostgreSQL testleri için ayrı bir test veritabanının
+bağlantısını `IOT_TEST_POSTGRES_DSN` olarak tanımlayın. Bu değer yoksa
+PostgreSQL kontrolleri atlanır. [Gerçek modelle Compose provası](../docs/demo.md)
+ayrı çalışır.
 
 [test_dns_target_features.py](test_dns_target_features.py), elle hesaplanan
 hedef/port/sorgu/ad sayılarını, gelen-giden ayrımını, aynı MAC'i, pencere sınırını,

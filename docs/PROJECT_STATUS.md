@@ -4,8 +4,9 @@
 
 **Son durum** — [Panelde](../frontend/README.md) analiz başına cihaz envanteri,
 kalıcı uyarılar, ortak filtreler, tüm sütunlarda iki yönlü sıralama,
-karar gerekçeleri ve iki grafik hazır. [API](../backend/README.md)
-iki yeni sorgu sunuyor. Model ve test ayrımı korundu. Kontroller ve
+karar gerekçeleri ve iki grafik hazır. [Temiz Compose provasında](demo.md)
+PostgreSQL kayıtları iki konteyner yeniden oluşturulunca da korundu.
+Model ve test ayrımı korundu. Kontroller ve
 sonraki adımlar bölüm 13'te.
 
 [Proje incelemesi](project-review.md) ilk formdaki 11 gereksinimi uygulama ve
@@ -786,6 +787,50 @@ git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje status --short
 ```
 
 ## 13. Kaldığımız yer ve sonraki oturum
+
+### 21 Aralık 2026 — Temiz Compose kurulumu ve sistem testleri
+
+`9187f10` sürümüne kadar dört panel commit'i GitHub'a gönderildi.
+Actions kontrolleri geçti. Hızlı ekran daraltmalarında zaman grafiği
+yeniden çizilene kadar sayfa taşıyordu. `ae2d1d1` grafiğin genişliğini
+kapsayıcıyla sınırladı. Chrome'da sekiz boyut geçişinde taşma kalmadı.
+
+**N5** — Docker Engine 29.1.3 ve Compose 2.40.3 ile geçici Ubuntu/WSL2
+ortamında `ae2d1d1` Git arşivine yerel model ve geçici `.env` eklendi.
+Boş PostgreSQL 18.7 birimiyle `docker compose up --build --wait` iki
+servisi de sağlıklı başlattı. RF dosyasının özeti eşleşti, bağlantısı salt
+okunurdu. Bu ön koşullarla tek komut ve kalıcılık doğrulandı. Git tek
+başına ağırlıkları sağlamaz. Windows'taki mevcut panel ve veritabanı
+provanın dışında tutuldu. [Tekrar adımları](demo.md) kaydedildi.
+
+| Chrome ile yüklenen kayıt | Cihaz | Pencere | Bilinen | Uyarı | Puansız |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| İki cihazlı sentetik demo | 2 | 6 | 0 | 2 | 4 |
+| 24 Eylül doğrulama kaydından 15 dakika | 17 | 202 | 107 | 47 | 48 |
+
+- Her iki kayıtta Windows/SQLite ile Compose/PostgreSQL sonuç, cihaz ve
+  uyarı alanları eşleşti. Karşılaştırmada analiz kimliği çıkarıldı ve
+  ondalıklar 10 basamağa yuvarlandı. `down` ve `up --wait` sonrası iki
+  konteyner kimliği değişti. Aynı analiz kimlikleriyle alınan üç yanıtın
+  JSON alanları anahtar adına göre sıralandı. Yanıtların SHA-256 özetleri
+  yuvarlama veya alan çıkarma olmadan eşleşti.
+- Chrome'da filtreler, grafikler, MAC geçmişinden dönüş, tüm sütunların
+  iki yönü, dokuz sayfalık paket sırası ve kimlikle yeniden açma sınandı.
+  Ekran kontrolü 320–1366 piksel arasında altı genişliği kapsadı.
+- Eşdeğer PCAP ve PCAPNG aynı sonucu verdi. Dört paketli dakika uyarı
+  üretmedi. Dört etkin iş varken beşinci istek 429, hazır olmayan sonuç
+  409 döndürdü. Eksik kayıt hata olarak kaldı. Dokuzuncu iş bitince
+  ilk kayıt ve ilişkili satırları silindi. Yedi tamamlanmış ve bir hatalı
+  iş, 29 cihaz satırı ve 58 uyarı kaldı. Sahipsiz uyarı bulunmadı.
+- Ayrı PostgreSQL test veritabanıyla 127 Python testi ve 19 JavaScript
+  testi geçti. Vite derlemesi ve `pip check` başarılı. Dosya boyutu sınırı
+  birim testinde küçültülerek sınandı. 512 MiB dosya yüklenmedi.
+  Model başarısı yeniden ölçülmedi.
+
+**Sırada** — F3 için puanlanabilir pencere tanımını netleştirmek ve N4
+için veri kaynaklarıyla türetilmiş çıktıların paylaşım koşullarını kaydetmek
+var. RF, eşik ve kapalı dönemler korunuyor. Yeni yerel değişiklikler için
+GitHub gönderim onayı alınmadı.
 
 ### 21 Aralık 2026 — Tüm sonuç sütunlarında sıralama
 
