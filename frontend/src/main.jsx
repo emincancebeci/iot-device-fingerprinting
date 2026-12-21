@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { deviceHistory } from "./device-history.js";
-import { confidence, Results } from "./results.jsx";
+import { Results } from "./results.jsx";
+import { confidence } from "./decision.js";
 import "./style.css";
 
 const number = new Intl.NumberFormat("tr-TR");
@@ -58,6 +59,7 @@ async function request(path, token, options = {}) {
 function DeviceDetails({ mac, result, onBack }) {
   const history = useMemo(() => deviceHistory(result.windows, mac), [result, mac]);
   const detail = useMemo(() => ({
+    threshold: result.threshold,
     windows: history.rows,
     devices: result.devices.filter((row) => row.mac === mac),
     alerts: result.alerts.filter((row) => row.mac === mac),
@@ -75,7 +77,7 @@ function DeviceDetails({ mac, result, onBack }) {
       <div><dt>Puanlanmayan</dt><dd>{number.format(history.unscored)}</dd></div>
     </dl>
     <p className="device-latest">{latest
-      ? <>Son puanlanan pencere · <strong>{latest.label ?? "Bilinmeyen adayı"}</strong> · {confidence(latest.confidence)}</>
+      ? <>Son puanlanan pencere · <strong>{latest.label ?? "Bilinmeyen adayı"}</strong> · {confidence(latest.confidence, result.threshold)}</>
       : "Bu cihazda puanlanan pencere yok."}</p>
     <Results result={detail} />
   </>;

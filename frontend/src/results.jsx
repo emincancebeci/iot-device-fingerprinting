@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { emptyFilters, selectAnalysis, sortByConfidence } from "./analysis.js";
 import { Charts } from "./charts.jsx";
+import { confidence, decisionReason, deviceReason } from "./decision.js";
 
 const decisions = {
   known: "Bilinen", unknown_candidate: "Bilinmeyen adayı",
@@ -10,11 +11,6 @@ const views = { devices: "Cihazlar", alerts: "Uyarılar", windows: "Pencereler" 
 const pageSize = 25;
 const number = new Intl.NumberFormat("tr-TR");
 const date = new Intl.DateTimeFormat("tr-TR", { dateStyle: "short", timeStyle: "short", timeZone: "UTC" });
-
-export function confidence(value) {
-  if (value < 0.5 && value >= 0.4995) return "< %50";
-  return value == null ? "—" : `%${number.format(Math.round(value * 1000) / 10)}`;
-}
 
 function Filters({ value, set, devices }) {
   const types = useMemo(() => [...new Set(devices.map((device) => device.last_known_label).filter(Boolean))].sort(), [devices]);
@@ -47,14 +43,22 @@ function Decision({ row }) {
   return <span className={`decision ${row.status}`}>{row.label ?? decisions[row.status]}</span>;
 }
 
-function Rows({ view, rows, onDeviceSelect, page, setPage, order, setOrder }) {
+function Reason({ row, device, threshold }) {
+  const [title, text] = device ? deviceReason(row, threshold) : decisionReason(row, threshold);
+  return <details className="reason">
+    <summary>{title}</summary>
+    <p>{text}</p>
+  </details>;
+}
+
+function Rows({ view, rows, onDeviceSelect, page, setPage, order, setOrder, threshold }) {
   const total = rows.length;
   const start = page * pageSize;
   const devices = view === "devices";
   const alerts = view === "alerts";
-  const titles = devices ? ["Son görülme (UTC)", "Son puanlanan", "Güven", "Pencere", "Uyarı"]
-    : alerts ? ["Pencere (UTC)", "Neden", "Güven", "Eşik"]
-    : ["Başlangıç (UTC)", "Paket", "Karar", "Sınıf", "Güven"];
+  const titles = devices ? ["Son görülme (UTC)", "Son tahmin", "Güven", "Pencere", "Uyarı"]
+    : alerts ? ["Pencere (UTC)", "Uyarı", "Güven"]
+    : ["Başlangıç (UTC)", "Paket", "Karar", "Güven"];
   if (!total) return <div className="empty-row" role="status">
     {alerts ? "Bu seçimde düşük güven uyarısı yok." : "Bu seçimde kayıt bulunamadı."}
   </div>;
@@ -68,7 +72,7 @@ function Rows({ view, rows, onDeviceSelect, page, setPage, order, setOrder }) {
               Güven <span aria-hidden="true">{order === "ascending" ? "↑" : order === "descending" ? "↓" : "↕"}</span>
             </button>
           </th>
-          : <th key={title}>{title}</th>)}</tr></thead>
+          : <th key={title}>{title}</th>)}<th>Karar gerekçesi</th></tr></thead>
         <tbody>{rows.slice(start, start + pageSize).map((row) =>
           <tr key={devices ? row.mac : `${row.mac}/${row.window_start_utc}`}>
             {onDeviceSelect && <td data-label="Cihaz"><button type="button" className="device-link mono"
@@ -76,19 +80,18 @@ function Rows({ view, rows, onDeviceSelect, page, setPage, order, setOrder }) {
             <td data-label={titles[0]}>{date.format(new Date(devices ? row.lastUtc : row.window_start_utc))}</td>
             {devices ? <>
               <td data-label={titles[1]}><Decision row={row.latest} /></td>
-              <td data-label={titles[2]}>{confidence(row.latest?.confidence)}</td>
+              <td data-label="Güven">{confidence(row.latest?.confidence, threshold)}</td>
               <td data-label={titles[3]}>{number.format(row.known + row.unknown + row.unscored)}</td>
               <td data-label={titles[4]} className={row.unknown ? "unknown_candidate" : ""}>{number.format(row.unknown)}</td>
             </> : alerts ? <>
               <td data-label={titles[1]} className="unknown_candidate">Düşük güven</td>
-              <td data-label={titles[2]}>{confidence(row.confidence)}</td>
-              <td data-label={titles[3]}>{confidence(row.threshold)}</td>
+              <td data-label="Güven">{confidence(row.confidence, row.threshold)}</td>
             </> : <>
               <td data-label={titles[1]}>{number.format(row.packet_count)}</td>
-              <td data-label={titles[2]} className={row.status}>{decisions[row.status]}</td>
-              <td data-label={titles[3]}>{row.label ?? "—"}</td>
-              <td data-label={titles[4]}>{confidence(row.confidence)}</td>
+              <td data-label={titles[2]}><Decision row={row} /></td>
+              <td data-label="Güven">{confidence(row.confidence, threshold)}</td>
             </>}
+            <td data-label="Karar gerekçesi"><Reason row={row} device={devices} threshold={row.threshold ?? threshold} /></td>
           </tr>)}</tbody>
       </table>
     </div>
@@ -142,7 +145,8 @@ export function Results({ result, onDeviceSelect }) {
         </select>
       </label>
     </div>
-    <Rows view={view} rows={rows} onDeviceSelect={onDeviceSelect} page={page} setPage={setPage}
+    <p className="score-note">Güven, modelin cihaz türü tahminini ölçer. Cihazın güvenliği değerlendirilmez.</p>
+    <Rows view={view} rows={rows} threshold={result.threshold} onDeviceSelect={onDeviceSelect} page={page} setPage={setPage}
       order={order} setOrder={changeOrder} />
   </section>;
 }

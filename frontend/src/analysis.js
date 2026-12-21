@@ -28,7 +28,7 @@ function summarize(windows) {
   for (const row of windows) {
     if (!byMac.has(row.mac)) {
       byMac.set(row.mac, {
-        mac: row.mac, known: 0, unknown: 0, unscored: 0, latest: null,
+        mac: row.mac, known: 0, unknown: 0, unscored: 0, boundaries: 0, latest: null,
         lastUtc: row.window_start_utc,
       });
     }
@@ -36,7 +36,10 @@ function summarize(windows) {
     if (row.window_start_utc > item.lastUtc) item.lastUtc = row.window_start_utc;
     if (row.status === "known") item.known++;
     else if (row.status === "unknown_candidate") item.unknown++;
-    else item.unscored++;
+    else {
+      item.unscored++;
+      if (row.status === "boundary_window") item.boundaries++;
+    }
     if (row.confidence !== null && (!item.latest || row.window_start_utc > item.latest.window_start_utc)) {
       item.latest = row;
     }

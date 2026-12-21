@@ -94,6 +94,12 @@ button.secondary:hover:not(:disabled) { background: #e8edf5; }
   padding: 0; border: none; background: transparent; color: var(--blue); min-height: 0; font: inherit;
 }
 .sort-heading:hover { text-decoration: underline; }
+.score-note { color: var(--muted); font-size: .82rem; margin: 0 0 12px; }
+td[data-label="Güven"] { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+.reason { font-size: .82rem; }
+.reason summary { cursor: pointer; }
+.reason summary:hover { text-decoration: underline; }
+.reason p { color: var(--muted); margin-top: 7px; max-width: 32ch; line-height: 1.5; text-align: left; }
 .views { display: flex; gap: 6px; flex-wrap: wrap; }
 .views button { border: 0; background: transparent; font-size: .88rem; color: var(--muted); }
 .views button:hover:not(:disabled), .views button[aria-pressed=true] { background: #dceeed; color: var(--blue); }
