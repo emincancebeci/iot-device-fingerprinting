@@ -2,6 +2,18 @@ export const emptyFilters = {
   search: "", type: "", status: "", min: "", max: "", from: "", to: "",
 };
 
+export function sortByConfidence(rows, order) {
+  if (order === "default") return rows;
+  const direction = order === "ascending" ? 1 : -1;
+  const score = (row) => row.latest?.confidence ?? row.confidence;
+  return [...rows].sort((a, b) => {
+    const left = score(a);
+    const right = score(b);
+    if (left == null || right == null) return Number(left == null) - Number(right == null);
+    return direction * (left - right);
+  });
+}
+
 export function filterError({ min, max, from, to }) {
   if ([min, max].some((value) => value !== "" && !(Number(value) >= 0 && Number(value) <= 100))) {
     return "Güven sınırları %0 ile %100 arasında olmalı.";

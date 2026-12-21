@@ -85,7 +85,16 @@ button.secondary:hover:not(:disabled) { background: #e8edf5; }
 .filters .clear { grid-column: 4; grid-row: 1; font-size: .85rem; }
 .limits { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .filter-note { font-size: .8rem; margin: 11px 0 2px; color: var(--muted); }
-.views { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.list-tools, .order { display: flex; align-items: center; gap: 10px; }
+.list-tools { flex-wrap: wrap; justify-content: space-between; margin: 18px 0 12px; }
+.list-tools h2 { margin: 0; }
+.order { color: var(--muted); }
+.order select { width: auto; font-weight: 500; }
+.sort-heading, .sort-heading:hover:not(:disabled) {
+  padding: 0; border: none; background: transparent; color: var(--blue); min-height: 0; font: inherit;
+}
+.sort-heading:hover { text-decoration: underline; }
+.views { display: flex; gap: 6px; flex-wrap: wrap; }
 .views button { border: 0; background: transparent; font-size: .88rem; color: var(--muted); }
 .views button:hover:not(:disabled), .views button[aria-pressed=true] { background: #dceeed; color: var(--blue); }
 .views span { margin-left: 5px; font: .78rem var(--mono); }

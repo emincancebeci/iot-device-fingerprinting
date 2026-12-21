@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { emptyFilters, selectAnalysis } from "./analysis.js";
+import { emptyFilters, selectAnalysis, sortByConfidence } from "./analysis.js";
 import { Charts } from "./charts.jsx";
 
 const decisions = {
@@ -47,7 +47,7 @@ function Decision({ row }) {
   return <span className={`decision ${row.status}`}>{row.label ?? decisions[row.status]}</span>;
 }
 
-function Rows({ view, rows, onDeviceSelect, page, setPage }) {
+function Rows({ view, rows, onDeviceSelect, page, setPage, order, setOrder }) {
   const total = rows.length;
   const start = page * pageSize;
   const devices = view === "devices";
@@ -61,7 +61,14 @@ function Rows({ view, rows, onDeviceSelect, page, setPage }) {
   return <>
     <div className="table-scroll" role="region" aria-label={views[view]} tabIndex={0}>
       <table>
-        <thead><tr>{onDeviceSelect && <th>Cihaz (MAC)</th>}{titles.map((title) => <th key={title}>{title}</th>)}</tr></thead>
+        <thead><tr>{onDeviceSelect && <th>Cihaz (MAC)</th>}{titles.map((title) => title === "Güven"
+          ? <th key={title} aria-sort={order === "default" ? "none" : order}>
+            <button type="button" className="sort-heading"
+              onClick={() => setOrder(order === "ascending" ? "descending" : "ascending")}>
+              Güven <span aria-hidden="true">{order === "ascending" ? "↑" : order === "descending" ? "↓" : "↕"}</span>
+            </button>
+          </th>
+          : <th key={title}>{title}</th>)}</tr></thead>
         <tbody>{rows.slice(start, start + pageSize).map((row) =>
           <tr key={devices ? row.mac : `${row.mac}/${row.window_start_utc}`}>
             {onDeviceSelect && <td data-label="Cihaz"><button type="button" className="device-link mono"
@@ -99,8 +106,14 @@ export function Results({ result, onDeviceSelect }) {
   const [filters, setFilters] = useState(emptyFilters);
   const [view, setView] = useState(onDeviceSelect ? "devices" : "windows");
   const [page, setPage] = useState(0);
+  const [order, setOrder] = useState("default");
   const [expanded, setExpanded] = useState(() => window.innerWidth > 760);
   const selection = useMemo(() => selectAnalysis(result, filters), [result, filters]);
+  const rows = useMemo(() => sortByConfidence(selection[view], order), [selection, view, order]);
+  function changeOrder(next) {
+    setOrder(next);
+    setPage(0);
+  }
   const counts = selection.devices;
   return <section className="results" aria-label="Filtrelenmiş analiz">
     {onDeviceSelect && <dl className="summary" aria-label="Seçim özeti">
@@ -116,10 +129,20 @@ export function Results({ result, onDeviceSelect }) {
     </details>
     {selection.error && <p className="error" role="alert">{selection.error}</p>}
     {onDeviceSelect && <Charts selection={selection} />}
-    {onDeviceSelect && <div className="views" role="group" aria-label="Sonuç görünümü">
-      {Object.entries(views).map(([key, name]) => <button type="button" key={key} aria-pressed={key === view}
-        onClick={() => { setView(key); setPage(0); }}>{name} <span>{number.format(selection[key].length)}</span></button>)}
-    </div>}
-    <Rows view={view} rows={selection[view]} onDeviceSelect={onDeviceSelect} page={page} setPage={setPage} />
+    <div className="list-tools">
+      {onDeviceSelect ? <div className="views" role="group" aria-label="Sonuç görünümü">
+        {Object.entries(views).map(([key, name]) => <button type="button" key={key} aria-pressed={key === view}
+          onClick={() => { setView(key); setPage(0); }}>{name} <span>{number.format(selection[key].length)}</span></button>)}
+      </div> : <h2>Pencere geçmişi</h2>}
+      <label className="order">Sıralama
+        <select value={order} onChange={(event) => changeOrder(event.target.value)}>
+          <option value="default">Varsayılan</option>
+          <option value="ascending">Güven · Azdan çoğa</option>
+          <option value="descending">Güven · Çoktan aza</option>
+        </select>
+      </label>
+    </div>
+    <Rows view={view} rows={rows} onDeviceSelect={onDeviceSelect} page={page} setPage={setPage}
+      order={order} setOrder={changeOrder} />
   </section>;
 }

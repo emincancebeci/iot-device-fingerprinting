@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { emptyFilters, selectAnalysis } from "../src/analysis.js";
+import { emptyFilters, selectAnalysis, sortByConfidence } from "../src/analysis.js";
 
 const a = "02:00:00:00:00:aa";
 const b = "02:00:00:00:00:bb";
@@ -18,6 +18,24 @@ const result = {
   alerts: windows.filter((row) => row.status === "unknown_candidate").map((row) => ({ ...row, threshold: 0.5 })),
 };
 const select = (change) => selectAnalysis(result, { ...emptyFilters, ...change });
+
+test("both confidence orders keep zero, ties and unscored rows distinct before pagination", () => {
+  const rows = [null, 0.5, 0, 0.49999, 0.5, null].map((confidence, id) => ({ confidence, id }));
+  const ids = (order) => sortByConfidence(rows, order).map((row) => row.id);
+  assert.deepEqual(ids("ascending"), [2, 3, 1, 4, 0, 5]);
+  assert.deepEqual(ids("descending"), [1, 4, 3, 2, 0, 5]);
+  assert.deepEqual(ids("default"), [0, 1, 2, 3, 4, 5]);
+  const many = Array.from({ length: 51 }, (_, index) => ({ confidence: index / 100 }));
+  assert.equal(sortByConfidence(many, "descending").slice(0, 25)[0].confidence, 0.5);
+});
+
+test("device order follows the latest filtered score, while alerts use their own scores", () => {
+  const selection = select({});
+  assert.deepEqual(sortByConfidence(selection.devices, "ascending").map((d) => d.mac), [b, a, windows[6].mac]);
+  assert.deepEqual(sortByConfidence(selection.devices, "descending").map((d) => d.mac), [a, b, windows[6].mac]);
+  assert.deepEqual(sortByConfidence(selection.alerts, "ascending").map((r) => r.confidence), [0.2, 0.25, 0.49]);
+  assert.equal(sortByConfidence(select({ status: "known" }).devices, "ascending")[0].latest.confidence, 0.5);
+});
 
 test("inventory keeps a single device, its latest scored decision and all separate alerts", () => {
   const { devices, alerts } = select({});
