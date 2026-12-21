@@ -62,17 +62,14 @@ def create_app(*, token=None, max_upload_bytes=512 * 1024 * 1024, analyze=run_an
     api = APIRouter(dependencies=[Depends(authorize)])
 
     def work(store, job_id, capture, directory):
-        result = None
         try:
-            store.set_status(job_id, "running")
-            result = analyze(capture)
+            with directory:
+                store.set_status(job_id, "running")
+                result = analyze(capture)
+            store.finish(job_id, result)
         except Exception:
             LOGGER.exception("Capture analysis failed for job %s", job_id)
-        finally:
-            try:
-                directory.cleanup()
-            finally:
-                store.finish(job_id, result)
+            store.finish(job_id, None)
 
     @api.post("/analyses", status_code=202)
     async def submit(request: Request, response: Response, x_capture_name: str = Header()):
@@ -127,12 +124,26 @@ def create_app(*, token=None, max_upload_bytes=512 * 1024 * 1024, analyze=run_an
             result["error"] = job["error"]
         return result
 
-    @api.get("/analyses/{job_id}/result")
-    def result(job_id: UUID, request: Request):
-        job = get_job(request, job_id, include_result=True)
+    def completed_job(job_id, request, *, include_result=False):
+        job = get_job(request, job_id, include_result=include_result)
         if job["status"] != "completed":
             raise HTTPException(409, "Analysis result is unavailable")
+        return job
+
+    @api.get("/analyses/{job_id}/result")
+    def result(job_id: UUID, request: Request):
+        job = completed_job(job_id, request, include_result=True)
         return Response(job["result"], media_type="application/json")
+
+    @api.get("/analyses/{job_id}/devices")
+    def devices(job_id: UUID, request: Request):
+        completed_job(job_id, request)
+        return request.app.state.store.devices(job_id)
+
+    @api.get("/analyses/{job_id}/alerts")
+    def alerts(job_id: UUID, request: Request, mac: str | None = None):
+        completed_job(job_id, request)
+        return request.app.state.store.alerts(job_id, mac)
 
     app.include_router(api)
     if frontend_dir is not None:

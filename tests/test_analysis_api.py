@@ -1,3 +1,4 @@
+import json
 import subprocess
 import unittest
 from pathlib import Path
@@ -60,12 +61,47 @@ class AnalysisAPITest(unittest.TestCase):
                 self.assertEqual(client.get(path).status_code, 401)
                 self.assertEqual(client.get(path, headers=HEADERS).json()["status"], "running")
                 self.assertEqual(client.get(path + "/result", headers=HEADERS).status_code, 409)
+                for endpoint in ("/alerts", "/devices"):
+                    self.assertEqual(client.get(path + endpoint, headers=HEADERS).status_code, 409)
             finally:
                 release.set()
             self.assertEqual(wait_for_terminal(client, path)["status"], "completed")
             self.assertEqual(client.get(path + "/result", headers=HEADERS).json(), {"windows": []})
             self.assertEqual(len(captures), 1)
             self.assertFalse(captures[0].exists())
+
+    def test_alert_and_device_endpoints_use_persisted_decisions(self):
+        mac = "02:00:00:00:00:12"
+        data = {"candidate": "local", "threshold": 0.5, "windows": [
+            {"mac": mac, "window_start_utc": "2020-10-10T10:10:00+00:00", "status": "unknown_candidate",
+             "confidence": 0.49, "label": None, "packet_count": 7}
+        ]}
+        options = dict(token="testing-token", db_path=self.db_path)
+        with TestClient(create_app(**options, analyze=lambda _: json.dumps(data))) as client:
+            path = client.post("/analyses", headers=HEADERS, content=PAYLOAD).headers["Location"]
+            self.assertEqual(wait_for_terminal(client, path)["status"], "completed")
+        with TestClient(create_app(**options)) as client:
+            for endpoint in ("/alerts", "/devices"):
+                self.assertEqual(client.get(path + endpoint).status_code, 401)
+                self.assertEqual(client.get(f"/analyses/{uuid4()}" + endpoint, headers=HEADERS).status_code, 404)
+            self.assertEqual(client.get(path + "/devices", headers=HEADERS).json()[0]["unknown"], 1)
+            alerts = client.get(path + "/alerts", headers=HEADERS).json()
+            self.assertEqual(len(alerts), 1)
+            self.assertEqual(alerts[0]["mac"], mac)
+            self.assertEqual(client.get(path + "/alerts?mac=other", headers=HEADERS).json(), [])
+            self.assertEqual(client.get(path + "/result", headers=HEADERS).json(), data)
+
+    def test_inconsistent_threshold_fails_without_partial_records(self):
+        report = {"threshold": 0.5, "candidate": "local", "windows": [
+            {"mac": "test", "window_start_utc": "2020-10-10T10:10:00+00:00",
+             "status": "unknown_candidate", "confidence": 0.5}
+        ]}
+        with TestClient(create_app(token="testing-token", db_path=self.db_path,
+                                   analyze=lambda _: json.dumps(report))) as client:
+            with self.assertLogs("backend.app.main", level="ERROR"):
+                path = client.post("/analyses", headers=HEADERS, content=PAYLOAD).headers["Location"]
+                self.assertEqual(wait_for_terminal(client, path)["status"], "failed")
+            self.assertEqual(client.get(path + "/alerts", headers=HEADERS).status_code, 409)
 
     def test_failed_job_returns_generic_error_without_a_result(self):
         def analyze(path):
@@ -120,3 +156,6 @@ class AnalysisAPITest(unittest.TestCase):
             url = "/api" + queued.headers["Location"]
             self.assertEqual(wait_for_terminal(client, url)["status"], "completed")
             self.assertEqual(client.get(url + "/result", headers=HEADERS).json(), {"windows": []})
+            for endpoint in ("/alerts", "/devices"):
+                self.assertEqual(client.get(url + endpoint).status_code, 401)
+                self.assertEqual(client.get(url + endpoint, headers=HEADERS).json(), [])

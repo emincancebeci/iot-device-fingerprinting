@@ -4,8 +4,8 @@ FastAPI, varsayılan SQLite ve isteğe bağlı PostgreSQL ile çalışır.
 
 [app/main.py](app/main.py) token doğrulamasını, yükleme, durum ve sonuç uçlarını
 ve tek arka plan işçisini yönetir. [app/analysis_store.py](app/analysis_store.py)
-işleri ve JSON sonuçlarını saklar. Panel cihaz geçmişini bu sonuçtan çıkarır.
-Ayrı cihaz, tahmin veya uyarı uçları yoktur. `app/api/`, `app/core/`, `app/db/`
+işleri, JSON sonuçlarını, cihaz özetlerini ve düşük güven uyarılarını saklar.
+Pencere geçmişi eski sonuç biçiminde korunur. `app/api/`, `app/core/`, `app/db/`
 ve `app/services/` ilerideki ayrıştırma için ayrılmış dizinlerdir.
 
 ## Yerel API'yi çalıştırma
@@ -30,6 +30,8 @@ $job = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/analyses -Heade
 Invoke-RestMethod -Uri "http://127.0.0.1:8000/analyses/$($job.id)" -Headers $headers
 # Durum completed olduğunda:
 Invoke-RestMethod -Uri "http://127.0.0.1:8000/analyses/$($job.id)/result" -Headers $headers
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/analyses/$($job.id)/devices" -Headers $headers
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/analyses/$($job.id)/alerts" -Headers $headers
 ```
 
 POST, `202` ve analiz kimliği döndürür. Durumlar `queued`, `running`,
@@ -48,11 +50,29 @@ işçi kullanılır. Sonuçlar geçici
 model kararlarıdır; eğitim yapılmaz. Tarayıcıdan kullanım için
 [yerel panel](../frontend/README.md) çalıştırılabilir.
 
+## Cihazlar ve uyarılar
+
+İki yeni GET ucu da Bearer token gerektirir. Analiz bitmediyse veya hata
+verdiyse 409, bulunamazsa 404 döner. `devices` analiz içinde her MAC için
+bir satır verir. İlk ve son görülme, karar sayıları, son puanlanan pencere ve
+son kabul edilen sınıfın zamanı ayrıdır. `alerts` en yeni uyarıdan başlar.
+İsteğe bağlı `?mac=02:00:00:00:00:01` sorgusu tek cihazla sınırlar.
+
+Uyarı anahtarı analiz, MAC ve UTC pencere başlangıcıdır. Kaydedilen model
+adayı, eşik, skor ve `low_confidence` nedeni saklanır. Sadece
+`unknown_candidate` uyarı üretir. Sınır ve yetersiz veri satırları sayılmaz.
+Eşikle aynı skor kabul edilir. Bir cihazın üç düşük güvenli dakikası üç uyarıdır.
+
+Başarı durumu, JSON ve ilişkili satırlar tek işlemde yazılır. Eski tamamlanan
+analizlerin özetleri açılışta JSON'dan oluşturulur. Model yeniden çalışmaz.
+Son sekiz bitmiş iş sınırından çıkan analizin cihazları ve uyarıları da silinir.
+Farklı analizlerde aynı MAC birbirine bağlanmaz.
+
 ## PostgreSQL ile çalışma
 
 Uygulamaya ayrılmış boş bir veritabanı kullanın. `IOT_POSTGRES_DSN` değişkenine
 yerel bağlantı dizesini verin ve `IOT_ANALYSIS_DB` değişkenini boş bırakın.
-Uygulama ilk açılışta `analyses` tablosunu oluşturur. SQLite kayıtları
+Uygulama eksik `analyses`, `analysis_devices` ve `analysis_alerts` tablolarını oluşturur. SQLite kayıtları
 yerinde kalır ve kendiliğinden taşınmaz. Aynı tabloyu yalnızca tek uygulama
 süreci yönetmelidir. Başlangıçta yarım işler bu tablo üzerinde temizlenir.
 İki veritabanında da dört bekleyen iş ve son sekiz bitmiş iş sınırı geçerlidir.

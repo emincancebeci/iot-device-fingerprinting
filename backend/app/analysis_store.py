@@ -3,6 +3,8 @@ from contextlib import closing, contextmanager
 from pathlib import Path
 from time import time_ns
 
+from .observations import observations
+
 
 class AnalysisStore:
     def __init__(self, path: Path | str, max_pending: int, max_results: int):
@@ -14,10 +16,14 @@ class AnalysisStore:
     def connect(self):
         with closing(sqlite3.connect(self.path)) as db, db:
             db.row_factory = sqlite3.Row
+            db.execute("PRAGMA foreign_keys = ON")
             yield db
 
+    def parameters(self, statement):
+        return statement
+
     def execute(self, db, statement, parameters=()):
-        return db.execute(statement, parameters)
+        return db.execute(self.parameters(statement), parameters)
 
     def lock_queue(self, db):
         db.execute("BEGIN IMMEDIATE")
@@ -32,12 +38,55 @@ class AnalysisStore:
                     result TEXT, error TEXT, finished_at BIGINT
                 )
             """)
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS analysis_devices (
+                    analysis_id TEXT NOT NULL REFERENCES analyses(id) ON DELETE CASCADE,
+                    mac TEXT NOT NULL, first_utc TEXT NOT NULL, last_utc TEXT NOT NULL,
+                    known INTEGER NOT NULL, unknown INTEGER NOT NULL, unscored INTEGER NOT NULL,
+                    latest_utc TEXT, latest_status TEXT, confidence DOUBLE PRECISION,
+                    last_known_label TEXT, last_known_utc TEXT,
+                    PRIMARY KEY (analysis_id, mac)
+                )
+            """)
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS analysis_alerts (
+                    analysis_id TEXT NOT NULL, mac TEXT NOT NULL, window_start_utc TEXT NOT NULL,
+                    confidence DOUBLE PRECISION NOT NULL, threshold DOUBLE PRECISION NOT NULL,
+                    candidate TEXT NOT NULL, reason TEXT NOT NULL,
+                    PRIMARY KEY (analysis_id, mac, window_start_utc),
+                    FOREIGN KEY (analysis_id, mac) REFERENCES analysis_devices(analysis_id, mac)
+                        ON DELETE CASCADE
+                )
+            """)
             db.execute("DELETE FROM analyses WHERE status = 'uploading'")
             self.execute(db, """
                 UPDATE analyses SET status = 'failed', error = 'analysis_interrupted', finished_at = ?
                 WHERE status IN ('queued', 'running')
             """, (time_ns(),))
             self.prune(db)
+            # Backfill pre-inventory results without reading a capture or loading a model.
+            for row in db.execute("""
+                SELECT id, result FROM analyses a WHERE status = 'completed'
+                AND NOT EXISTS (SELECT 1 FROM analysis_devices d WHERE d.analysis_id = a.id)
+            """):
+                self.save_observations(db, row["id"], observations(row["result"]))
+
+    def save_observations(self, db, job_id, records):
+        devices, alerts = records
+        with closing(db.cursor()) as cursor:
+            cursor.executemany(self.parameters("""
+                INSERT INTO analysis_devices
+                    (analysis_id, mac, first_utc, last_utc, known, unknown, unscored,
+                     latest_utc, latest_status, confidence, last_known_label, last_known_utc)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """), ((job_id, d["mac"], d["first_utc"], d["last_utc"], d["known"], d["unknown"],
+                    d["unscored"], d["latest_utc"], d["latest_status"], d["confidence"],
+                    d["last_known_label"], d["last_known_utc"]) for d in devices))
+            cursor.executemany(self.parameters("""
+                INSERT INTO analysis_alerts
+                    (analysis_id, mac, window_start_utc, confidence, threshold, candidate, reason)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            """), ((job_id, *alert) for alert in alerts))
 
     def reserve(self, job_id):
         with self.connect() as db:
@@ -57,13 +106,17 @@ class AnalysisStore:
             self.execute(db, "DELETE FROM analyses WHERE id = ?", (str(job_id),))
 
     def finish(self, job_id, result):
+        records = observations(result) if result is not None else None
         status = "completed" if result is not None else "failed"
         error = "capture_analysis_failed" if result is None else None
         with self.connect() as db:
             self.lock_queue(db)
-            self.execute(db, """
-                UPDATE analyses SET status = ?, result = ?, error = ?, finished_at = ? WHERE id = ?
+            changed = self.execute(db, """
+                UPDATE analyses SET status = ?, result = ?, error = ?, finished_at = ?
+                WHERE id = ? AND finished_at IS NULL
             """, (status, result, error, time_ns(), str(job_id)))
+            if changed.rowcount and records is not None:
+                self.save_observations(db, str(job_id), records)
             self.prune(db)
 
     def prune(self, db):
@@ -80,6 +133,23 @@ class AnalysisStore:
             return self.execute(db, f"SELECT {columns} FROM analyses WHERE id = ? AND status != 'uploading'",
                                 (str(job_id),)).fetchone()
 
+    def devices(self, job_id):
+        with self.connect() as db:
+            rows = self.execute(db, """
+                SELECT * FROM analysis_devices WHERE analysis_id = ? ORDER BY mac
+            """, (str(job_id),))
+            return [dict(row) for row in rows]
+
+    def alerts(self, job_id, mac=None):
+        query = "SELECT * FROM analysis_alerts WHERE analysis_id = ?"
+        params = [str(job_id)]
+        if mac is not None:
+            query += " AND mac = ?"
+            params.append(mac.lower())
+        with self.connect() as db:
+            rows = self.execute(db, query + " ORDER BY window_start_utc DESC, mac", params)
+            return [dict(row) for row in rows]
+
 
 class PostgresStore(AnalysisStore):
     @contextmanager
@@ -90,8 +160,8 @@ class PostgresStore(AnalysisStore):
         with psycopg.connect(self.path, row_factory=dict_row, connect_timeout=5) as db:
             yield db
 
-    def execute(self, db, statement, parameters=()):
-        return db.execute(statement.replace("?", "%s"), parameters)
+    def parameters(self, statement):
+        return statement.replace("?", "%s")
 
     def lock_queue(self, db):
         db.execute("LOCK TABLE analyses IN SHARE ROW EXCLUSIVE MODE")

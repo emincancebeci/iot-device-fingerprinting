@@ -1,3 +1,4 @@
+import json
 import os
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -13,6 +14,52 @@ from backend.app.main import create_app
 
 
 class StoreChecks:
+    def test_backfill_and_finish_keep_one_event_per_rejected_minute(self):
+        mac = "02:00:00:00:00:ab"
+
+        def row(minute, status, confidence=None):
+            return {"mac": mac, "window_start_utc": f"2020-01-02T00:0{minute}:00+00:00",
+                    "status": status, "confidence": confidence, "label": "Echo" if status == "known" else None}
+
+        result = json.dumps({"candidate": "rf-test", "threshold": 0.5, "windows": [
+            row(5, "boundary_window"), row(4, "unknown_candidate", 0.49), row(1, "known", 0.5),
+            row(3, "unknown_candidate", 0.4), row(2, "insufficient_data"), row(0, "boundary_window"),
+            row(2, "insufficient_data") | {"mac": "02:00:00:00:00:cd"},
+        ]})
+        store = self.store
+        store.initialize()
+        old, new = uuid4(), uuid4()
+        with store.connect() as db:
+            store.execute(db, "INSERT INTO analyses (id, status, result, finished_at) VALUES (?, 'completed', ?, 1)",
+                          (str(old), result))
+        store.initialize()
+        self.assertTrue(store.reserve(new))
+        store.finish(new, result)
+        store.finish(new, result)
+        store.initialize()
+        for job in [old, new]:
+            self.assertEqual(store.get(job, include_result=True)["result"], result)
+            device, sparse = store.devices(job)
+            self.assertEqual((device["known"], device["unknown"], device["unscored"]), (1, 2, 3))
+            self.assertEqual(device["last_known_label"], "Echo")
+            self.assertEqual(device["latest_status"], "unknown_candidate")
+            self.assertEqual(device["confidence"], 0.49)
+            self.assertIsNone(sparse["latest_utc"])
+            self.assertEqual(store.alerts(job, sparse["mac"]), [])
+            events = store.alerts(job, mac.upper())
+            self.assertEqual([a["confidence"] for a in events], [0.49, 0.4])
+            self.assertEqual(events[0], {"analysis_id": str(job), "mac": mac,
+                                         "window_start_utc": "2020-01-02T00:04:00+00:00",
+                                         "candidate": "rf-test", "reason": "low_confidence",
+                                         "confidence": 0.49, "threshold": 0.5})
+        later = uuid4()
+        self.assertTrue(store.reserve(later))
+        store.finish(later, None)
+        self.assertIsNone(store.get(old))
+        self.assertEqual(store.devices(old), [])
+        self.assertEqual(store.alerts(old), [])
+        self.assertEqual(len(store.alerts(new)), 2)
+
     def test_concurrent_limit_pruning_and_restart(self):
         store = self.store
         store.initialize()
