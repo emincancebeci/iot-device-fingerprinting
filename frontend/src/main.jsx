@@ -1,25 +1,13 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { deviceHistory } from "./device-history.js";
+import { confidence, Results } from "./results.jsx";
 import "./style.css";
 
-const decisions = {
-  known: "Bilinen",
-  unknown_candidate: "Bilinmeyen adayı",
-  insufficient_data: "Yetersiz veri",
-  boundary_window: "Sınır penceresi",
-};
+const number = new Intl.NumberFormat("tr-TR");
 const phases = { uploading: "Yükleniyor", queued: "Sırada", running: "Analiz ediliyor",
   completed: "Tamamlandı", failed: "Başarısız" };
-const pageSize = 25;
-const number = new Intl.NumberFormat("tr-TR");
-const date = new Intl.DateTimeFormat("tr-TR", { dateStyle: "short", timeStyle: "short", timeZone: "UTC" });
 const uuid = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
-const noWindows = [];
-
-function formatConfidence(value) {
-  return value === null ? "—" : `%${number.format(Math.round(value * 1000) / 10)}`;
-}
 
 async function request(path, token, options = {}) {
   let response;
@@ -40,70 +28,19 @@ async function request(path, token, options = {}) {
   throw new Error(messages[response.status] || "API yanıt vermedi. Yerel hizmeti kontrol et.");
 }
 
-function ResultTable({ windows, ready, busy, onDeviceSelect }) {
-  const [filter, setFilter] = useState("all");
-  const [query, setQuery] = useState("");
-  const [page, setPage] = useState(0);
-  const filterId = useId();
-  const searchMac = Boolean(onDeviceSelect);
-  const selected = useMemo(() => {
-    const term = query.trim().toLowerCase();
-    return windows.filter((row) => (filter === "all" || row.status === filter)
-      && ((row.label ?? "").toLowerCase().includes(term) || (searchMac && row.mac.toLowerCase().includes(term))));
-  }, [windows, filter, query, searchMac]);
-  const pageCount = Math.max(1, Math.ceil(selected.length / pageSize));
-
-  return <section className="results" aria-label="Pencere tablosu">
-    <div className="filters">
-      <label htmlFor={filterId}>Karar</label>
-      <select id={filterId} value={filter} onChange={(e) => { setFilter(e.target.value); setPage(0); }}>
-        <option value="all">Tüm kararlar</option>
-        {Object.entries(decisions).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-      </select>
-      <input aria-label={onDeviceSelect ? "Cihaz veya sınıf ara" : "Sınıf ara"} type="search"
-        value={query} placeholder={onDeviceSelect ? "MAC adresi veya sınıf ara" : "Sınıf ara"} onChange={(e) => {
-        setQuery(e.target.value); setPage(0);
-      }} />
-    </div>
-    <div className="table-scroll" role="region" aria-label="Kaydırılabilir sonuç tablosu" tabIndex={0}>
-      <table>
-        <thead><tr>{onDeviceSelect && <th>Cihaz (MAC)</th>}<th>Başlangıç (UTC)</th><th>Paket</th><th>Karar</th><th>Sınıf</th><th>Güven</th></tr></thead>
-        <tbody>{selected.slice(page * pageSize, (page + 1) * pageSize).map((row) =>
-          <tr key={`${row.mac}/${row.window_start_utc}`}>
-            {onDeviceSelect && <td><button type="button" className="device-link mono"
-              onClick={(e) => onDeviceSelect(row.mac, e.currentTarget)}>{row.mac}</button></td>}
-            <td>{date.format(new Date(row.window_start_utc))}</td>
-            <td>{number.format(row.packet_count)}</td>
-            <td><span className={`decision ${row.status}`}>{decisions[row.status]}</span></td>
-            <td>{row.label ?? "—"}</td>
-            <td>{formatConfidence(row.confidence)}</td>
-          </tr>)}
-          {selected.length === 0 && <tr><td colSpan={onDeviceSelect ? 6 : 5} className="empty-row">
-            <strong>{busy ? "Sonuç bekleniyor" : ready
-              ? (windows.length ? "Filtreye uyan pencere yok." : "Bu kayıtta pencere bulunamadı.")
-              : "Açık analiz yok"}</strong>
-            {!ready && !busy && <p>Bir PCAP yükle veya kayıtlı bir analizi kimliğiyle aç.</p>}
-          </td></tr>}
-        </tbody>
-      </table>
-    </div>
-    {!!selected.length && <div className="table-footer">
-      <span>{number.format(page * pageSize + 1)}–{number.format(Math.min((page + 1) * pageSize, selected.length))} / {number.format(selected.length)} pencere</span>
-      {pageCount > 1 && <div className="pagination">
-        <button type="button" className="secondary" disabled={page === 0} onClick={() => setPage(page - 1)}>Önceki</button>
-        <button type="button" className="secondary" disabled={page + 1 >= pageCount} onClick={() => setPage(page + 1)}>Sonraki</button>
-      </div>}
-    </div>}
-  </section>;
-}
-
-function DeviceDetails({ mac, history, onBack }) {
+function DeviceDetails({ mac, result, onBack }) {
+  const history = useMemo(() => deviceHistory(result.windows, mac), [result, mac]);
+  const detail = useMemo(() => ({
+    windows: history.rows,
+    devices: result.devices.filter((row) => row.mac === mac),
+    alerts: result.alerts.filter((row) => row.mac === mac),
+  }), [result, mac, history]);
   const title = useRef(null);
   useEffect(() => { title.current?.focus(); }, []);
   const latest = history.latestScored;
 
   return <>
-    <button type="button" className="secondary back-button" onClick={onBack}>Tüm pencerelere dön</button>
+    <button type="button" className="secondary back-button" onClick={onBack}>Sonuçlara dön</button>
     <h1 id="device-title" className="mono device-title" tabIndex={-1} ref={title}>{mac}</h1>
     <dl className="summary" aria-label="Cihaz özeti">
       <div><dt>Bilinen</dt><dd>{number.format(history.known)}</dd></div>
@@ -111,9 +48,9 @@ function DeviceDetails({ mac, history, onBack }) {
       <div><dt>Puanlanmayan</dt><dd>{number.format(history.unscored)}</dd></div>
     </dl>
     <p className="device-latest">{latest
-      ? <>Son puanlanan pencere: <strong>{latest.label ?? decisions[latest.status]}</strong> · {formatConfidence(latest.confidence)}</>
+      ? <>Son puanlanan pencere · <strong>{latest.label ?? "Bilinmeyen adayı"}</strong> · {confidence(latest.confidence)}</>
       : "Bu cihazda puanlanan pencere yok."}</p>
-    <ResultTable windows={history.rows} ready busy={false} />
+    <Results result={detail} />
   </>;
 }
 
@@ -128,14 +65,7 @@ function App() {
   const [selectedMac, setSelectedMac] = useState(null);
   const opener = useRef(null);
   const busy = Boolean(job) || phase === "uploading";
-  const windows = result?.windows ?? noWindows;
-  const history = useMemo(() => selectedMac ? deviceHistory(windows, selectedMac) : null, [windows, selectedMac]);
-  const hasDevice = Boolean(history?.rows.length);
-  const counts = useMemo(() => ({
-    devices: new Set(windows.map((row) => row.mac)).size,
-    known: windows.filter((row) => row.status === "known").length,
-    unknown: windows.filter((row) => row.status === "unknown_candidate").length,
-  }), [windows]);
+  const hasDevice = Boolean(result && selectedMac);
 
   useEffect(() => {
     if (!job) return;
@@ -149,9 +79,11 @@ function App() {
         if (controller.signal.aborted) return;
         setPhase(status.status);
         if (status.status === "completed") {
-          const payload = await request(`${url}/result`, job.token, options);
+          const [payload, devices, alerts] = await Promise.all(
+            ["result", "devices", "alerts"].map((key) => request(`${url}/${key}`, job.token, options)),
+          );
           if (controller.signal.aborted) return;
-          setResult({ ...payload, id: job.id });
+          setResult({ ...payload, devices, alerts, id: job.id });
           setJob(null);
         } else if (status.status === "failed") {
           setError(status.error === "analysis_interrupted"
@@ -247,16 +179,14 @@ function App() {
       </aside>
       <section className="workspace" aria-labelledby={hasDevice ? "device-title" : "table-title"}>
         <div hidden={hasDevice}>
-          <h1 id="table-title">Pencere sonuçları</h1>
-          {result && <dl className="summary" aria-label="Analiz özeti">
-            <div><dt>Cihaz</dt><dd>{number.format(counts.devices)}</dd></div>
-            <div><dt>Bilinen pencere</dt><dd>{number.format(counts.known)}</dd></div>
-            <div><dt>Bilinmeyen aday penceresi</dt><dd>{number.format(counts.unknown)}</dd></div>
-          </dl>}
-          <ResultTable key={result?.id ?? "empty"} windows={windows} ready={Boolean(result)} busy={busy} onDeviceSelect={selectDevice} />
+          <h1 id="table-title">{result ? "Analiz özeti" : "Trafik analizi"}</h1>
+          {result
+            ? <Results key={result.id} result={result} onDeviceSelect={selectDevice} />
+            : <p className="empty-row">{busy ? "Sonuç bekleniyor…" : "Bir PCAP yükle veya kayıtlı bir analizi kimliğiyle aç."}</p>}
         </div>
-        {hasDevice && <DeviceDetails mac={selectedMac} history={history} onBack={backToResults} />}
-        {result && <p className="provisional">Geçici model: <span>{result.candidate}</span> · Bilinmeyen adayı saldırı tespiti değildir.</p>}
+        {hasDevice && <DeviceDetails mac={selectedMac} result={result} onBack={backToResults} />}
+        {result && <p className="provisional">Model · <span>{result.candidate}</span> · Eşik {confidence(result.threshold)}<br />
+          Uyarılar modelin düşük güvenli pencerelerini gösterir. Saldırı tespiti yapılmaz.</p>}
       </section>
     </main>
   </>;

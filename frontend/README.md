@@ -29,14 +29,27 @@ npm.cmd --prefix frontend run dev
 Vite'ın yazdığı yerel adresi aç (varsayılan `http://127.0.0.1:5173`).
 Aynı API tokenı ile Ethernet PCAP/PCAPNG yükle veya kayıtlı bir analiz kimliğini sorgula.
 Paket içeren ancak Ethernet çerçevesi bulunmayan kayıtlar analiz hatası döndürür.
-İstemci analiz durumunu otomatik izler. Özet benzersiz MAC sayısını ve pencere
-kararlarını gösterir. Tablo karar, MAC veya sınıfa göre filtrelenir; zaman
-sütunu UTC'dir. Token yalnız sayfa belleğinde kalır.
+İstemci analiz durumunu otomatik izler. Token yalnız sayfa belleğinde kalır.
+
+## Sonuçları okuma
+
+- **Cihazlar** sekmesinde her MAC bir satırdır. Son görülme ve son puanlanan
+  karar filtreye uyan pencerelerden hesaplanır. Puanlanmamış cihazlar da görünür.
+- **Uyarılar** düşük güvenli her pencereyi ayrı gösterir. Skor eşikle aynıysa
+  pencere kabul edilir. Sınır ve yetersiz veri için uyarı oluşturulmaz.
+- **Pencereler** ham kararları gösterir. Arama MAC veya satırdaki sınıfı eşler.
+  Cihaz türü filtresi ise tüm analizdeki son kabul edilen sınıfı kullanır.
+  Böylece kabul edilen türü bilinen bir cihazın uyarıları da bulunabilir.
+  Bu tür uyarının kendi tahmini sayılmaz.
+- İki tarih sınırı UTC pencere dakikasını, iki güven sınırı yüzde değerini
+  dahil eder. Güven filtresi açıksa puanlanmamış satırlar dışarıda kalır.
+  Filtreler birlikte uygulanır. Temizle bütün seçimleri sıfırlar.
 
 Tabloda bir MAC adresine tıklayınca yalnız o cihazın geçmişi en yeniden
 eskiye açılır. Özet, bilinen / bilinmeyen adayı / puanlanmayan pencereleri
 ayrı sayar ve son puanlanan pencerenin kararını gösterir. Ana tabloya
-dönüşte arama ve karar filtresi korunur.
+dönüşte görünüm, filtreler ve sayfa korunur. Cihaz ayrıntısı açıldığında o
+analizdeki tüm geçmiş görünür ve ayrıca filtrelenebilir.
 
 Paketlemek için `npm.cmd --prefix frontend run build`, yerelde paketi önizlemek
 için `npm.cmd --prefix frontend run preview`. Her iki Vite çalıştırma biçimi de
@@ -44,4 +57,4 @@ için `npm.cmd --prefix frontend run preview`. Her iki Vite çalıştırma biçi
 
 Bilinmeyen, pencere düzeyinde geçici bir **aday kararıdır**, saldırı tespiti değildir.
 
-Cihaz özeti testleri: `node --test frontend/tests/device-history.test.js`.
+Panel testleri `node --test frontend/tests/*.test.js` ile çalışır.

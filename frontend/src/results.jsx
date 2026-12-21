@@ -1,0 +1,115 @@
+import React, { useMemo, useState } from "react";
+import { emptyFilters, selectAnalysis } from "./analysis.js";
+
+const decisions = {
+  known: "Bilinen", unknown_candidate: "Bilinmeyen adayı",
+  insufficient_data: "Yetersiz veri", boundary_window: "Sınır penceresi",
+};
+const views = { devices: "Cihazlar", alerts: "Uyarılar", windows: "Pencereler" };
+const pageSize = 25;
+const number = new Intl.NumberFormat("tr-TR");
+const date = new Intl.DateTimeFormat("tr-TR", { dateStyle: "short", timeStyle: "short", timeZone: "UTC" });
+
+export function confidence(value) {
+  return value == null ? "—" : `%${number.format(Math.round(value * 1000) / 10)}`;
+}
+
+function Filters({ value, set, devices }) {
+  const types = useMemo(() => [...new Set(devices.map((device) => device.last_known_label).filter(Boolean))].sort(), [devices]);
+  function field(key) {
+    return { value: value[key], onChange: (event) => set({ ...value, [key]: event.target.value }) };
+  }
+  return <div className="filters">
+    <label>Arama<input type="search" placeholder="MAC veya sınıf" {...field("search")} /></label>
+    <label>Cihaz türü<select {...field("type")}>
+      <option value="">Tüm türler</option>
+      {types.map((type) => <option key={type}>{type}</option>)}
+      <option value="__unclassified__">Kabul edilen tür yok</option>
+    </select></label>
+    <label>Karar<select {...field("status")}>
+      <option value="">Tüm kararlar</option>
+      {Object.entries(decisions).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+    </select></label>
+    <label>Başlangıç (UTC)<input type="datetime-local" {...field("from")} /></label>
+    <label>Bitiş (UTC)<input type="datetime-local" {...field("to")} /></label>
+    <div className="limits">
+      <label>En az %<input type="number" min="0" max="100" step="any" placeholder="0" {...field("min")} /></label>
+      <label>En çok %<input type="number" min="0" max="100" step="any" placeholder="100" {...field("max")} /></label>
+    </div>
+    <button type="button" className="secondary clear" onClick={() => set(emptyFilters)}>Temizle</button>
+  </div>;
+}
+
+function Decision({ row }) {
+  if (!row) return <span className="muted">Puanlanmadı</span>;
+  return <span className={`decision ${row.status}`}>{row.label ?? decisions[row.status]}</span>;
+}
+
+function Rows({ view, rows, onDeviceSelect, page, setPage }) {
+  const total = rows.length;
+  const start = page * pageSize;
+  const devices = view === "devices";
+  const alerts = view === "alerts";
+  const titles = devices ? ["Son görülme (UTC)", "Son puanlanan", "Güven", "Pencere", "Uyarı"]
+    : alerts ? ["Pencere (UTC)", "Neden", "Güven", "Eşik"]
+    : ["Başlangıç (UTC)", "Paket", "Karar", "Sınıf", "Güven"];
+  if (!total) return <div className="empty-row" role="status">
+    {alerts ? "Bu seçimde düşük güven uyarısı yok." : "Bu seçimde kayıt bulunamadı."}
+  </div>;
+  return <>
+    <div className="table-scroll" role="region" aria-label={views[view]} tabIndex={0}>
+      <table>
+        <thead><tr>{onDeviceSelect && <th>Cihaz (MAC)</th>}{titles.map((title) => <th key={title}>{title}</th>)}</tr></thead>
+        <tbody>{rows.slice(start, start + pageSize).map((row) =>
+          <tr key={devices ? row.mac : `${row.mac}/${row.window_start_utc}`}>
+            {onDeviceSelect && <td><button type="button" className="device-link mono"
+              onClick={(e) => onDeviceSelect(row.mac, e.currentTarget)}>{row.mac}</button></td>}
+            <td>{date.format(new Date(devices ? row.lastUtc : row.window_start_utc))}</td>
+            {devices ? <>
+              <td><Decision row={row.latest} /></td><td>{confidence(row.latest?.confidence)}</td>
+              <td>{number.format(row.known + row.unknown + row.unscored)}</td>
+              <td className={row.unknown ? "unknown_candidate" : ""}>{number.format(row.unknown)}</td>
+            </> : alerts ? <>
+              <td className="unknown_candidate">Düşük güven</td>
+              <td>{confidence(row.confidence)}</td><td>{confidence(row.threshold)}</td>
+            </> : <>
+              <td>{number.format(row.packet_count)}</td>
+              <td className={row.status}>{decisions[row.status]}</td>
+              <td>{row.label ?? "—"}</td><td>{confidence(row.confidence)}</td>
+            </>}
+          </tr>)}</tbody>
+      </table>
+    </div>
+    <div className="table-footer">
+      <span>{number.format(start + 1)}–{number.format(Math.min(start + pageSize, total))} / {number.format(total)}</span>
+      {total > pageSize && <div className="pagination">
+        <button type="button" className="secondary" disabled={!page} onClick={() => setPage(page - 1)}>Önceki</button>
+        <button type="button" className="secondary" disabled={start + pageSize >= total} onClick={() => setPage(page + 1)}>Sonraki</button>
+      </div>}
+    </div>
+  </>;
+}
+
+export function Results({ result, onDeviceSelect }) {
+  const [filters, setFilters] = useState(emptyFilters);
+  const [view, setView] = useState(onDeviceSelect ? "devices" : "windows");
+  const [page, setPage] = useState(0);
+  const selection = useMemo(() => selectAnalysis(result, filters), [result, filters]);
+  const counts = selection.devices;
+  return <section className="results" aria-label="Filtrelenmiş analiz">
+    {onDeviceSelect && <dl className="summary" aria-label="Seçim özeti">
+      <div><dt>Cihaz</dt><dd>{number.format(counts.length)}</dd></div>
+      <div><dt>Bilinen pencere</dt><dd>{number.format(counts.reduce((n, d) => n + d.known, 0))}</dd></div>
+      <div><dt>Uyarı</dt><dd>{number.format(selection.alerts.length)}</dd></div>
+      <div><dt>Puanlanmayan</dt><dd>{number.format(counts.reduce((n, d) => n + d.unscored, 0))}</dd></div>
+    </dl>}
+    <Filters devices={result.devices} value={filters} set={(next) => { setFilters(next); setPage(0); }} />
+    {selection.error && <p className="error" role="alert">{selection.error}</p>}
+    <p className="filter-note">Tür, cihazın tüm analizdeki son kabul edilen sınıfıdır. Uyarı pencerelerine sınıf atanmaz.</p>
+    {onDeviceSelect && <div className="views" role="group" aria-label="Sonuç görünümü">
+      {Object.entries(views).map(([key, name]) => <button type="button" key={key} aria-pressed={key === view}
+        onClick={() => { setView(key); setPage(0); }}>{name} <span>{number.format(selection[key].length)}</span></button>)}
+    </div>}
+    <Rows view={view} rows={selection[view]} onDeviceSelect={onDeviceSelect} page={page} setPage={setPage} />
+  </section>;
+}
