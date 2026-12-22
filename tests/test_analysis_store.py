@@ -81,11 +81,55 @@ class StoreChecks:
         self.assertEqual(store.get(b)["error"], "analysis_interrupted")
         self.assertEqual(store.get(d)["status"], "failed")
 
+    def test_list_recent_orders_active_then_newest_and_tracks_counts(self):
+        store = self.store
+        store.initialize()
+        mac = "02:00:00:00:00:10"
+        result = json.dumps({"candidate": "rf-test", "threshold": 0.5, "windows": [
+            {"mac": mac, "window_start_utc": "2020-01-02T00:01:00+00:00",
+             "status": "unknown_candidate", "confidence": 0.42, "label": None},
+        ]})
+        first, second, active, uploading = uuid4(), uuid4(), uuid4(), uuid4()
+        self.assertTrue(store.reserve(first, capture_name="first.pcap"))
+        store.finish(first, result)
+        self.assertTrue(store.reserve(second, capture_name="second.pcap"))
+        store.finish(second, None)
+        self.assertTrue(store.reserve(active, capture_name="active.pcapng"))
+        store.set_status(active, "running")
+        self.assertTrue(store.reserve(uploading, capture_name="uploading.pcap"))
+
+        recent = store.list_recent()
+        self.assertEqual([item["id"] for item in recent], [str(active), str(second), str(first)])
+        self.assertEqual(recent[0]["capture_name"], "active.pcapng")
+        self.assertIsNone(recent[0]["finished_at_utc"])
+        self.assertEqual((recent[0]["device_count"], recent[0]["alert_count"]), (0, 0))
+        self.assertEqual(recent[1]["error"], "capture_analysis_failed")
+        self.assertIsNotNone(recent[1]["finished_at_utc"])
+        self.assertEqual(recent[2]["capture_name"], "first.pcap")
+        self.assertEqual((recent[2]["device_count"], recent[2]["alert_count"]), (1, 1))
+        self.assertTrue(recent[2]["finished_at_utc"].endswith("+00:00"))
+
 
 class SQLiteTest(StoreChecks, unittest.TestCase):
     def setUp(self):
         folder = self.enterContext(TemporaryDirectory())
         self.store = AnalysisStore(Path(folder) / "state.sqlite3", 4, 2)
+
+    def test_initialize_migrates_legacy_analyses_table_without_capture_name(self):
+        with self.store.connect() as db:
+            db.execute("""
+                CREATE TABLE analyses (
+                    id TEXT PRIMARY KEY, status TEXT NOT NULL,
+                    result TEXT, error TEXT, finished_at BIGINT
+                )
+            """)
+            db.execute("INSERT INTO analyses (id, status, result, finished_at) VALUES ('legacy-1', 'completed', '{\"windows\": []}', 1000000000)")
+        self.store.initialize()
+        recent = self.store.list_recent()
+        self.assertEqual(len(recent), 1)
+        self.assertEqual(recent[0]["id"], "legacy-1")
+        self.assertIsNone(recent[0]["capture_name"])
+        self.assertEqual(recent[0]["finished_at_utc"], "1970-01-01T00:00:01+00:00")
 
 
 @unittest.skipUnless(os.getenv("IOT_TEST_POSTGRES_DSN"), "Requires an isolated PostgreSQL test database")

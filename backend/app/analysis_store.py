@@ -1,9 +1,12 @@
 import sqlite3
 from contextlib import closing, contextmanager
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from time import time_ns
 
 from .observations import observations
+
+EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
 
 class AnalysisStore:
@@ -28,6 +31,11 @@ class AnalysisStore:
     def lock_queue(self, db):
         db.execute("BEGIN IMMEDIATE")
 
+    def ensure_columns(self, db):
+        columns = {row["name"] for row in db.execute("PRAGMA table_info(analyses)")}
+        if "capture_name" not in columns:
+            db.execute("ALTER TABLE analyses ADD COLUMN capture_name TEXT")
+
     def initialize(self):
         if isinstance(self.path, Path):
             self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -35,9 +43,11 @@ class AnalysisStore:
             db.execute("""
                 CREATE TABLE IF NOT EXISTS analyses (
                     id TEXT PRIMARY KEY, status TEXT NOT NULL,
-                    result TEXT, error TEXT, finished_at BIGINT
+                    result TEXT, error TEXT, finished_at BIGINT,
+                    capture_name TEXT
                 )
             """)
+            self.ensure_columns(db)
             db.execute("""
                 CREATE TABLE IF NOT EXISTS analysis_devices (
                     analysis_id TEXT NOT NULL REFERENCES analyses(id) ON DELETE CASCADE,
@@ -88,13 +98,14 @@ class AnalysisStore:
                 VALUES (?, ?, ?, ?, ?, ?, ?)
             """), ((job_id, *alert) for alert in alerts))
 
-    def reserve(self, job_id):
+    def reserve(self, job_id, capture_name=None):
         with self.connect() as db:
             self.lock_queue(db)
             pending = db.execute("SELECT COUNT(*) AS pending FROM analyses WHERE finished_at IS NULL").fetchone()
             if pending["pending"] >= self.max_pending:
                 return False
-            self.execute(db, "INSERT INTO analyses (id, status) VALUES (?, 'uploading')", (str(job_id),))
+            self.execute(db, "INSERT INTO analyses (id, status, capture_name) VALUES (?, 'uploading', ?)",
+                         (str(job_id), capture_name))
             return True
 
     def set_status(self, job_id, status):
@@ -150,6 +161,29 @@ class AnalysisStore:
             rows = self.execute(db, query + " ORDER BY window_start_utc DESC, mac", params)
             return [dict(row) for row in rows]
 
+    def list_recent(self):
+        with self.connect() as db:
+            rows = db.execute("""
+                SELECT a.id, a.status, a.capture_name, a.error, a.finished_at,
+                       (SELECT COUNT(*) FROM analysis_devices d WHERE d.analysis_id = a.id) AS device_count,
+                       (SELECT COUNT(*) FROM analysis_alerts al WHERE al.analysis_id = a.id) AS alert_count
+                FROM analyses a
+                WHERE a.status != 'uploading'
+                ORDER BY CASE WHEN a.finished_at IS NULL THEN 0 ELSE 1 END, a.finished_at DESC, a.id DESC
+            """)
+            return [{
+                "id": row["id"],
+                "status": row["status"],
+                "capture_name": row["capture_name"],
+                "error": row["error"],
+                "finished_at_utc": (
+                    (EPOCH + timedelta(seconds=row["finished_at"] // 1_000_000_000)).isoformat()
+                    if row["finished_at"] is not None else None
+                ),
+                "device_count": row["device_count"],
+                "alert_count": row["alert_count"],
+            } for row in rows]
+
 
 class PostgresStore(AnalysisStore):
     @contextmanager
@@ -165,3 +199,6 @@ class PostgresStore(AnalysisStore):
 
     def lock_queue(self, db):
         db.execute("LOCK TABLE analyses IN SHARE ROW EXCLUSIVE MODE")
+
+    def ensure_columns(self, db):
+        db.execute("ALTER TABLE analyses ADD COLUMN IF NOT EXISTS capture_name TEXT")
