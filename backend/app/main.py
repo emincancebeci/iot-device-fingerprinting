@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from secrets import compare_digest
 from tempfile import TemporaryDirectory
+from urllib.parse import unquote
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Request, Response
@@ -21,6 +22,14 @@ CAPTURE_MAGIC = {bytes.fromhex(value) for value in (
     "a1b2c3d4", "d4c3b2a1", "a1b23c4d", "4d3cb2a1", "0a0d0d0a")}
 LOGGER = logging.getLogger(__name__)
 BEARER = HTTPBearer(auto_error=False)
+
+
+def sanitize_capture_name(raw: str) -> str | None:
+    decoded = unquote(raw).replace("\\", "/")
+    name = "".join(ch for ch in Path(decoded).name if ord(ch) >= 32 and ord(ch) != 127).strip()
+    if not name or name in {".", ".."}:
+        return None
+    return name[:160]
 
 
 def run_analysis(capture: Path) -> str:
@@ -71,15 +80,20 @@ def create_app(*, token=None, max_upload_bytes=512 * 1024 * 1024, analyze=run_an
             LOGGER.exception("Capture analysis failed for job %s", job_id)
             store.finish(job_id, None)
 
+    @api.get("/analyses")
+    def list_analyses(request: Request):
+        return request.app.state.store.list_recent()
+
     @api.post("/analyses", status_code=202)
     async def submit(request: Request, response: Response, x_capture_name: str = Header()):
         if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "application/octet-stream":
             raise HTTPException(415, "Send the raw capture as application/octet-stream")
-        if "16-09-25" in x_capture_name:
+        decoded_name = unquote(x_capture_name)
+        if "16-09-25" in x_capture_name or "16-09-25" in decoded_name:
             raise HTTPException(400, "The reserved test capture is excluded")
         job_id = uuid4()
         store = request.app.state.store
-        if not store.reserve(job_id):
+        if not store.reserve(job_id, capture_name=sanitize_capture_name(x_capture_name)):
             raise HTTPException(429, "Analysis queue is full")
 
         directory = None

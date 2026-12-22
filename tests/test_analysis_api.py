@@ -90,6 +90,12 @@ class AnalysisAPITest(unittest.TestCase):
             self.assertEqual(alerts[0]["mac"], mac)
             self.assertEqual(client.get(path + "/alerts?mac=other", headers=HEADERS).json(), [])
             self.assertEqual(client.get(path + "/result", headers=HEADERS).json(), data)
+            recent = client.get("/analyses", headers=HEADERS).json()
+            self.assertEqual(len(recent), 1)
+            self.assertEqual(recent[0]["capture_name"], "sample.pcap")
+            self.assertEqual((recent[0]["device_count"], recent[0]["alert_count"]), (1, 1))
+            self.assertEqual(recent[0]["status"], "completed")
+            self.assertIsNotNone(recent[0]["finished_at_utc"])
 
     def test_inconsistent_threshold_fails_without_partial_records(self):
         report = {"threshold": 0.5, "candidate": "local", "windows": [
@@ -166,9 +172,26 @@ class AnalysisAPITest(unittest.TestCase):
                         self.assertEqual(response.json(), body)
 
                 for auth in ({}, {"Authorization": "Bearer wrong-token"}):
+                    with self.subTest(list_recent=prefix, token_present=bool(auth)):
+                        self.assertEqual(client.get(prefix + "/analyses", headers=auth).status_code, 401)
                     with self.subTest(upload=prefix, token_present=bool(auth)):
                         response = client.post(prefix + "/analyses", headers=UPLOAD_HEADERS | auth, content=PAYLOAD)
                         self.assertEqual(response.status_code, 401)
                     for suffix in expected:
                         with self.subTest(url=prefix + path + suffix, token_present=bool(auth)):
                             self.assertEqual(client.get(prefix + path + suffix, headers=auth).status_code, 401)
+                listed = client.get(prefix + "/analyses", headers=HEADERS)
+                self.assertEqual(listed.status_code, 200)
+                self.assertEqual([item["id"] for item in listed.json()], [queued.json()["id"]])
+
+    def test_recent_list_sanitizes_capture_names_and_blocks_encoded_test_name(self):
+        with TestClient(create_app(token="testing-token", analyze=lambda _: '{"windows": []}',
+                                   db_path=self.db_path)) as client:
+            encoded_test = HEADERS | {"X-Capture-Name": "16%2D09%2D25.pcap"}
+            self.assertEqual(client.post("/analyses", headers=encoded_test, content=PAYLOAD).status_code, 400)
+            tricky = HEADERS | {"X-Capture-Name": "..%2Fev%20a%C4%9F%C4%B1%2Fdeneme%201.pcapng"}
+            queued = client.post("/analyses", headers=tricky, content=PAYLOAD)
+            self.assertEqual(queued.status_code, 202)
+            self.assertEqual(wait_for_terminal(client, queued.headers["Location"])["status"], "completed")
+            recent = client.get("/analyses", headers=HEADERS).json()
+            self.assertEqual(recent[0]["capture_name"], "deneme 1.pcapng")
