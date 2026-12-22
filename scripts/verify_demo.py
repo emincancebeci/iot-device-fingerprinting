@@ -98,6 +98,11 @@ def main():
                 raise RuntimeError("Result changed after reopening the database")
             if read_observations(client, path, headers) != (devices, alerts):
                 raise RuntimeError("Device inventory or alerts changed after reopening the database")
+            recent = client.get("/api/analyses", headers=headers).raise_for_status().json()
+            if len(recent) != 1 or recent[0]["capture_name"] != capture.name or (
+                recent[0]["device_count"], recent[0]["alert_count"]
+            ) != (len(devices), len(alerts)):
+                raise RuntimeError("Recent analyses list did not persist capture metadata and counts")
     print(f"Demo check passed: 2 synthetic devices, 6 windows, 2 scored, {len(alerts)} alerts; all persisted.")
 
 
