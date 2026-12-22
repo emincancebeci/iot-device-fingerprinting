@@ -4,6 +4,7 @@
 !.env.example
 *.pem
 *.key
+*.token
 
 # Python / JavaScript ortamları ve derleme
 .venv/
@@ -33,6 +34,7 @@ data/metadata/List_Of_Devices.txt
 *.pcapng
 *.cap
 *.tar.gz
+*.tgz
 *.zip
 *.part
 
@@ -40,6 +42,10 @@ data/metadata/List_Of_Devices.txt
 models/*
 !models/README.md
 *.joblib
+*.ubj
+*.npz
+*.sqlite3
+*.sqlite3-*
 *.pkl
 *.pickle
 *.parquet

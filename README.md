@@ -104,7 +104,7 @@ unicast adreslerini cihaz listesi olmadan 60 saniyelik pencerelere ayırır.
 Kayıtlı, yerel RF-temperature paketi gerekir; komut model eğitmez.
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/analyze-capture.py .\ornek.pcap --output .\analiz.json
+.\.venv\Scripts\python.exe scripts/analyze-capture.py .\ornek.pcap --output .\data\interim\analiz.json
 ```
 
 `--output` verilmezse JSON standart çıktıya yazılır; mevcut dosyanın üzerine
@@ -222,7 +222,13 @@ Bu komut yaklaşık 263 MB sıkıştırılmış PCAP verisi indirir. Bu çalış
 
 ## Veri ve gizli bilgiler
 
-PCAP'ler, türetilmiş veri, modeller, yerel ortamlar ve gizli ayarlar Git dışında tutulur. Veri seti projeyle yeniden dağıtılmaz; kaynak bağlantıları ve edinme adımları paylaşılır. Kimlik/iletişim bilgileri içeren proje formu depoya eklenmez.
+Ham PCAP'ler, pencere özellik tabloları, modeller, yerel ayarlar ve kimlik
+bilgileri içeren belgeler Git dışında tutulur. Deney raporları ve MAC
+adresleri içeren dört eski CSV depoda izleniyor. Paylaşım kapsamı
+netleşene kadar bu CSV'leri yeniden dağıtmayın. Örneklerde sentetik
+trafik ve adres içermeyen toplu sonuçlar kullanın.
+[N4 kaynak ve paylaşım kaydı](docs/data-sharing.md) veri sürümlerini,
+atıfları, saklamayı ve açık konuları listeler.
 
 ## Belgeler
 

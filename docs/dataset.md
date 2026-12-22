@@ -95,6 +95,7 @@ MAC adresi yalnızca gruplama ve gerçek etiketleme içindir; ham kimlik model g
 
 ## Kaynak gösterme ve koşullar
 
-Veri sayfasındaki lisans metni ve atıf bilgileri kullanım sırasında korunmalı ve raporda kaynak gösterilmelidir. Bu depo veriyi yeniden dağıtmaz. Kaynak çalışma:
-
-Sivanathan ve diğerleri, *Classifying IoT Devices in Smart Environments Using Network Traffic Characteristics*, IEEE Transactions on Mobile Computing, 2018. Bibliyografik alanlar nihai kaynakça hazırlanırken yayının kaydından doğrulanacak.
+[N4 kaynak ve paylaşım kaydı](data-sharing.md) iki UNSW kaynağının ve
+YourThings'in sürümlerini, hangi deneylerde kullanıldıklarını ve atıflarını
+listeler. Ham PCAP'ler depoda bulunmaz. MAC içeren dört eski CSV izleniyor.
+Paylaşım için adres içermeyen toplu sonuçları ve sentetik örneği kullanın.
