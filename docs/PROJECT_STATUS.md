@@ -789,6 +789,29 @@ git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje status --short
 
 ## 13. Kaldığımız yer ve sonraki oturum
 
+### 22 Aralık 2026 — Son analizler listesi ve cihaz içi güven/sapma grafiği
+
+Yerel panel ve API'ye iki yeni kullanım ve gözlem özelliği eklendi. Model,
+0,50 eşiği, v5 özellikleri, deney sonuçları ve kapalı dönemler değişmedi.
+Yeni yerel commit'ler henüz GitHub'a gönderilmedi; gönderim için açık onay
+bekleniyor.
+
+- Depolama katmanı (`backend/app/analysis_store.py`) `analyses` tablosunda
+  temizlenmiş `capture_name` saklar, eski SQLite/PostgreSQL tablolarını açılışta
+  günceller ve `list_recent()` ile cihaz/uyarı sayılarını döndürür.
+- `GET /analyses` (ve paketli `/api/analyses`) Bearer token korumasıyla aktif ve
+  son sekiz bitmiş analizi listeler; panel sol sütunundaki **Son analizler**
+  listesi tek tıkla geri açmayı sağlar.
+- Cihaz detay ekranında [device-drift.js](../frontend/src/device-drift.js) ve
+  `DeviceConfidenceChart` seçili analizdeki puanlanan dakikaların zaman içi
+  güven çizgi grafiğini, 0,50 eşik çizgisini, karar geçişlerini ve ilk/son yarı
+  güven farkını gösterir. Bu görünüm yalnızca analiz içi karar kararlılığını
+  özetler; yeni model eğitimi veya cihaz güvenliği çıkarımı yapmaz.
+- Doğrulama: yerelde 133 Python testinin 129'u geçti (ayrı PostgreSQL veritabanı
+  tanımlı olmadığı için 4 PostgreSQL testi atlandı), 23 JavaScript testi,
+  `pip check`, Vite üretim derlemesi ve gerçek RF ile `scripts.verify_demo`
+  geçti.
+
 ### 22 Aralık 2026 — Paylaşım koşulları, gereksinimler ve doğrulama
 
 F3 önerisi `a946ab8` ile GitHub'a gönderildi.

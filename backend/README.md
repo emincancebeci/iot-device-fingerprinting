@@ -27,6 +27,7 @@ Ayrı terminalde aynı token ile ham PCAP/PCAPNG dosyasını gönder:
 ```powershell
 $headers = @{ Authorization = 'Bearer kendi-uzun-rastgele-tokenin'; 'X-Capture-Name' = 'ornek.pcap' }
 $job = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/analyses -Headers $headers -ContentType 'application/octet-stream' -InFile .\ornek.pcap
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/analyses" -Headers $headers
 Invoke-RestMethod -Uri "http://127.0.0.1:8000/analyses/$($job.id)" -Headers $headers
 # Durum completed olduğunda:
 Invoke-RestMethod -Uri "http://127.0.0.1:8000/analyses/$($job.id)/result" -Headers $headers
@@ -50,9 +51,16 @@ işçi kullanılır. Sonuçlar geçici
 model kararlarıdır; eğitim yapılmaz. Tarayıcıdan kullanım için
 [yerel panel](../frontend/README.md) çalıştırılabilir.
 
-## Cihazlar ve uyarılar
+## Cihazlar, uyarılar ve son analizler
 
-İki yeni GET ucu da Bearer token gerektirir. Analiz bitmediyse veya hata
+`GET /analyses` (paketli modda `/api/analyses` de çalışır) Bearer token ile son
+kayıtlı analizleri (yükleme aşamasındakiler hariç) aktifler önce, ardından en
+yeni bitenden eskiye doğru listeler. Her satır `id`, `status`, temizlenmiş
+`capture_name`, `error`, `finished_at_utc`, `device_count` ve `alert_count`
+alanlarını döndürür. Eski SQLite/PostgreSQL tablolarına açılışta `capture_name`
+sütunu otomatik eklenir.
+
+Cihaz ve uyarı GET uçları da Bearer token gerektirir. Analiz bitmediyse veya hata
 verdiyse 409, bulunamazsa 404 döner. `devices` analiz içinde her MAC için
 bir satır verir. İlk ve son görülme, karar sayıları, son puanlanan pencere ve
 son kabul edilen sınıfın zamanı ayrıdır. `alerts` en yeni uyarıdan başlar.

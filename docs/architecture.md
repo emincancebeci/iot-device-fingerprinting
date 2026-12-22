@@ -23,15 +23,17 @@ yüklemek modeli eğitmez veya eşiği değiştirmez.
 5. [Kayıt katmanı](../backend/app/analysis_store.py) JSON sonucunu,
    [cihaz ve uyarı satırlarını](../backend/app/observations.py) birlikte
    saklar. Başarısız işte hata kodu kaydedilir. Geçici dosyalar temizlenir.
-6. Panel `result`, `devices` ve `alerts` uçlarını çağırır. [Ortak seçim](../frontend/src/analysis.js)
+6. Panel `GET /analyses` ile kayıtlı son işleri listeler; seçilen analiz için
+   `result`, `devices` ve `alerts` uçlarını çağırır. [Ortak seçim](../frontend/src/analysis.js)
    filtrelerini sayfalama öncesinde uygular. [Grafikler](../frontend/src/charts.jsx)
-   seçimdeki cihaz ve uyarıları sayar. MAC geçmişi o analizin tüm
+   seçimdeki cihaz ve uyarıları, cihaz detayında ise seçili MAC'in zaman içi
+   güven eğrisini ve karar geçişlerini gösterir. MAC geçmişi o analizin tüm
    pencerelerine açılır. Geri dönünce önceki filtreler korunur.
 
 ## Kayıt ve kurulum
 
-`analyses` tablosunun alanları `id`, `status`, `result`, `error` ve
-`finished_at`. Başarılı ve başarısız son sekiz bitmiş iş birlikte tutulur.
+`analyses` tablosunun alanları `id`, `status`, `result`, `error`, `finished_at`
+ve `capture_name`. Başarılı ve başarısız son sekiz bitmiş iş birlikte tutulur.
 Başlangıçta kesilmiş yüklemeler silinir, sırada veya çalışırken kesilen
 işler başarısız olarak işaretlenir.
 

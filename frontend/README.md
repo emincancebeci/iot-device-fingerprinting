@@ -34,11 +34,11 @@ Dosya ancak **Analizi başlat** düğmesiyle gönderilir.
 Paket içeren ancak Ethernet çerçevesi bulunmayan kayıtlar analiz hatası döndürür.
 İstemci analiz durumunu otomatik izler. Token yalnız sayfa belleğinde kalır.
 
-**Yerel token** yükleme, durum ve sonuç uçlarına erişimi sınırlar. Analiz
+**Yerel token** yükleme, durum, liste ve sonuç uçlarına erişimi sınırlar. Analiz
 kimliği bir kaydı seçer. Erişim için ayrıca token gerekir. Uygulama başka
-bir yapay zekâ servisine anahtar göndermez. Sayfayı yenilemeden önce sonuç
-başlığındaki analiz kimliğini kopyala. Yeniledikten sonra token ve kimlikle
-aynı kaydı sorgulayabilirsin.
+bir yapay zekâ servisine anahtar göndermez. Sol sütundaki **Son analizler**
+bölümünden kayıtlı son analizleri listeleyip tek tıkla açabilir veya kimliği
+elle yapıştırarak sorgulayabilirsin.
 
 ## Sonuçları okuma
 
@@ -88,9 +88,15 @@ UTC aralıkları seçimin süresine göre genişler. Aralık başı dahildir.
 
 Tabloda bir MAC adresine tıklayınca yalnız o cihazın geçmişi en yeniden
 eskiye açılır. Özet, bilinen / bilinmeyen adayı / puanlanmayan pencereleri
-ayrı sayar ve son puanlanan pencerenin kararını gösterir. Ana tabloya
-dönüşte görünüm, filtreler, sıralama ve sayfa korunur. Cihaz ayrıntısı açıldığında o
-analizdeki tüm geçmiş görünür ve ayrıca filtrelenebilir.
+ayrı sayar ve son puanlanan pencerenin kararını gösterir. **Zaman içi güven ve
+davranış sapması** kartı o cihazın puanlanan dakikalarını zaman sırasıyla
+çizgi grafikte gösterir; 0,50 kabul eşiği kesikli çizgiyle, ardışık karar
+değişimleri ayrı nokta çerçevesiyle işaretlenir. Kararlılık durumu, karar geçiş
+sayısı, en düşük–en yüksek güven aralığı ve ilk/son yarı güven farkı yalnızca
+seçili analizdeki puanlanan dakikalardan hesaplanır. Ana tabloya dönüşte
+görünüm, filtreler, sıralama ve sayfa korunur. Cihaz ayrıntısı açıldığında o
+analizdeki tüm geçmiş görünür ve ayrıca filtrelenebilir; grafik de aktif
+filtrelere uyar.
 
 Paketlemek için `npm.cmd --prefix frontend run build`, yerelde paketi önizlemek
 için `npm.cmd --prefix frontend run preview`. Her iki Vite çalıştırma biçimi de
