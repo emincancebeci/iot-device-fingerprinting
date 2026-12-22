@@ -1,6 +1,6 @@
 # IoT cihaz tanıma: proje ve ilerleme dosyası
 
-**Durum tarihi** 21 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü** `aa2aa66`.
+**Durum tarihi** 22 Aralık 2026. **Başlangıç ölçümlerinin kod sürümü** `aa2aa66`.
 
 **Son durum** — [Panelde](../frontend/README.md) analiz başına cihaz envanteri,
 kalıcı uyarılar, ortak filtreler, tüm sütunlarda iki yönlü sıralama,
@@ -9,9 +9,10 @@ PostgreSQL kayıtları iki konteyner yeniden oluşturulunca da korundu.
 [F3 kabul önerisi](window-acceptance.md) her gözlenen pencere için
 beklenen çıktıyı tanımlar. Kontroller ve sonraki adımlar bölüm 13'te.
 
-[Proje incelemesi](project-review.md) ilk formdaki 11 gereksinimi uygulama ve
-ölçümlerle karşılaştırır. Klasörler, çalışan mimari, bir dakikalık örnek,
-teslim açıkları ve önerilen kabul kontrolleri aynı rehberde yer alır.
+[Gereksinim tablosu](requirements.md) 11 gereksinimi uygulama ve ölçümlerle
+karşılaştırır. F3 için kabul ölçütü ve [N4 kapsamında](data-sharing.md)
+MAC içeren dört eski CSV'nin paylaşım koşulları açık. [20 Aralık incelemesi](project-review.md)
+önceki uygulamayı ve hesap örneklerini belgeler.
 
 **20 Aralık model kararı** — [Göreli zamanlama denemesinde](../reports/relative-timing-v1.json)
 bilinmeyen F1 yükseldi. Yoğun Echo ve Belkin sonuçları geriledi.
@@ -787,6 +788,42 @@ git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje status --short
 ```
 
 ## 13. Kaldığımız yer ve sonraki oturum
+
+### 22 Aralık 2026 — Paylaşım koşulları, gereksinimler ve doğrulama
+
+F3 önerisi `a946ab8` ile GitHub'a gönderildi.
+[Actions](https://github.com/emincancebeci/iot-device-fingerprinting/actions/runs/50853538889)
+başarılı. Aşağıdaki 21 Aralık kaydı o gönderimden önceki durumu anlatır.
+22 Aralık'taki üç değişiklik için gönderim onayı alındı. Sonraki
+değişiklikler ayrı onay gerektirir.
+
+- `43e2245` ile [N4 dökümü](data-sharing.md) üç veri kaynağını, atıfları,
+  çıktıların saklanmasını ve paylaşım kararlarını kaydetti. Dört eski
+  CSV'de 182 satır ve 66 farklı MAC değeri sayıldı. Bu dosyalar ve
+  geçmiş korundu. Paylaşım için sentetik örnek ve adres içermeyen
+  toplu sonuç kullan. Mevcut CSV'leri yeniden dağıtma.
+- `943f919` ile [API testi](../tests/test_analysis_api.py) beş analiz
+  işlemini iki adres biçiminde eksik ve geçersiz token ile denetledi.
+  5 × 2 × 2 = 20 istek 401 döndü. Geçerli token ile aynı tamamlanmış
+  işin durumu, sonucu, cihazları ve uyarıları iki yoldan da okundu.
+- Geçici ve ayrı bir PostgreSQL 18.7 ile **129 Python testi** geçti.
+  Üç PostgreSQL testi dâhil, atlanan yok. 19 JavaScript testi, `pip check`,
+  Vite üretim derlemesi ve gerçek RF ile `scripts.verify_demo` geçti.
+  Windows'ta libpcap sağlayıcısı ve Starlette TestClient'ın httpx
+  kullanımıyla ilgili uyarılar görüldü. Dosya okuma tamamlandı.
+- Chrome'da geçici SQLite ve sentetik kayıtla iki cihaz, altı satır,
+  dört puansız pencere ve iki uyarı doğrulandı. Tür, güven ve UTC
+  filtreleri, geçmişten dönüş, grafikler ve üç ana tablonun sıralama
+  yönleri denetlendi. 320, 390, 768 ve 1366 pikselde sayfa taşmadı.
+  Yenilemeyle token alanı boşaldı. Aynı kimlikle, ikinci kez yüklemeden
+  sonuç açıldı. [Compose provası](demo.md) 21 Aralık'a ait.
+
+**Devam** — [Gereksinim tablosundaki](requirements.md) F3 maddesi için
+[puanlanamayan pencerelerin](window-acceptance.md) nasıl değerlendirileceğini
+netleştir. Adresli eski CSV'lerin dağıtım kapsamını teyit et veya adres
+içermeyen özet ve mevcut kopyalar için karar al. Model, panel,
+eşik ve kayıtlı sonuçlar korunuyor. Yeni başarı ölçümü yapılmadı.
+12 Ekim 2016 ile Mart–Nisan 2017 kapalı.
 
 ### 21 Aralık 2026 — F3 için önerilen kabul ölçütü
 

@@ -4,9 +4,10 @@ Ağ trafiğinin istatistiksel parmak izlerinden IoT cihazlarını sınıflandır
 
 GitHub: https://github.com/emincancebeci/iot-device-fingerprinting
 
-**İlk kez okuyorsanız** [proje incelemesiyle](docs/project-review.md) başlayın.
-İlk formdaki 11 gereksinimi 20 Aralık sürümüyle karşılaştırır ve bir dakikalık
-örneği paketlerden panel kararına kadar izler.
+**İlk kez okuyorsanız** [çalışan mimari](docs/architecture.md) bir PCAP'ın
+panel kararına nasıl dönüştüğünü açıklar. [22 Aralık karşılaştırması](docs/requirements.md)
+11 gereksinimi kanıtlarıyla gösterir. [F3 kabul ölçütü](docs/window-acceptance.md)
+ve [N4 veri paylaşımı](docs/data-sharing.md) hâlâ açık.
 
 ## Güncel panel
 
@@ -15,6 +16,14 @@ eklendi. Bir MAC tek cihaz, her düşük güvenli pencere ayrı uyarıdır.
 UTC ve güven aralıkları, tür, karar ve arama tüm görünümü birlikte süzer.
 Son sekiz bitmiş analizin kayıtları SQLite veya PostgreSQL'de saklanır.
 [Sentetik demoyla dene](docs/demo.md). Model ve 0,50 eşiği korundu.
+
+### Yerel çalıştırma
+
+Windows'ta Python ortamı, Node.js ve [yerel RF dosyası](models/README.md)
+hazırsa proje kökünden `.\scripts\start-local.ps1` çalıştırın. Paneli
+`http://127.0.0.1:8000/` adresinde açın. Doğrulama için [demo adımlarını](docs/demo.md)
+izleyin. API anahtarını ekranda paylaşmayın. [PostgreSQL ile Compose](docs/demo.md#docker-compose-ve-postgresql)
+aynı portu kullanan ayrı bir kurulum seçeneğidir.
 
 **Projeyi devralmak veya kaldığımız yeri görmek için:** [proje ve ilerleme dosyası](docs/PROJECT_STATUS.md). Agent çalışma kuralları: [AGENTS.md](AGENTS.md).
 
@@ -91,9 +100,9 @@ Aynı 11.455 eğitim ve 11.450 doğrulama penceresi, aynı 10 özellik ve aynı 
 
 [XGBoost ayarları](configs/xgboost-baseline.json), [raporu](reports/xgb-baseline-v1.json) ve [karşılaştırma CSV'si](reports/baseline-model-comparison.csv) depoda. Karşılaştırma komutu, veri özetleri, filtreler, sınıflar, özellikler ve ortak paket sürümleri farklıysa işlemi reddeder.
 
-## Durum
+## İlk doğrulama deneyleri
 
-Üç günlük veri edinme, cihaz eşleme ve bağımsız özellik doğrulaması tamamlandı. En yüksek mevcut bilinen doğrulama Macro-F1, 22 özellikli v5'te RF %90,95 / XGBoost %91,15. 26 özellikli DNS/hedef v6 deneyi toplam başarıyı artırmadı; eski çıktılar korundu. [Özellik karşılaştırmaları](reports/dns-target-ablation-v1.json), [şema/deney kuralları](docs/experiment-protocol.md) ve [devam noktası](docs/PROJECT_STATUS.md) kayıtlı. Bu değerler nihai test veya bilinmeyen tespit sonucu değildir.
+Üç günlük veri edinme, cihaz eşleme ve bağımsız özellik doğrulaması tamamlandı. 24 Eylül'deki kapalı küme karşılaştırmasında 22 özellikli v5 ile bilinen Macro-F1 RF'de %90,95, XGBoost'ta %91,15 oldu. 26 özellikli DNS/hedef v6 deneyi toplam başarıyı artırmadı. Eski çıktılar, [özellik karşılaştırmaları](reports/dns-target-ablation-v1.json) ve [deney kuralları](docs/experiment-protocol.md) korundu.
 
 İlk açık-küme ve ardından ayrı temperature kalibrasyonu denendi. Yeni 18 saat fit / 6 saat bilinen kalibrasyonu düzeninde **RF-temperature (T≈1,203, eşik 0,50)** ilk doğrulama yarısında geçici aday seçildi. Sonraki yarıda iki bilinmeyen sınıfın macro recall'ı **%96,89**, precision **%70,51**, F1 **%81,97**; global yanlış ret **%4,38**, ancak Echo sınıfında **%30,88** ile sınıf bazlı %5 bütçe başarısız. Aynı yeni RF ağırlıklarında ham kontrolün global reti %3,98; önceki v1'e farkın tamamı kalibrasyon değildir, fit/ret kuralı da değişti. Kalibrasyon bilinen skor ölçülerini iyileştirdi ama Echo sorununu çözmedi. [Yeni rapor](reports/calibration-v1.json), [geçici karar](reports/calibration-v1-decision.json) ve [önceki v1](reports/open-set-v1.json) korunuyor. Sonraki yarı daha önce geliştirmede kullanıldı; bağımsız/nihai test değildir. Eşik yeniden ayarlanmadı, karar dondurulmadı. Bu deney aşamasında **30 test** geçti. Nihai karar daha sonra [ayrı bir dosyada](configs/final-test-v1.json) donduruldu.
 
@@ -128,10 +137,12 @@ Bu çalışma kopyasında Python 3.14.2 ile `.venv` oluşturuldu; Scapy 2.8.0 ku
 
 Örnek boyutunu değiştirmek için `--limit 100` eklenebilir. Program dosyayı paket paket okur; bütünüyle belleğe yüklemez. Gönderilen/alınan sayıları yalnızca okunan örneğe aittir; farklı MAC sayısı fiziksel cihaz sayısı değildir.
 
-Dosyanın tamamını tarayıp MAC başına sayıları ve ilk/son görülme zamanlarını CSV'ye kaydetmek için:
+Dosyanın tamamından MAC başına sayıları ve ilk/son görülme zamanlarını
+çıkarabilirsiniz. Okuyucu mevcut CSV'nin üzerine yazar. Bu ve sonraki
+örneklerde `data/interim/` altında kullanılmayan çıktı adları seçin.
 
 ```powershell
-.\.venv\Scripts\python.exe scripts\inspect-pcap.py data\raw\16-09-23\16-09-23.pcap --all --csv reports\16-09-23-devices.csv
+.\.venv\Scripts\python.exe scripts\inspect-pcap.py data\raw\16-09-23\16-09-23.pcap --all --csv data\interim\ornek-cihazlar.csv
 ```
 
 `--all` ve `--limit` birlikte kullanılamaz. Zamanlar UTC olarak yazılır; paketler sırasızsa da en küçük/en büyük zaman alınır. Gönderilen/alınan sayılar ayrı tutulur; aynı paket kaynak ve hedefin iki ayrı satırına katkıda bulunabilir. CSV tüm görülen MAC adreslerini içerir; her satır hedef IoT sınıfı değildir.
@@ -145,11 +156,11 @@ CSV ayrıca aktif pencere sayısını ve en az 5/10/20 paket içeren pencere say
 ## İlk pencere özellikleri
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/inspect-pcap.py data/raw/16-09-23/16-09-23.pcap --all --features-csv data/processed/16-09-23-features.csv
-.\.venv\Scripts\python.exe scripts/validate-features.py data/raw/16-09-23/16-09-23.pcap data/processed/16-09-23-features.csv reports/16-09-23-devices.csv
+.\.venv\Scripts\python.exe scripts/inspect-pcap.py data/raw/16-09-23/16-09-23.pcap --all --features-csv data/interim/ornek-ozellikler.csv
+.\.venv\Scripts\python.exe scripts/validate-features.py data/raw/16-09-23/16-09-23.pcap data/interim/ornek-ozellikler.csv data/interim/ornek-cihazlar.csv
 ```
 
-Diğer iki kayıt için tarih değiştirilir. Özellik dışa aktarımı `--all` gerektirir. Her satır resmî listede bulunan bir MAC'in aktif zaman penceresidir; boş pencereler üretilmez ve henüz minimum paket filtresi uygulanmaz. Telefon ve gateway dahil bütün eşleşen MAC'ler korunur; eğitim komutu yalnızca yapılandırmadaki sekiz sınıfı seçer.
+Bu örnek yalnız 23 Eylül eğitim kaydını ve başlangıç şemasını kullanır. Özellik dışa aktarımı `--all` gerektirir. Her satır resmî listede bulunan bir MAC'in aktif zaman penceresidir. Boş pencereler üretilmez ve henüz minimum paket filtresi uygulanmaz. Telefon ve gateway dahil bütün eşleşen MAC'ler korunur. Eğitim komutu yalnızca yapılandırmadaki sekiz sınıfı seçer.
 
 İlk sayısal özellikler `packet_count`, `captured_bytes`, `mean_packet_bytes`. Bayt miktarı Ethernet başlığı dahil dosyada yakalanan çerçeve uzunluğudur; belirtilen wire length veya yalnızca payload uzunluğu değildir. Ortalama, aynı pencerenin bayt toplamı / paket sayısıdır. Kaynak ve hedefi aynı olan paket aynı MAC için tek sayılır; doğrudan MAC'e yönelmemiş multicast paketleri cihaza dağıtılmaz.
 
@@ -172,9 +183,11 @@ py -3.14 -m venv .venv
 
 Scapy, Windows'ta libpcap sağlayıcısı bulunmadığına ilişkin uyarı verebilir. Bu ortamda dosyadan okuma buna rağmen doğrulandı; bu adım canlı yakalama kullanmaz. Okuyucu seçimi için [Scapy belgeleri](https://scapy.readthedocs.io/en/stable/api/scapy.utils.html) esas alındı. scikit-learn ve XGBoost eğitimleri bu Python ortamında doğrulandı.
 
-## Hedeflenen akış
+## Uygulamanın akışı
 
-PCAP yükleme → cihaz bazında zaman pencereleri → özellik çıkarma → Random Forest / XGBoost → güven eşiği → PostgreSQL kayıtları → web paneli.
+PCAP yükleme → cihaz başına 60 saniyelik pencereler → 22 özellik →
+kayıtlı Random Forest → kalibrasyon ve 0,50 eşiği → SQLite veya PostgreSQL →
+web paneli. XGBoost araştırma karşılaştırmalarında kullanılır.
 
 ## Proje yapısı
 
@@ -182,16 +195,16 @@ PCAP yükleme → cihaz bazında zaman pencereleri → özellik çıkarma → Ra
 | --- | --- |
 | [backend/](backend/) | FastAPI, veritabanı erişimi ve analiz işçisi |
 | [frontend/](frontend/) | React/Vite paneli |
-| [ml/](ml/) | API ile ortak kullanılacak paket işleme, özellik ve model kodu |
+| [ml/](ml/) | Gelecekteki kod düzeni için iskelet |
 | [configs/](configs/) | Özellik, eğitim ve deney yapılandırmaları |
 | [data/](data/) | Yerel ham veri, ara çıktılar ve veri kaynağı metaverisi |
 | [models/](models/) | Eğitilmiş model ve özellik şeması çıktıları |
 | [reports/](reports/) | Deney metrikleri ve şekilleri |
 | [tests/](tests/) | Anlamlı birim ve entegrasyon kontrolleri |
-| [scripts/](scripts/) | Veri edinme ve geliştirme yardımcıları |
+| [scripts/](scripts/) | Veri edinme, özellik çıkarımı, eğitim, ölçüm ve panelde kullanılan tahmin kodu |
 | [docs/](docs/) | Mimari, deney protokolü, plan ve kurulum notları |
 
-## Bugün başlama
+## İlk veri edinme ve geliştirme
 
 1. [İlk gün kontrol listesi](docs/day-01.md) ile ilerle.
 2. [Veri seti rehberindeki](docs/dataset.md) ilk günlük PCAP arşivini indir.
@@ -214,9 +227,9 @@ Bu komut yaklaşık 263 MB sıkıştırılmış PCAP verisi indirir. Bu çalış
 ## Bilimsel kurallar
 
 - İlk hedef etiket, veri setindeki cihaz/model adıdır. İşlevsel türlere geçiş ayrıca belgelenmiş bir eşleme gerektirir.
-- Eğitim, doğrulama ve test gün/oturum bazında ayrılacak; nihai test ayar seçmek için kullanılmayacak.
-- Ham MAC/IP adresleri, dosya adları ve gerçek etiketler model girdisi olmayacak.
-- Bilinmeyen cihaz deneyinde belirlenen sınıflar eğitimden tamamen çıkarılacak.
+- Eğitim, doğrulama ve test ayrı günlerde yapıldı. 25 Eylül ölçümü tekrarlanmaz. 25–27 Eylül model, özellik veya eşik seçiminde kullanılmaz.
+- Ham MAC/IP adresleri, dosya kimliği, mutlak zaman ve gerçek etiketler model girdisine girmez.
+- Bilinmeyen cihaz sınıfları eğitimden çıkarılır. Seçim ve test için ayrılan bilinmeyen türler farklıdır.
 - Bilinmeyen etiketi, cihazın saldırgan olduğunun kanıtı değildir.
 - İlk deneyin bilinen sınıflarda test Macro-F1 hedefi %85'ti. [25 Eylül ölçümünde](docs/final-evaluation.md) ret öncesi %93,55 elde edildi. Bu hedefin aşılması sınıf başına yanlış ret sınırının başka günlerde de sağlanacağını garanti etmez.
 
@@ -233,6 +246,8 @@ atıfları, saklamayı ve açık konuları listeler.
 ## Belgeler
 
 - [Mimari kararlar](docs/architecture.md)
+- [Güncel gereksinimler ve doğrulama kanıtları](docs/requirements.md)
+- [20 Aralık teknik incelemesi ve hesap örnekleri](docs/project-review.md)
 - [Deney protokolü](docs/experiment-protocol.md)
 - [Veri kaynağı ve indirme](docs/dataset.md)
 

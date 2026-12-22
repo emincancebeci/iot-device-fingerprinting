@@ -1,10 +1,10 @@
 # Ağ trafiğinden IoT cihaz tanıma
 
-> **21 Aralık güncellemesi** · Bu inceleme 20 Aralık uygulamasını belgeliyor.
-> Sonraki sürümde analiz başına cihaz ve uyarı kayıtları, ortak filtreler ve
-> iki grafik eklendi. [Güncel panel](../frontend/README.md) ve [demo](demo.md)
-> yeni davranışı açıklar. [F3 kabul önerisi](window-acceptance.md) puanlanabilir
-> pencereyi ve istisnaları tanımlar. Aşağıdaki karşılaştırma ilk sürüme aittir.
+> **Tarihsel inceleme** · Aşağıdaki kararlar 20 Aralık sürümüne aittir.
+> [22 Aralık karşılaştırması](requirements.md) yeni cihaz ve uyarı
+> kayıtlarını, filtreleri, iki grafiği ve Compose provasını kapsar.
+> Açık konular [F3 kabul önerisinde](window-acceptance.md) ve
+> [N4 kaynak ve paylaşım kaydında](data-sharing.md) yer alır.
 
 **Proje Bilgi Formu ile karşılaştırmalı teknik inceleme** · 20 Aralık 2026 · [İncelenen uygulama sürümü 049e585](https://github.com/emincancebeci/iot-device-fingerprinting/tree/049e585e363c0ce071d999a9377fdd2c14019f34)
 

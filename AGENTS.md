@@ -28,14 +28,14 @@
 - Python ortamı `.venv/Scripts/python.exe`; paketler `requirements.txt` içinde sabit.
 - Temel test: `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`
 - Bağımlılık kontrolü: `.\.venv\Scripts\python.exe -m pip check`
-- 21 Aralık kontrolünde geçici PostgreSQL 18.7 dahil 127 Python ve 19 JavaScript testi geçti. PostgreSQL için ayrı `IOT_TEST_POSTGRES_DSN` gerekir. Ham veri, üretilmiş özellikler ve modeller Git dışında. Yeni klonda yerel olduklarını varsayma.
+- 22 Aralık kontrolünde geçici PostgreSQL 18.7 dahil 129 Python ve 19 JavaScript testi geçti. PostgreSQL için ayrı `IOT_TEST_POSTGRES_DSN` gerekir. Ham veri, üretilmiş özellikler ve modeller Git dışında. Yeni klonda yerel olduklarını varsayma.
 - Sayısal özelliklerin kaynağı ve kuralları `docs/PROJECT_STATUS.md` içinde. Kaynak/hedefi aynı paket, toplamda bir; yön sütunlarının ikisinde sayılır.
 - Joblib/UBJ sınıf kodları ile cihaz adlarının eşlemesini koru. Yapılandırmadaki sınıf sırasını doğrudan olasılık sütunu sırası sanma.
 - Git sahiplik farkı varsa projeye özgü `git -c safe.directory=C:/Users/Emincan/Desktop/iot_proje ...` kullanıldı; global ayarı kendiliğinden değiştirme.
 
 ## Devam noktası
 
-21 Aralık [F3 kabul önerisi](docs/window-acceptance.md) hazırlandı. Puanlama kuralı korunuyor. F3 için danışman görüşü, N4 için paylaşım koşullarının dökümü bekleniyor. Son GitHub gönderimi `068dcc4`. Güncel kontroller [bölüm 13](docs/PROJECT_STATUS.md) başında.
+22 Aralık [güncel gereksinimler](docs/requirements.md) ve [N4 paylaşım kaydı](docs/data-sharing.md) hazır. [F3 kabul önerisi](docs/window-acceptance.md) henüz kesinleşmedi. Git'te MAC içeren dört eski CSV izleniyor. Paylaşım kapsamı netleşene kadar sentetik örnek ve adres içermeyen toplu sonuç kullan. F3 çalışması `a946ab8` ile GitHub'a gönderildi. Yeni değişiklikler için ayrı onay gerekir. Güncel kontroller [bölüm 13](docs/PROJECT_STATUS.md) başında.
 
 21 Aralık [temiz Compose provasında](docs/demo.md) `ae2d1d1` sürümü yerel model ve geçici ayarlarla doğrulandı.
 
