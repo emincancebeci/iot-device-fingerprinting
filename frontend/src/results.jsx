@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { emptyFilters, selectAnalysis } from "./analysis.js";
-import { Charts } from "./charts.jsx";
+import { Charts, DeviceConfidenceChart } from "./charts.jsx";
 import { confidence } from "./decision.js";
 import { alertLabel, decisionLabel, decisions, rowReason, scoreValue, sortRows, windowCount } from "./table-order.js";
 
@@ -171,15 +171,21 @@ export function Results({ result, onDeviceSelect }) {
       </button>
       {active > 0 && !filtersOpen && <button type="button" className="link-action"
         onClick={() => { setFilters(emptyFilters); setPage(0); }}>Temizle</button>}
-      {onDeviceSelect && <button type="button" className="link-action" aria-expanded={showCharts}
-        onClick={() => setShowCharts(!showCharts)}>{showCharts ? "Grafikleri gizle" : "Grafikleri göster"}</button>}
+      <button type="button" className="link-action" aria-expanded={showCharts}
+        onClick={() => setShowCharts(!showCharts)}>
+        {onDeviceSelect
+          ? (showCharts ? "Grafikleri gizle" : "Grafikleri göster")
+          : (showCharts ? "Grafiği gizle" : "Grafiği göster")}
+      </button>
     </div>
     {filtersOpen && <div className="filter-box">
       <Filters devices={result.devices} value={filters} set={(next) => { setFilters(next); setPage(0); }} />
       <p className="filter-note">Tür, cihazın tüm analizdeki son kabul edilen sınıfıdır. Uyarı pencerelerine sınıf atanmaz.</p>
     </div>}
     {selection.error && <p className="error" role="alert">{selection.error}</p>}
-    {onDeviceSelect && showCharts && <Charts selection={selection} />}
+    {showCharts && (onDeviceSelect
+      ? <Charts selection={selection} />
+      : <DeviceConfidenceChart windows={selection.windows} threshold={result.threshold} />)}
     <div className="list-tools">
       {onDeviceSelect ? <div className="views" role="group" aria-label="Sonuç görünümü">
         {Object.entries(views).map(([key, name]) => <button type="button" key={key} aria-pressed={key === view}
