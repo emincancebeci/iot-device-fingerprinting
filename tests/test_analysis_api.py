@@ -12,8 +12,8 @@ from fastapi.testclient import TestClient
 from backend.app.main import create_app
 
 
-HEADERS = {"Authorization": "Bearer testing-token", "X-Capture-Name": "sample.pcap",
-           "Content-Type": "application/octet-stream"}
+UPLOAD_HEADERS = {"X-Capture-Name": "sample.pcap", "Content-Type": "application/octet-stream"}
+HEADERS = UPLOAD_HEADERS | {"Authorization": "Bearer testing-token"}
 PAYLOAD = bytes.fromhex("d4c3b2a1") + b"fixture"
 
 
@@ -149,13 +149,26 @@ class AnalysisAPITest(unittest.TestCase):
         with TestClient(create_app(token="testing-token", analyze=lambda _: '{"windows": []}',
                                    db_path=self.db_path, frontend_dir=dist)) as client:
             self.assertIn("Panel fixture", client.get("/").text)
-            self.assertEqual(client.post("/api/analyses", content=PAYLOAD).status_code, 401)
-            self.assertEqual(client.post("/analyses", content=PAYLOAD).status_code, 401)
             queued = client.post("/api/analyses", headers=HEADERS, content=PAYLOAD)
             self.assertEqual(queued.status_code, 202)
-            url = "/api" + queued.headers["Location"]
-            self.assertEqual(wait_for_terminal(client, url)["status"], "completed")
-            self.assertEqual(client.get(url + "/result", headers=HEADERS).json(), {"windows": []})
-            for endpoint in ("/alerts", "/devices"):
-                self.assertEqual(client.get(url + endpoint).status_code, 401)
-                self.assertEqual(client.get(url + endpoint, headers=HEADERS).json(), [])
+            path = queued.headers["Location"]
+            self.assertEqual(wait_for_terminal(client, "/api" + path)["status"], "completed")
+            expected = {
+                "": {"id": queued.json()["id"], "status": "completed"},
+                "/result": {"windows": []}, "/devices": [], "/alerts": [],
+            }
+            for prefix in ("", "/api"):
+                for suffix, body in expected.items():
+                    url = prefix + path + suffix
+                    with self.subTest(url=url):
+                        response = client.get(url, headers=HEADERS)
+                        self.assertEqual(response.status_code, 200)
+                        self.assertEqual(response.json(), body)
+
+                for auth in ({}, {"Authorization": "Bearer wrong-token"}):
+                    with self.subTest(upload=prefix, token_present=bool(auth)):
+                        response = client.post(prefix + "/analyses", headers=UPLOAD_HEADERS | auth, content=PAYLOAD)
+                        self.assertEqual(response.status_code, 401)
+                    for suffix in expected:
+                        with self.subTest(url=prefix + path + suffix, token_present=bool(auth)):
+                            self.assertEqual(client.get(prefix + path + suffix, headers=auth).status_code, 401)

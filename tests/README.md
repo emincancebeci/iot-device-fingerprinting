@@ -34,7 +34,11 @@ oranların reddi, 22 sütunluk yükleyicide kimlik dışlama ve mevcut çıktıl
 üzerine yazılmadan durma davranışı da sınanır.
 
 [API testleri](test_analysis_api.py) yükleme, erişim, hata durumları ve
-yarım işlerin yeniden açılışını denetler. [Kayıt testleri](test_analysis_store.py)
+yarım işlerin yeniden açılışını denetler. [N4](../docs/data-sharing.md) için
+paketli panelde hem `/analyses` hem `/api/analyses` yolunda yükleme, durum,
+sonuç, cihazlar ve uyarılar eksik ve geçersiz token ile 401 dönmelidir.
+Geçerli token ile aynı işin iki yoldan da okunabildiği kontrol edilir.
+[Kayıt testleri](test_analysis_store.py)
 cihaz ve uyarı kayıtları, kuyruk sınırı ve eski işlerin temizlenmesini
 SQLite ile sınar. PostgreSQL testleri için ayrı bir test veritabanının
 bağlantısını `IOT_TEST_POSTGRES_DSN` olarak tanımlayın. Bu değer yoksa
