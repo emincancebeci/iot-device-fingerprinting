@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { deviceHistory } from "./device-history.js";
+import { recentMeta, recentStatusLabel, recentTitle } from "./recent-analyses.js";
 import { Results } from "./results.jsx";
 import { confidence } from "./decision.js";
 import "./style.css";
@@ -93,10 +94,34 @@ function App() {
   const [error, setError] = useState("");
   const [selectedMac, setSelectedMac] = useState(null);
   const [showForm, setShowForm] = useState(false);
+  const [recent, setRecent] = useState(null);
+  const [loadingRecent, setLoadingRecent] = useState(false);
+  const [recentError, setRecentError] = useState("");
   const input = useRef(null);
   const opener = useRef(null);
   const busy = Boolean(job) || phase === "uploading";
   const hasDevice = Boolean(result && selectedMac);
+
+  async function refreshRecent(activeToken, { silent = false } = {}) {
+    const secret = (activeToken ?? token).trim();
+    if (!secret) {
+      if (!silent) setRecentError("Son analizleri görmek için API tokenı gir.");
+      return;
+    }
+    if (!silent) {
+      setLoadingRecent(true);
+      setRecentError("");
+    }
+    try {
+      const items = await request("/analyses", secret);
+      setRecent(items);
+      if (!silent) setRecentError("");
+    } catch (err) {
+      if (!silent) setRecentError(err.message);
+    } finally {
+      if (!silent) setLoadingRecent(false);
+    }
+  }
 
   useEffect(() => {
     if (!job) return;
@@ -114,14 +139,16 @@ function App() {
             ["result", "devices", "alerts"].map((key) => request(`${url}/${key}`, job.token, options)),
           );
           if (controller.signal.aborted) return;
-          setResult({ ...payload, devices, alerts, id: job.id });
+          setResult({ ...payload, devices, alerts, id: job.id, captureName: job.captureName ?? null });
           setShowForm(false);
           setJob(null);
+          refreshRecent(job.token, { silent: true });
         } else if (status.status === "failed") {
           setError(status.error === "analysis_interrupted"
             ? "Analiz sunucu yeniden başlatılırken kesildi. Yeniden yükleyebilirsin."
             : "Analiz tamamlanamadı. Kaydın Ethernet PCAP/PCAPNG biçiminde ve yerel modelin hazır olduğunu kontrol et.");
           setJob(null);
+          refreshRecent(job.token, { silent: true });
         } else {
           timer = setTimeout(poll, 1500);
         }
@@ -153,22 +180,30 @@ function App() {
       });
       setLookup(response.id);
       setPhase(response.status);
-      setJob({ id: response.id, token: token.trim() });
+      setJob({ id: response.id, token: token.trim(), captureName: file.name });
+      refreshRecent(token.trim(), { silent: true });
     } catch (err) {
       setError(err.message);
       setPhase("");
     }
   }
 
-  function openAnalysis(event) {
-    event.preventDefault();
+  function startLookup(id, captureName = null) {
     if (busy) return;
     setError("");
-    if (!token.trim() || !uuid.test(lookup.trim())) return setError("API tokenı ve geçerli bir analiz kimliği gir.");
+    if (!token.trim() || !uuid.test(id)) return setError("API tokenı ve geçerli bir analiz kimliği gir.");
+    setLookup(id);
     setSelectedMac(null);
     setResult(null);
     setPhase("queued");
-    setJob({ id: lookup.trim(), token: token.trim() });
+    setJob({ id, token: token.trim(), captureName });
+  }
+
+  function openAnalysis(event) {
+    event.preventDefault();
+    const id = lookup.trim();
+    const known = recent?.find((item) => item.id === id);
+    startLookup(id, known?.capture_name ?? null);
   }
 
   function selectDevice(mac, button) {
@@ -228,11 +263,41 @@ function App() {
           </div>
           {error && <p className="error" role="alert">{error}</p>}
         </section>
+        <section className="recent" aria-labelledby="recent-title">
+          <div className="recent-header">
+            <h2 id="recent-title">Son analizler</h2>
+            <button type="button" className="secondary recent-refresh" disabled={busy || loadingRecent}
+              onClick={() => refreshRecent()}>
+              {loadingRecent ? "Yükleniyor…" : recent ? "Yenile" : "Listele"}
+            </button>
+          </div>
+          {recentError && <p className="error" role="alert">{recentError}</p>}
+          {recent === null
+            ? <p className="muted recent-empty">Token girdikten sonra kayıtlı son analizleri tek tıkla açabilirsin.</p>
+            : recent.length === 0
+              ? <p className="muted recent-empty">Kayıtlı analiz bulunmuyor.</p>
+              : <ul role="list" className="recent-list">
+                {recent.map((item) => {
+                  const active = result?.id === item.id;
+                  return <li key={item.id}>
+                    <button type="button" className="recent-item" disabled={busy}
+                      aria-current={active ? "true" : undefined}
+                      onClick={() => startLookup(item.id, item.capture_name)}>
+                      <span className="recent-top">
+                        <strong className="recent-name">{recentTitle(item)}</strong>
+                        <span className={`recent-state ${item.status}`}>{recentStatusLabel(item.status)}</span>
+                      </span>
+                      <span className="recent-meta">{recentMeta(item)}</span>
+                    </button>
+                  </li>;
+                })}
+              </ul>}
+        </section>
       </aside>
       <section className="workspace" aria-labelledby={hasDevice ? "device-title" : "table-title"}>
         <div hidden={hasDevice}>
           <div className="workspace-title">
-            <h1 id="table-title">{result ? "Analiz özeti" : "Cihazları tanı"}</h1>
+            <h1 id="table-title">{result ? (result.captureName || "Analiz özeti") : "Cihazları tanı"}</h1>
             {result && <span className="analysis-id">Analiz kimliği <code>{result.id}</code></span>}
           </div>
           {result

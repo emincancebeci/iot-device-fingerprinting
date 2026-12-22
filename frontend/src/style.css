@@ -71,6 +71,25 @@ button.secondary:hover:not(:disabled) { background: #f1f5f5; }
 .status-banner.completed > span { background: #03816c; }
 .status-banner.failed > span { background: #ac2929; }
 .status-banner:is(.queued,.running,.uploading) > span { background: #d97706; }
+.recent { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.recent-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.recent-header h2 { margin: 0; }
+.recent-refresh { font-size: .8rem; min-height: 32px; padding: 5px 10px; }
+.recent-empty { font-size: .8rem; line-height: 1.5; }
+.recent-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.recent-item {
+  width: 100%; text-align: left; display: grid; gap: 4px; padding: 9px 10px;
+  border: 1px solid var(--line); border-radius: 8px; background: #fbfcfc; color: var(--ink); font-weight: 400;
+}
+.recent-item:hover:not(:disabled) { background: #eff5f4; border-color: #a8c1bc; }
+.recent-item[aria-current="true"] { background: #e6f2ef; border-color: var(--accent); }
+.recent-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.recent-name { font-size: .83rem; font-weight: 600; overflow-wrap: anywhere; }
+.recent-state { font-size: .72rem; font-weight: 600; white-space: nowrap; color: var(--muted); }
+.recent-state.completed { color: #285f56; }
+.recent-state.failed { color: #962e2e; }
+.recent-state:is(.queued,.running) { color: #946438; }
+.recent-meta { font-size: .75rem; color: var(--muted); line-height: 1.4; }
 .error, .provisional { margin-top: 14px; font-size: .83rem; line-height: 1.5; }
 .error { color: #962e2e; }
 .muted, .provisional { color: var(--muted); }
